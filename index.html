@@ -1,3 +1,5 @@
+<!-- FuelLog PWA | Version: V102.64 | Date: 2026-12-07 | V102.64: Download for ERP auto-suggest — choose the ERP's own Item List and Machine List files each time (kept only while the screen is open, never saved); every unmatched name gets a suggested ERP name marked Strong / Likely / Not sure (Not sure is never filled in), with 2 other close names to tap; machines matched by number plate first; group and unit come from the item list; a name not in a loaded ERP list cannot be saved. Saving a match is unchanged (same Save button, same saved record). Also: a message if the ERP file cannot be made. -->
+<!-- FuelLog PWA | Version: V102.63 | Date: 2026-12-07 | V102.63: Download for ERP file fix — Nway ERP spun forever / showed a blank check screen for FuelLog's .xls. The file now carries the two small parts Excel always adds (CompObj, Ole) plus document info, and blank cells are truly empty. Tested on the real ERP 7 Dec (TEST12 loads, TEST11 spins). No screen change; nothing saved changes. -->
 <!-- FuelLog PWA | Version: V102.62 | Date: 2026-12-06 | V102.62: Download for ERP — the two ERP export file boxes were invisible (app hides plain file boxes); now visible 'Choose ERP export file' buttons showing the loaded file name. Nothing else changed. | V102.61: Download for ERP (material issue). New Owner/Admin screen makes the ERP material-issue import file (.xls) for one store, offering only entries whose "FuelLog <id>" is not in the loaded ERP export; checks wrong store / old export / hand-typed lines / twice / changed / deleted; export cleared after each file; after-upload check. Saves only rmcProd/erp-cfg (owner) and one rmcProd/erpm-* match record each. Never changes existing entries. -->
 <!-- FuelLog PWA | Version: V102.60 | Date: 2026-12-01 | V102.60: BOQ safe saves. ✎ Edit, + Add, 🗑 Delete and BOQ import no longer write the whole BOQ list from this phone's copy (a stale phone could undo other owners' BOQ changes and the Road setting). Each now starts from the server's latest list: Edit writes only that one item; Add/Delete/Import change only their own items on the fresh list; every save is read back and confirmed; the phone copy is then refreshed. Import keeps measFormat by item no. Needs internet (offline = nothing saved). Never writes an empty list. | PREVIOUS: V102.59 | Date: 2026-12-01 | V102.59: BOQ measurement format + length register (pending 0c). Owner-only 📐 on each BOQ card picks the item's measurement format (Standard / Road side-wise); saved as measFormat on that ONE item via a fresh server read + single-element write + read-back (never the whole list). Weight items (MT/kg) Standard only. Blue 📏 button only on Road items that have a length; tap opens a read-only date-wise table (Date, Side, L x W x D, Length m, Qty) with Left/Right/Other subtotals and totals. Side read from the line description (LHS/Left/डावी, RHS/Right/उजवी, else Other). Swapped L/W flagged red, never auto-swapped. Gang lines in feet shown in metres. Tap an office row opens the existing edit screen. Nothing saves. | PREVIOUS: V102.58 | Date: 2026-12-01 | V102.58: Fleet 📍 Change site gets a Move date box (default today; not future; not before the vehicle's last recorded move; invalid = nothing saved), a 'since' date on the current site, a warning when back-dated, and a read-only move history (newest first, 5 shown + tap for older). Same move record shape {from,to,date,by,reason}; only the date may now be earlier than today. | PREVIOUS: V102.57 | Date: 2026-11-30 | V102.57: DPR fuel filled always follows the fuel entries (0 after a delete), never the copy saved on the DPR line — project DPRs and hour machines, not verified DPRs, not old hand-typed (source dpr) lines; box always locked; no fuel prints as a dash in the PDF, as before; safety catch: SAVE never counts a locked fuel box as an edit, so a saved DPR line is never changed or removed by it. | V102.56: project DPRs (not plants, not verified) list every vehicle that was at the site ON THAT DATE (from the Fleet move list) and show its fuel filled for all vehicle types, even with no reading; Fleet Setup ✏️ Edit now saves a dated move record when the site is changed. | PREVIOUS: V102.55 | Date: 2026-11-26 | V102.55: site sup "Sent to another site" wording says stock is added only where the place keeps a store; site sup remark limited to 200 characters; leftover always-true condition removed. | PREVIOUS: V102.54 | Date: 2026-11-26 | V102.54: optional remark on every new inward / outward line (site sup Material out, office Inward bill, office Material out), saved in the existing note field; a transfer's arrival record carries the remark too. | PREVIOUS: V102.53 | Date: 2026-11-26 | V102.53: site sup photos get a Gallery button (image/PDF) beside Camera; site sup Transfer lists locations without a store too (outward only, same record the office writes); To Return grouped per holder, collapsible; DPR fuel filled read live from fuel entries (hour machines); DPR PDF Issued "Against" shows BOQ / destination / machine / customer. | PREVIOUS: V102.52 | Date: 2026-11-26 | V102.52 DRUM MIX FIRST VERSION: owner-only Drum Mix settings (plants, start date, mix materials per layer, bitumen kg + burner LDO L per compacted cum with effective-from dates, seal coat Type A/B per road); each mix trip from a drum mix plant on/after the start date writes its own bitumen + LDO consumed lines (trip-dmx-<tripId>-bit/-ldo, autoTrip) shown as one line per day; mix itself not stocked; trip screen shows loose → compacted + kg/L; plant "keep out of P&L" tick; rejecting a pending trip also removes its automatic stock lines; owner-only apply-to-earlier-trips (adds only). | PREVIOUS: V102.51 SITE SUP REPAIR CHARGE + QUIET LISTS: on 'Given to a machine' a site supervisor can add the repair / service charge (vendor, amount, GST, bill photo) - saved as the office's service charge tagged to that machine so it shows in the Job Card; material is optional so a repair alone can be saved; the machine and vendor search lists now open only after typing; auto-logout also forgets the last tab. | V102.50 SITE SUP SERVICE CHARGE + CLEAN-UP: a site supervisor can add service charges (freight, unloading, repair, testing, other) on a bought-outside bill - category from a dropdown, amount and GST from the bill - saved as the same vendor-ledger charge the office makes (fixed id, never doubled on retry); the six 'Usual at this site' quick-pick boxes are gone from material in / material out (search stays); the bottom Home/More bar is hidden for site supervisors (logout stays in the top bar). | V102.49 SITE SUP FIXES: after logout and login as site supervisor the owner's last tab no longer shows (the remembered tab is reset at logout and a site sup is always sent to Home or More); the site sup DPR PDF button now creates today's empty DPR record when only material or attendance was entered, instead of saying nothing was entered (same safe create as the work entry; nothing existing is changed). | V102.48 FAST REFRESH FIX: the one-time cement relabel (nos -> Bag) now carries the Firebase save time so every phone picks it up; accepting a cement delivery saves the unit as Bag straight away (cement only, quantity unchanged); phones that switched Fast Refresh off by themselves after a difference switch it back on once, and phones still on rebuild their copy once (one full download each). | V102.47 SELF-CHECK NAMES THE RECORDS: when the daily Fast Refresh self-check finds a difference it now lists up to 20 record ids, which fields differ (short values, phone vs Firebase) and the server times, in the device report and the owner's All devices table. No business record is written. | V102.46 DPR PDF FOR SITE SUPS + STOCK TABLE: site sup Home gets 'आजचा DPR PDF' (same exportDPRPDF as the office, today's DPR at his site; no DPR today = message, none created). DPR PDF gets section 4 'Stock at site' (opening / received / used-sent / closing, read-only from approved materialInward/Outward, base units). Per-project material list (owner/admin, project screen) stored as ONE record siteWatch/dprstock-<projectId> (type 'dprStock'), written one record at a time; empty list = Track-stock materials with stock or movement at the site. No material's tracksStock changes. | V102.45 SITE SUPERVISOR काम (WORK DONE, Stage 3): new Marathi-first work screen for site sups — measured work (BOQ item + gang + nos×L×B×D with जोड/वजा, compulsory remark per measurement, rate locked if agreed else optional → 'rate pending' filled by the office from Rates pending) and daily wages (type × count × wage, wage compulsory). Same dailyLabour records; only new stored items: pieceRow.ratePending and record.viaSite. Guards: old DPR edit keeps pending lines, gang ledger / BOQ recon / Site Watch never price a pending line, P&L warns. | V102.44 SITE SUPERVISOR SCREENS — CORPORATE LOOK (approved mockup V2, 19 Nov): light background, white cards, one corporate blue, Noto Sans Devanagari for Marathi, line icons (no emoji), small status tags, home as one task list, main buttons fixed above the bottom menu; always light for site supervisors (class ss2 on the home area, removed for other roles). Fixes: a Plant delivery waiting for confirmation shows once (not again in today's list); "material not in the list? call the admin" hint; readable ticks/colours. LOOK ONLY: no change to saving, records, sync, rules, office screens or Rates pending. | PREVIOUS: V102.43 | V102.43 SITE SUPERVISOR SCREEN STAGE 2: माल आला = confirm Plant/site deliveries (existing Accept; difference = field-only PATCH on the trip) + outside purchase in 3 steps (vendor + bill no. optional + bill photo compulsory -> materials -> check) saved like saveGRN with rate 0 and ratePending:true, no vendor purchase entry until the office fills rates; cash paid on the spot = pay_<invoiceId> as today. माल गेला = used in work (BOQ optional) / sent to another site or Plant (xfer_ arrival as saveMIN) / given to a machine, never below site stock. Every line gets its id when added; Save checks the server line by line and sends only what is missing (no doubles); no network = refused, everything kept on screen. RATES PENDING (owner/admin): Home card + screen; fill rate/GST per line, optional extra charges, bill total; vendor entries written first with fixed ids (pur_<line>, chg_<invoice>_<n>), then lines PATCHed (ratePending:false). P&L warns on pending lines. DATA SAFETY REVIEW V2: new fields only (ratePending, viaSite, rateFilledBy/ByName/Ts); per-record writes and field-only PATCHes; no sync, rules, MERGE_KEYS or Fast Refresh change. | PREVIOUS: V102.42 | V102.42 SITE SUPERVISOR SCREEN STAGE 1: new Marathi/English Home for site supervisors (5 buttons); मशीन = opening/closing readings onto today's DPR, saved per machine on the server copy (_dprMachMergeSave) — office DPR save uses the same safe merge; हजेरी = Site Staff attendance, fixed record id sm-<staff>-<date>, server checked first, owner-only lock kept; no-network = save refused, typed values kept; machine ₹/hr rates (new machineRates collection, owner-only, per-record) copied onto DPR lines; P&L warns machines with hours but no rate; L1/L2 vendor tidies. | PREVIOUS: V102.41 | V102.41 VENDOR LEDGER LOCK: managers, site supervisors and drivers no longer see vendor amounts — Store → Vendors and the Vendors screen show names/phone only (no due/advance, no TOTAL DUE summary); openVendor() and show('scr-vendor-detail') refuse with Not allowed. recordLumpSumPayment/applyLumpSumPayment now require canTripEnter() (owner/admin/manager — unchanged for them). No sync/storage change. | PREVIOUS: V102.40 | V102.40 QUICK LOCK: Reports → Financial and Project hidden and refused (screen, PDF/print, WhatsApp) for managers, site supervisors and drivers; owners + admins keep Financial; Project P&L stays owner-only. Record vendor payment = owner/admin only (button hidden, _vpOpen/_vpSave refuse). "Amount paid" boxes on bill/inward entry unchanged. Projects module closed to managers (and drivers): More menu hides FILE TODAY'S DPR, PROJECTS, LABOUR CONTRACTORS; show() refuses the 7 project/DPR/work/labour screens; openDPRPicker/startDPR/openProject/openDPRForEdit/openWorkEntry/openGangLedger refuse; store Back no longer opens the project page for them. Store, Paver, RMC unchanged. No sync/storage change. | PREVIOUS: V102.39 | V102.39 USERS SAVED ONE PERSON AT A TIME: every users save first reads the server shape (keys only). Old shape (positions 0..n) = saves work exactly as before (whole list). After the owner presses Health check > Convert users list (checks + backup file + read-back), each save writes ONLY that person (add = one record, edit/PIN = only the changed fields, remove = one record). A whole-list send of users is refused in _fbWrite; old queued users saves are handled safely; Restore writes the users list keyed by id. Health check shows the users-list shape. | V102.38 PHOTOS IN MORE PLACES (same photo store as V102.37; entries keep only a short link in a new field `att`): store ISSUE / TRANSFER (one set per issue, lines tied by new field minId), TRIPS (slip photo), VENDOR PAYMENT (proof), FUEL PURCHASE and DIRECT PUMP FILL (bill). Each has a photo box on the entry form (optional, up to 4 photos or a PDF; a failed photo never blocks the entry), tiles on the list (downloaded only on tap), add-later (owner/admin; trips also manager; field-only PATCH after checking the record is on the server) and Remove (owner; link taken off + attLog, file stays). DATA SAFETY REVIEW V2: new fields only (att, attLog, minId); per-record writes; no rules/sync/MERGE_KEYS/Fast Refresh change. | V102.37 Date: 2026-11-15 | V102.37 BILL PHOTO (photo store): a purchase bill (GRN, vendor source) can carry up to 4 photos or a PDF. The file is made small on the phone and sent to the separate Firebase photo store (fuellog/bills/YYYY-MM/...); the entry keeps only a short link (billPhotos on the bill's materialInward lines and service-charge vendorTxns), so sync never carries photos. Vendor page: view (downloaded only on tap), Add bill photo to a saved bill (owner/admin, field-only PATCH after checking the records are on the server), Remove photo (owner; takes the link off + billPhotoLog, the file stays in the store). A failed photo never blocks the bill. DATA SAFETY REVIEW V2: new fields only (billPhotos, billPhotoLog); per-record writes; no rules/sync/MERGE_KEYS/Fast Refresh change. | V102.36 Date: 2026-11-15 | V102.36 HEALTH CHECK COUNTS CORRECTED (read-only page, nothing saved): 'Ledger entries with no bill' no longer counts service-only bills (repair/labour bills with no material are valid) and a 'paid with bill' payment is fine when its bill has service charges; 'Bills with no bill total' counts only bills dated 05/11/2026 or later (when the total became compulsory). | V102.35 Date: 2026-11-14 | V102.35 (includes V102.32-V102.34): (1) GST KEPT ON EDIT: editing a single purchase line recalculates GST and the vendor entry is rebuilt GST-inclusive like a new bill (was basic only). (2) CLEAN BILL DELETE: deleting the last line of a bill offers to remove that bill's 'Paid with invoice' payment and service charges. (3) RECORD PAYMENT SCREEN: date, amount, paid by, ref, for bill, note; owner can edit; delete = owner/admin only and checked against the server. (4) HEALTH CHECK (More > System, owner): bills not matching, stock below zero, ledger entries with no bill, saves that did not reach the server, bills with no total - read-only. (5) DAILY BACKUP: on the owner's laptop the first full download of the day is also saved as a backup file (no extra download). (6) SLIM FILE: version history moved to FuelLog_Version_History.txt; unused old work-entry screen and old one-time clean-up call removed. DATA SAFETY REVIEW V2: new fields on vendor payment records only (mode, ref, forBillNo, edited*); per-record saves/deletes only; no rules, sync, MERGE_KEYS or Fast Refresh change. Earlier history: see FuelLog_Version_History.txt -->
 <!-- FuelLog PWA | Version: V99.86 | Date: 2026-08-05 | V99.86 BOQ PROGRESS SOURCE SPLIT (step 3 of 3, display only): since V99.85 the progress figure is fed by TWO sources -- standalone Work Done entries and linked DPR gang lines -- and nothing on screen said which. New _doneSplitHTML(itemId,unit) renders a muted sub-line under the progress bar, e.g. '20 sqm Work Done + 70.51 sqm (link) gang work'. PURPOSE IS DETECTION, not decoration: if the same physical work is ever entered through BOTH paths the total is silently too high and an inflated percentage just looks like good progress, whereas a visibly wrong breakdown is catchable. Returns '' when no gang work contributes, so rows fed purely by Work Done entries render EXACTLY as before -- the extra line only appears where there is something to explain. Applied at both BOQ progress render sites (project BOQ list and the DPR-side list); the work-entry form header was left alone as it is a single-item entry context, not a review view. Values rounded to 2dp (13.099219... shows as 13.1) and the unit is _esc'd. CORRECTION to the earlier plan: step 3 was described as 'add the BOQ unit to the progress row' -- on inspection the unit was ALREADY rendered there (both progress rows have shown '<qty> <unit> done' since well before this work), so that step was redundant and the source split was built instead. DATA SAFETY: display only. No write path, no schema change, no collection touched, no calculation altered -- _itemDone, _itemPct and _itemLabourDone are read and re-presented, never modified. -->
@@ -22166,7 +22168,7 @@ const ERP_BUILTIN={
     'ishaan height':'YAVATMAL-CCB', 'pusad bhojla 5/0 - 7/0':'PUSAD-PBJ' },
   storeSite:{ PLANT:'YAVATMAL PLANT UNIT' }
 };
-let _erp={pid:'', upto:'', exp:null, made:null, chk:null, inc:{}, edit:null, list:null, view:'main', expMsg:'', chkMsg:''};
+let _erp={pid:'', upto:'', exp:null, made:null, chk:null, inc:{}, edit:null, list:null, mlist:null, listMsg:'', mlistMsg:'', view:'main', expMsg:'', chkMsg:''};
 const _erpN=s=>String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ');
 const _erpR3=n=>Math.round((Number(n)||0)*1000)/1000;
 
@@ -22362,6 +22364,16 @@ function _erpAnalyse(){
 
 // ── make the .xls ──
 function _erpXlsDate(iso){ const [y,m,d]=iso.split('-').map(Number); return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000); }
+// V102.63: Nway ERP import spins / shows a blank check screen unless the .xls carries the CompObj + Ole parts Excel always adds (tested on the real ERP 7 Dec 2026).
+function _erpXlsBuf(wb){
+  wb.Props={Title:'mr',Author:'FuelLog'};
+  const raw=XLSX.write(wb,{bookType:'biff8',type:'array'});
+  const hx=h=>{ const u=new Uint8Array(h.length/2); for(let i=0;i<u.length;i++) u[i]=parseInt(h.substr(i*2,2),16); return u; };
+  const cfb=XLSX.CFB.read(new Uint8Array(raw),{type:'array'});
+  XLSX.CFB.utils.cfb_add(cfb,'/\u0001CompObj',hx('0100feff030a0000ffffffff1008020000000000c0000000000000461b0000004d6963726f736f667420457863656c2039372d546162656c6c65000600000042696666380000000000'));
+  XLSX.CFB.utils.cfb_add(cfb,'/\u0001Ole',hx('0100000200000000000000000000000000000000'));
+  return XLSX.CFB.write(cfb,{type:'array'});
+}
 async function _erpMake(){
   if(!isAdmin()){ alert('Owner / Admin only'); return; }
   if(!_erp.exp){ alert('Load a fresh ERP export first.'); return; }
@@ -22378,13 +22390,13 @@ async function _erpMake(){
     const remark=['FuelLog '+c.id].concat(isMisc?[c.fname]:[]).concat(c.note?[c.note]:[]).join(' | ').slice(0,240);
     aoa.push([base+n, {t:'n',v:_erpXlsDate(c.date),z:'dd-mm-yyyy'}, c.type, c.itt, c.issueto||'', 'FOC', c.trnLoc||'', c.item.grp||'', c.item.erp, c.qty, c.item.unit||'', '', '', remark, '', '', '']);
   });
-  const ws=XLSX.utils.aoa_to_sheet(aoa.map(r=>r.map(v=>(v&&typeof v==='object')?null:v)));
+  const ws=XLSX.utils.aoa_to_sheet(aoa.map(r=>r.map(v=>((v&&typeof v==='object')||v==='')?null:v)));   // V102.63: blank cells truly empty
   aoa.forEach((r,i)=>{ if(i>0){ const a=XLSX.utils.encode_cell({r:i,c:1}); ws[a]=r[1]; } });
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'mr');
   const dts=rows.map(c=>c.date).sort(); const f2=s=>s.split('-').reverse().slice(0,2).join('');
   const now=new Date(); const hm=String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
   const name='ERP_MIN_'+_erpStoreName(_erp.pid).replace(/[^A-Za-z0-9]+/g,'')+'_'+f2(dts[0])+'-'+f2(dts[dts.length-1])+'_made-'+f2(today())+'-'+hm+'.xls';
-  const buf=XLSX.write(wb,{bookType:'biff8',type:'array'});
+  let buf; try{ buf=_erpXlsBuf(wb); }catch(e){ alert('Could not make the ERP file — nothing changed. Try again.'); return; }   // V102.64
   const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.ms-excel'}));
   const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },2000);
   _erp.made={name, ids:rows.map(c=>c.id), rows:rows.length, at:Date.now(), pid:_erp.pid, store:_erpStoreName(_erp.pid), diesel:_erpR3(rows.filter(c=>c.src==='dsl').reduce((s,c)=>s+c.qty,0))};
@@ -22409,6 +22421,9 @@ async function _erpSaveMatch(kind,key,fname,fromUnit,hold){
   if(!hold){
     rec.erp=g(pre+'-n');
     if(!rec.erp){ alert('Pick or type the ERP name first (or tap Hold back).'); return; }
+    const _L=kind==='item'?_erp.list:(kind==='veh'?_erp.mlist:null);   // V102.64
+    const _hit=_L&&_L.length?_L.find(x=>_erpN(x.n)===_erpN(rec.erp)):null; if(_hit) rec.erp=_hit.n;
+    if(_L&&_L.length&&!_hit){ alert('"'+rec.erp+'" is not in the ERP '+(kind==='item'?'item':'machine')+' list — the ERP will reject it.\n\nPick a name from the list (or tap Hold back).'); return; }
     if(kind==='item'){ rec.grp=g(pre+'-g'); rec.unit=g(pre+'-u'); rec.factor=parseFloat(g(pre+'-f'))||0;
       if(!rec.grp||!rec.unit){ alert('Fill the ERP item group and unit.'); return; }
       if(!(rec.factor>0)){ alert('The "× per FuelLog unit" figure must be more than 0 (1 if the units are the same).'); return; } }
@@ -22442,17 +22457,108 @@ function _erpCsv(t){ const out=[]; let row=[],f='',q=false; for(let i=0;i<t.leng
   if(q){ if(ch==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=ch; }
   else if(ch==='"') q=true; else if(ch===','){ row.push(f); f=''; } else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n') i++; row.push(f); out.push(row); row=[]; f=''; } else f+=ch; }
   if(f!==''||row.length){ row.push(f); out.push(row); } return out; }
-async function _erpReadList(input){
-  const f=input.files&&input.files[0]; if(!f) return;
-  const rows=_erpCsv((await f.text()).replace(/^﻿/,''));
-  const h=(rows[0]||[]).map(_erpN); const ni=h.indexOf('item name'), gi=h.indexOf('main grp'), ui=h.indexOf('unit');
-  if(ni<0){ alert('This is not the ERP item list (no "Item Name" column).'); return; }
-  _erp.list=rows.slice(1).filter(r=>r[ni]).map(r=>({n:String(r[ni]).trim(), g:gi>=0?String(r[gi]||'').trim().toLowerCase():'', u:ui>=0?String(r[ui]||'').trim().toLowerCase():''}));
+// V102.64: read the ERP's own Item List / Machine List downloads (web-page tables saved as .xls). Old CSV item list still accepted.
+function _erpTableRows(text){
+  const doc=new DOMParser().parseFromString(text,'text/html');
+  const out=[]; doc.querySelectorAll('tr').forEach(tr=>{ const r=[...tr.children].filter(c=>/^(TD|TH)$/.test(c.tagName)).map(c=>(c.textContent||'').replace(/ /g,' ').replace(/[\r\n\t]+/g,' ').trim()); if(r.length) out.push(r); });
+  return out;
+}
+function _erpPickCols(rows,need){
+  for(let i=0;i<Math.min(rows.length,40);i++){ const h=rows[i].map(_erpN); const ix={}; let ok=true;
+    for(const k in need){ const j=h.findIndex(x=>need[k].includes(x)); if(j<0&&k[0]!=='_'){ ok=false; break; } ix[k]=j; }
+    if(ok) return {at:i, ix}; }
+  return null;
+}
+async function _erpReadList(input,kind){
+  kind=kind||'item';
+  const f=input.files&&input.files[0]; input.value=''; if(!f) return;
+  let text=''; try{ text=(await f.text()).replace(/^﻿/,''); }catch(e){}
+  const bad=kind==='item'?'✗ Not the ERP item list':'✗ Not the ERP machine list';
+  let rows=/<t[dhr][\s>]/i.test(text)?_erpTableRows(text):_erpCsv(text);
+  if(kind==='item'){
+    const P=_erpPickCols(rows,{n:['item name'],g:['item group','main grp'],u:['item unit','unit'],_id:['erp id','erp no.']});
+    if(!P){ _erp.list=null; _erp.listMsg=bad; renderErp(); return; }
+    const L=[]; rows.slice(P.at+1).forEach(r=>{ const n=(r[P.ix.n]||'').trim(); if(!n) return;
+      L.push({n, g:(r[P.ix.g]||'').trim(), u:String(r[P.ix.u]||'').split(',')[0].trim(), id:P.ix._id>=0?(r[P.ix._id]||'').trim():''}); });
+    if(!L.length){ _erp.list=null; _erp.listMsg=bad; renderErp(); return; }
+    L.forEach(x=>{ x.t=_erpTok(x.n); x.tri=_erpTri(x.n); });
+    _erp.list=L; _erp.listMsg=''; _erp.listFile=f.name;
+  } else {
+    const P=_erpPickCols(rows,{n:['machine no.'],_id:['erp code'],_reg:['registration no.'],_site:['site']});
+    if(!P){ _erp.mlist=null; _erp.mlistMsg=bad; renderErp(); return; }
+    const L=[]; rows.slice(P.at+1).forEach(r=>{ const n=(r[P.ix.n]||'').trim(); if(!n||n==='****') return;
+      L.push({n, id:P.ix._id>=0?(r[P.ix._id]||'').trim():'', reg:P.ix._reg>=0?(r[P.ix._reg]||'').trim():'', site:P.ix._site>=0?(r[P.ix._site]||'').trim():''}); });
+    if(!L.length){ _erp.mlist=null; _erp.mlistMsg=bad; renderErp(); return; }
+    L.forEach(x=>{ x.t=_erpTok(x.n); x.tri=_erpTri(x.n); x.rk=_erpRegKey(x.reg)||_erpRegKey(x.n); });
+    _erp.mlist=L; _erp.mlistMsg=''; _erp.mlistFile=f.name;
+  }
+  _erp.sugCache={};
   renderErp();
+}
+// ── suggestion matcher (V102.64) — same rules as the 7 Dec trial ──
+const _ERP_SYN={AGGREGATE:'METAL',AGG:'METAL',GRIT:'METAL',ROLLER:'ROLLAR',ROLLAR:'ROLLAR',FILTERS:'FILTER',BELTS:'BELT',VBELT:'V BELT',GEARBOX:'GEAR BOX',LTR:'L',LITRE:'L',LTRS:'L',NOS:'',NO:'',PCS:''};
+function _erpTok(s){
+  s=String(s||'').toUpperCase().replace(/&/g,' AND ');
+  const codes=(s.match(/[A-Z]+-?\d+[A-Z0-9]*|\d+[A-Z]+/g)||[]).map(c=>c.replace(/-/g,'')).filter(c=>!/^\d+(MM|KG|L|LTR|KV|HP|W)$/.test(c));
+  const s2=s.replace(/(\d)([A-Z])/g,'$1 $2').replace(/([A-Z])(\d)/g,'$1 $2');
+  const out=[]; s2.split(/[^A-Z0-9.]+/).forEach(x=>{ if(!x||x==='.') return; const y=Object.prototype.hasOwnProperty.call(_ERP_SYN,x)?_ERP_SYN[x]:x; y.split(/\s+/).forEach(z=>{ z=z.replace(/^\.+|\.+$/g,''); if(z) out.push(z); }); });
+  return out.concat(codes.map(c=>'#'+c));
+}
+function _erpTri(s){ const c='  '+String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')+' '; const S=new Set(); for(let i=0;i<c.length-2;i++) S.add(c.slice(i,i+3)); return S; }
+function _erpScore(A,ta,B,tb){
+  if(!A.length||!B.length) return 0;
+  const sa=new Set(A), sb=new Set(B);
+  const w=x=>x[0]==='#'?4:(/\d/.test(x)?3:(x.length>2?1:0.5));
+  let inter=0,tot=0; sa.forEach(x=>{ const v=w(x); tot+=v; if(sb.has(x)) inter+=v; });
+  const numA=[...sa].filter(x=>/\d/.test(x)), pen=(numA.length&&!numA.every(x=>sb.has(x)))?0.25:0;
+  let i=0; ta.forEach(x=>{ if(tb.has(x)) i++; }); const j=i/Math.max(1,ta.size+tb.size-i);
+  return Math.max(0,0.65*(tot?inter/tot:0)+0.35*j-pen);
+}
+function _erpUnitK(u){ const s=_erpN(u).replace(/\.$/,''); const M={nos:'nos',no:'nos',pcs:'nos',pc:'nos',piece:'nos',kg:'kg',kgs:'kg',ltr:'ltr',l:'ltr',lt:'ltr',litre:'ltr',liter:'ltr',brass:'brass',bag:'bag',bags:'bag',mt:'mt',ton:'mt',tonne:'mt',set:'set',mtr:'mtr',m:'mtr',cum:'cum'}; return M[s]||s; }
+function _erpRegKey(s){
+  s=String(s||'').toUpperCase(); let m=s.match(/MH\s*-?\s*(\d{1,2})\s*-?\s*([A-Z]{0,3})\s*-?\s*(\d{3,4})/);
+  if(m) return 'MH'+m[1].padStart(2,'0')+m[2]+m[3].padStart(4,'0');
+  m=s.match(/(\d{3,4})\s*-\s*MH\s*(\d{1,2})\s*([A-Z]{0,3})/);
+  if(m) return 'MH'+m[2].padStart(2,'0')+m[3]+m[1].padStart(4,'0');
+  return null;
+}
+// → {top:[{x,s}], label:'Strong'|'Likely'|'Not sure'} or null when no list
+function _erpSuggest(n){
+  const L0=n.kind==='item'?_erp.list:(n.kind==='veh'?_erp.mlist:null); if(!L0||!L0.length) return null;   // no list → no suggestion (even if remembered)
+  const ck=n.kind+'|'+(n.fname||n.key||'')+'|'+(n.unit||''); const C=(_erp.sugCache=_erp.sugCache||{}); if(C[ck]) return Object.assign({},C[ck]);
+  const r=_erpSuggest0(n); if(r) C[ck]=r; return r?Object.assign({},r):r;
+}
+function _erpSuggest0(n){
+  const L=n.kind==='item'?_erp.list:(n.kind==='veh'?_erp.mlist:null); if(!L||!L.length) return null;
+  const name=n.fname||n.key||''; const A=_erpTok(name), ta=_erpTri(name);
+  if(n.kind==='veh'){ const rk=_erpRegKey(name); if(rk){ const hit=L.find(x=>x.rk===rk); if(hit) return {top:[{x:hit,s:1}],label:'Strong'}; } }
+  const fu=_erpUnitK(n.unit||'');
+  const sc=[]; L.forEach(x=>{ let s=_erpScore(A,ta,x.t,x.tri); if(s<=0.15) return; if(n.kind==='item'&&fu&&_erpUnitK(x.u)===fu) s+=0.05; sc.push({x,s}); });
+  sc.sort((a,b)=>b.s-a.s); const top=sc.slice(0,3); if(!top.length) return {top:[],label:'Not sure'};
+  const gap=top[0].s-(top[1]?top[1].s:0);
+  return {top, label:(top[0].s>=0.75&&gap>=0.08)?'Strong':(top[0].s>=0.5?'Likely':'Not sure')};
+}
+// factor for a suggested item: same unit → 1; kg → MT → 0.001; any other difference → empty (user must type it)
+function _erpSugFactor(fUnit,eUnit){ const a=_erpUnitK(fUnit||''), b=_erpUnitK(eUnit||''); if(!a||!b||a===b) return 1; if(a==='kg'&&b==='mt') return 0.001; return ''; }
+function _erpUseSug(pre,i,kind){
+  const c=(_erp.sug||{})[pre]; if(!c||!c.top[i]) return; const x=c.top[i].x;
+  const n=document.getElementById(pre+'-n'); if(n) n.value=x.n;
+  if(kind==='item'){ const g=document.getElementById(pre+'-g'), u=document.getElementById(pre+'-u'), f=document.getElementById(pre+'-f');
+    if(g) g.value=x.g; if(u) u.value=x.u; if(f) f.value=String(_erpSugFactor(c.funit,x.u)); }
+}
+function _erpListTiles(){
+  const tile=(kind,icon,lab,L,msg,file)=>{ const ok=L&&L.length; const col=msg?'red':(ok?'green':'amber');
+    const val=msg?_esc(msg):(ok?'✓ '+L.length.toLocaleString('en-IN'):'+ Add');
+    return `<label title="${ok?_esc(file||''):''}" style="flex:1;border:1px ${ok||msg?'solid':'dashed'} var(--${col});border-radius:10px;padding:8px;background:var(--bg3);cursor:pointer;min-height:44px">
+      <div style="font-size:12px;color:var(--muted)">${icon} ${lab}</div><div style="font-weight:800;color:var(--${col});font-size:${msg?12:15}px">${val}</div>
+      <input type="file" accept=".xls,.xlsx,.csv,.htm,.html" style="display:none" onchange="_erpReadList(this,'${kind}')"></label>`; };
+  return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-weight:700">ERP lists</span><span style="font-size:12px;color:var(--muted)">for suggestions · not saved</span></div>
+    <div style="display:flex;gap:8px">${tile('item','📦','Items',_erp.list,_erp.listMsg,_erp.listFile)}${tile('mach','🚜','Machines',_erp.mlist,_erp.mlistMsg,_erp.mlistFile)}</div>`;
 }
 
 // ── screen ──
 function openErp(){ if(!isAdmin()){ alert('Owner / Admin only'); return; }
+  _erp.list=null; _erp.mlist=null; _erp.listMsg=''; _erp.mlistMsg=''; _erp.sugCache={};   // V102.64: ERP lists are never kept — choose them each time
   const on=_erpCfg().stores.filter(s=>s.on);
   if(!_erp.pid || !on.some(s=>s.pid===_erp.pid)) _erp.pid=on.length?on[0].pid:'';
   _erp.view=(!on.length && isOwner())?'settings':'main'; show('scr-erp'); renderErp(); }
@@ -22468,7 +22574,7 @@ function _erpTile(n,l,col){ return `<div style="flex:1;text-align:center;border:
 function renderErp(){
   const el=document.getElementById('erp-body'); if(!el) return;
   if(!isAdmin()){ el.innerHTML=''; return; }
-  _erp.cards=[];
+  _erp.cards=[]; _erp.dlDone={};
   if(_erp.view==='settings') return _erpRenderSettings(el);
   if(_erp.view==='matches') return _erpRenderMatches(el);
   const cfg=_erpCfg(); const on=cfg.stores.filter(s=>s.on);
@@ -22499,9 +22605,10 @@ function renderErp(){
   h+=_erpBox('Step 2 · What will go',s2)+_erpGrnNote(st);
   // Step 3 — matches
   const keys=Object.values(A.needKeys);
+  h+=_erpBox('',_erpListTiles());   // V102.64
+  _erp.sug={};
   let s3=keys.length?keys.map(n=>_erpEditCard(n,E)).join(''):`<div style="font-size:13px;color:var(--green)">✓ Every name is matched.</div>`;
-  s3+=`<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span onclick="_erp.view='matches';renderErp()" style="color:var(--amber);text-decoration:underline;cursor:pointer">Saved matches (${_erpMaps().length}) — view or change</span>
-    <label style="color:var(--muted);cursor:pointer">${_erp.list?'✓ ERP item list loaded ('+_erp.list.length+')':'+ ERP item list (optional)'}<input type="file" accept=".csv" style="display:none" onchange="_erpReadList(this)"></label></div>`;
+  s3+=`<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span onclick="_erp.view='matches';renderErp()" style="color:var(--amber);text-decoration:underline;cursor:pointer">Saved matches (${_erpMaps().length}) — view or change</span></div>`;
   const fix=A.twice.map(x=>`• <b>In ERP twice</b>: FuelLog ${_esc(x.id)} — ERP ${x.lines.map(L=>_esc(L.no||('row '+L.row))).join(' and ')}. Delete one in ERP.`)
     .concat(A.changed.map(x=>`• <b>Changed in FuelLog after upload</b>: ${_esc(fmtD(x.c.date))} ${_esc(x.c.toLabel||'')} ${_esc(x.c.fname)} — ERP ${_esc(x.line.no)} has ${x.line.qty} ${_esc(x.line.item)}, FuelLog now ${x.c.qty} ${_esc(x.c.item.erp)}. Fix in ERP.`))
     .concat(A.deleted.map(x=>`• <b>Deleted in FuelLog after upload</b>: FuelLog ${_esc(x.id)} — still in ERP ${_esc(x.line.no||('row '+x.line.row))} (${x.line.qty} ${_esc(x.line.item)}). Delete it in ERP if it is wrong.`));
@@ -22528,19 +22635,35 @@ function _erpEditCard(n,E){
   const add=(v,g,u)=>{ const k=_erpN(v); if(!v||seen.has(k)) return; seen.add(k); opts.push({v,g:g||'',u:u||''}); };
   if(n.kind==='item'){ Object.values(ERP_BUILTIN.item).forEach(b=>add(b.erp,b.grp,b.unit)); _erpMaps().filter(m=>m.kind==='item'&&m.erp).forEach(m=>add(m.erp,m.grp,m.unit));
     if(E) E.lines.forEach(L=>add(L.item,'',String(L.unit||'').toLowerCase())); if(_erp.list) _erp.list.forEach(x=>add(x.n,x.g,x.u)); }
-  else if(n.kind==='veh'){ Object.values(ERP_BUILTIN.veh).forEach(v=>add(v)); _erpMaps().filter(m=>m.kind==='veh'&&m.erp).forEach(m=>add(m.erp)); if(E) E.lines.forEach(L=>add(L.to)); }
+  else if(n.kind==='veh'){ Object.values(ERP_BUILTIN.veh).forEach(v=>add(v)); _erpMaps().filter(m=>m.kind==='veh'&&m.erp).forEach(m=>add(m.erp)); if(E) E.lines.forEach(L=>add(L.to)); if(_erp.mlist) _erp.mlist.forEach(x=>add(x.n)); }
   else { Object.values(ERP_BUILTIN.site).forEach(v=>add(v)); _erpMaps().filter(m=>m.kind==='site'&&m.erp).forEach(m=>add(m.erp)); if(E) E.lines.forEach(L=>add(L.trn)); }
   const prev=_erpSaved(n.kind,n.key);
-  const fu=_erpUnitN(n.unit||''); const listId=pre+'-dl';
+  const fu=_erpUnitN(n.unit||''); const listId='erp-dl-'+n.kind;   // V102.64: shared per kind
+  const dlFirst=!(_erp.dlDone=_erp.dlDone||{})[n.kind]; _erp.dlDone[n.kind]=1;
+  // V102.64: suggestion (only when the name has no saved ERP name yet and an ERP list is loaded)
+  const sug=(prev&&prev.erp)?null:_erpSuggest(n); if(sug){ sug.funit=n.unit||''; (_erp.sug=_erp.sug||{})[pre]=sug; }
+  const sx=sug&&sug.top[0]&&sug.label!=='Not sure'?sug.top[0].x:null;   // pre-fill only Strong / Likely
+  const v0=(prev&&prev.erp)||(sx?sx.n:''), g0=(prev&&prev.grp)||(sx&&n.kind==='item'?sx.g:''), u0=(prev&&prev.unit)||(sx&&n.kind==='item'?sx.u:'');
+  const f0=(prev&&prev.factor)||(sx&&n.kind==='item'?_erpSugFactor(n.unit,sx.u):1);
+  let sugH='';
+  if(sug){ const col={Strong:'green',Likely:'amber','Not sure':'red'}[sug.label]; const b=sug.top[0];
+    const info=b?(n.kind==='item'?[b.x.g,b.x.u,b.x.id?'ERP '+b.x.id:''].filter(Boolean).join(' · '):[b.x.id?'ERP '+b.x.id:'',b.x.site?'ERP site: '+b.x.site:''].filter(Boolean).join(' · ')):'';
+    const uw=(b&&n.kind==='item'&&n.unit&&b.x.u&&_erpUnitK(b.x.u)!==_erpUnitK(n.unit))?`<div style="font-size:12px;color:var(--amber)">Unit differs: FuelLog ${_esc(n.unit)}, ERP ${_esc(b.x.u)} — check the last box.</div>`:'';
+    sugH=`<div style="background:var(--bg3);border-radius:8px;padding:8px;margin:0 0 6px;font-size:13px">
+      <span style="float:right;font-size:12px;font-weight:700;color:var(--${col})">${sug.label==='Strong'?'Strong match':(sug.label==='Likely'?'Likely match':'Not sure')}</span>
+      ${b?`${sug.label==='Not sure'?'Best guess':'Suggested'}: <b ${sug.label==='Not sure'?`onclick="_erpUseSug('${pre}',0,'${n.kind}')" `:''}style="color:var(--${sug.label==='Not sure'?'white':'green'})${sug.label==='Not sure'?';text-decoration:underline;cursor:pointer':''}">${_esc(b.x.n)}</b><div style="font-size:12px;color:var(--muted)">${_esc(info)}</div>${uw}`:'No close ERP name found — pick or type.'}
+      ${sug.label==='Not sure'&&b?`<div style="font-size:12px;color:var(--muted);margin-top:2px">Not filled in — tap a name to use it, or pick one.</div>`:''}
+      ${sug.top.length>1?`<div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.7">Other close names: ${sug.top.map((c,i)=>({c,i})).filter(o=>o.i>0).map(o=>`<span onclick="_erpUseSug('${pre}',${o.i},'${n.kind}')" style="color:var(--blue,#3d8bd9);text-decoration:underline;cursor:pointer">${_esc(o.c.x.n)}</span>`).join(' · ')}</div>`:''}</div>`; }
+  const chk=(n.kind==='item'&&_erp.list)||(n.kind==='veh'&&_erp.mlist);
   const inS='width:100%;box-sizing:border-box;height:36px;background:var(--bg3);color:var(--white);border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:14px';
   const fill=n.kind==='item'?` data-fu="${_esc(fu)}" oninput="_erpFillItem('${pre}',this.dataset.fu)"`:'';
   return `<div style="border:1px solid var(--amber);border-radius:10px;padding:10px;margin-bottom:8px">
     <div style="font-size:14px;font-weight:700">${_esc(n.fname||'(no name)')}${n.count?` <span style="font-weight:400;color:var(--muted);font-size:12px">· ${n.count} line${n.count===1?'':'s'}</span>`:''}</div>
     <div style="font-size:12px;color:var(--amber);margin:2px 0 6px">${prev&&prev.hold?'Held back — pick a name to send it':'Not matched to an ERP '+lab}${n.unit?' · FuelLog unit '+_esc(n.unit):''}</div>
-    <input id="${pre}-n" list="${listId}" placeholder="ERP ${lab} name — pick or type" value="${_esc(prev&&prev.erp||'')}" style="${inS}"${fill}>
-    <datalist id="${listId}">${opts.slice(0,3000).map(o=>`<option value="${_esc(o.v)}" data-g="${_esc(o.g)}" data-u="${_esc(o.u)}">`).join('')}</datalist>
-    ${n.kind==='item'?`<div style="display:flex;gap:6px;margin-top:6px"><input id="${pre}-g" placeholder="ERP group" value="${_esc(prev&&prev.grp||'')}" style="${inS};flex:2"><input id="${pre}-u" placeholder="ERP unit" value="${_esc(prev&&prev.unit||'')}" style="${inS};flex:1"><input id="${pre}-f" type="number" inputmode="decimal" step="any" title="ERP qty per 1 FuelLog ${_esc(n.unit||'unit')}" value="${_esc(String(prev&&prev.factor||1))}" style="${inS};flex:1"></div>
-      <div style="font-size:11px;color:var(--muted);margin-top:2px">Last box = ERP qty for 1 FuelLog ${_esc(n.unit||'unit')} (1 if the same unit; kg → MT = 0.001). Typed names are not checked against the ERP.</div>`:''}
+    ${sugH}<input id="${pre}-n" list="${listId}" placeholder="ERP ${lab} name — pick or type" value="${_esc(v0)}" style="${inS}"${fill}>
+    ${dlFirst?`<datalist id="${listId}">`:''}${(dlFirst?opts:[]).slice(0,6000).map(o=>`<option value="${_esc(o.v)}" data-g="${_esc(o.g)}" data-u="${_esc(o.u)}">`).join('')}${dlFirst?'</datalist>':''}
+    ${n.kind==='item'?`<div style="display:flex;gap:6px;margin-top:6px"><input id="${pre}-g" placeholder="ERP group" value="${_esc(g0)}" style="${inS};flex:2"><input id="${pre}-u" placeholder="ERP unit" value="${_esc(u0)}" style="${inS};flex:1"><input id="${pre}-f" type="number" inputmode="decimal" step="any" title="ERP qty per 1 FuelLog ${_esc(n.unit||'unit')}" value="${_esc(String(f0))}" style="${inS};flex:1"></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">Last box = ERP qty for 1 FuelLog ${_esc(n.unit||'unit')} (1 if the same unit; kg → MT = 0.001). ${chk?'Names are checked against the loaded ERP list.':'Typed names are not checked against the ERP (load the ERP list to check).'}</div>`:''}
     <div style="display:flex;gap:8px;margin-top:8px"><button onclick="_erpCardSave(${ci},false)" style="flex:2;min-height:40px;border:none;border-radius:8px;background:var(--green);color:#fff;font-weight:700">Save match</button>
       <button onclick="_erpCardSave(${ci},true)" style="flex:1;min-height:40px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--white)">⏸ Hold back</button></div></div>`;
 }
@@ -22551,11 +22674,11 @@ function _erpCardSave(i,hold){
 }
 function _erpEditOpen(i){ const n=(_erp.medit||[])[i]; if(!n) return; _erp.edit=n; renderErp(); }
 function _erpFillItem(pre, fu){
-  const n=document.getElementById(pre+'-n'), dl=document.getElementById(pre+'-dl'); if(!n||!dl) return;
+  const n=document.getElementById(pre+'-n'), dl=n&&n.list; if(!n||!dl) return;   // V102.64: shared list
   const o=[...dl.options].find(x=>x.value===n.value); if(!o) return;
   const g=document.getElementById(pre+'-g'), u=document.getElementById(pre+'-u'), f=document.getElementById(pre+'-f');
   if(g && o.dataset.g) g.value=o.dataset.g; if(u && o.dataset.u) u.value=o.dataset.u;
-  if(f && o.dataset.u){ const eu=_erpUnitN(o.dataset.u); f.value=(fu==='kg' && /^(mt|ton|tonne|tonnes)$/.test(eu))?'0.001':'1'; }
+  if(f && o.dataset.u) f.value=String(_erpSugFactor(fu,o.dataset.u));   // V102.64: same unit rule as suggestions (differs → empty)
 }
 function _erpRenderMade(){
   const M=_erp.made, C=_erp.chk;
@@ -27077,7 +27200,7 @@ const FB_KEY = 'AIzaSyB44pKu7YTc-Q_6GLC3mlaEBPJm3d3odPc';
 // V102.18 SECURITY STEP 4: the shared master account (and its password) was REMOVED from the app.
 // Each device signs in with its own account (see 'Set up this device'). Old master sign-in passes are wiped below.
 try{ localStorage.removeItem('fb_auth'); localStorage.removeItem('fb_refresh'); }catch(e){}
-const APP_VERSION = 'V102.62'; // bump this on every deploy
+const APP_VERSION = 'V102.64'; // bump this on every deploy
 
 // All keys we sync to Firebase
 const FB_KEYS = ['users','fleet','disbs','readings','purchases','pumps','pumpFills','sites','drivers','musters','checklistTemplates','checklistRecords','trips','customers','materials','staff','staffMusters','pumpPayments','projects','boqItems','workEntries','subcontractors','subContracts','dailyReports','gangs','dailyLabour','royalty','materialInward','materialOutward','vendors','vendorTxns','paverLabour','gangLedger','rmcProd','siteWatch','machineRates'];
