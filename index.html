@@ -1,3 +1,4 @@
+<!-- FuelLog PWA | Version: V102.77 | Date: 2026-12-22 | V102.77: Download for ERP — party sales in the Material issue file (owner switch per store, ERP party names, doubtful sales, check after upload) -->
 <!-- FuelLog PWA | Version: V102.76 | Date: 2026-12-14 | V102.76: Goods received — mark a line as entered in ERP by hand (rmcProd/erpg-<id>, type erpgrnhand; undo = active:false); best-fitting ERP line on ties; clearer maybe wording; 'up to' resets to today on switching to Goods received. | V102.75: ERP supplier list box now accepts the ERP's own Vendor List (heading "Vendor Name (SUNDRY CREDITOR)"). | V102.74: Download for ERP — Goods received (GRN) mode: makes the ERP GRN import file from supplier purchases (store goods received + bulk diesel); supplier name matches saved as erpmap kind 'vend'; nothing else saved; MIN unchanged. | V102.73: ERP mark-by-hand — blocks a line for another machine/site when the right line is under another YPU number (button opens it); blocks a blank-name line when the right line is in the list; 'free' now counted per line incl. issue-to. Nothing new saved. | V102.72: ERP 'mark by hand' panel — refuses an ERP line whose issue-to is another machine/site when the right line is in the list; asks for a tick when there is no other line; yellow note when FuelLog cannot tell. Nothing new saved. | V102.71: ERP marks — a saved mark now also has to match the ERP line's 'issue to' (fixes two machines on one YPU with the same item and qty: the second machine's entry could be sent again). No screen change, nothing new saved. | V102.70: ERP — the yellow 'looks already typed by hand' lines can be marked as entered in ERP by hand (Owner/Admin, confirm only, re-checked on every export); 3 wording fixes. One small record per mark, nothing else saved. | V102.69: ERP file — trip lines carry the trip's slip number as the ERP Manual Slip No. (all other lines keep FuelLog's number); slips also written in the remark. No screen change, nothing new saved. | V102.68: ERP marks — Step 1 counts linked hand-typed lines separately; correct note when a marked line's situation changes; marked-on date in India time; Confirm refuses if the ERP line or the FuelLog entry was just marked by someone else (nothing saved). | V102.67: Download for ERP — held-back lines (item / machine / site holds) can be marked 'entered in ERP by hand' with the ERP's YPU number; FuelLog finds that line in the loaded ERP export, staff confirm, and every new export re-checks it. One small saved record per mark (rmcProd/erph-<entry id>); Undo switches it off, nothing is deleted. | V102.66: ERP file written like LibreOffice (plain text, row markers) — fixes ERP spin and empty drop-downs. | V102.65: ERP file top entry named Root Entry (fixes ERP spin). | V102.64: Download for ERP auto-suggest — choose the ERP's own Item List and Machine List files each time (kept only while the screen is open, never saved); every unmatched name gets a suggested ERP name marked Strong / Likely / Not sure (Not sure is never filled in), with 2 other close names to tap; machines matched by number plate first; group and unit come from the item list; a name not in a loaded ERP list cannot be saved. Saving a match is unchanged (same Save button, same saved record). Also: a message if the ERP file cannot be made. -->
 <!-- FuelLog PWA | Version: V102.63 | Date: 2026-12-07 | V102.63: Download for ERP file fix — Nway ERP spun forever / showed a blank check screen for FuelLog's .xls. The file now carries the two small parts Excel always adds (CompObj, Ole) plus document info, and blank cells are truly empty. Tested on the real ERP 7 Dec (TEST12 loads, TEST11 spins). No screen change; nothing saved changes. -->
 <!-- FuelLog PWA | Version: V102.62 | Date: 2026-12-06 | V102.62: Download for ERP — the two ERP export file boxes were invisible (app hides plain file boxes); now visible 'Choose ERP export file' buttons showing the loaded file name. Nothing else changed. | V102.61: Download for ERP (material issue). New Owner/Admin screen makes the ERP material-issue import file (.xls) for one store, offering only entries whose "FuelLog <id>" is not in the loaded ERP export; checks wrong store / old export / hand-typed lines / twice / changed / deleted; export cleared after each file; after-upload check. Saves only rmcProd/erp-cfg (owner) and one rmcProd/erpm-* match record each. Never changes existing entries. -->
@@ -22153,6 +22154,7 @@ let _dmxView='settings', _dmxSealDraft=null;
 // its remark. Saves ONLY: rmcProd/erp-cfg (owner: per-store on/off, start date, ERP site name) and
 // one rmcProd/erpm-<kind>-<key> record per name match (type 'erpmap'). Never writes, edits or
 // deletes any existing FuelLog entry. Brief: claude/fuellog-v102-61-erp-download-brief.md
+// V102.77 adds party sales: also saves erpm-party-<customer> and erp-party-cfg (see the party block below).
 const ERP_MIN_HDR=['mrno (manual)','mrdate (dd-mm-YYYY)','type (trn /con)','issuetotype (party/vehicle/other)','issueto (party/vehicle/other)','ChargeType ','transferlocation','itemgroup','item','issueqty','unit','rate','value','remark','transporter','vehicle no','shift name'];
 // Names confirmed on the ERP check screen in the 1–3 Dec trials (4–5 Dec 2026). A saved match overrides these.
 const ERP_BUILTIN={
@@ -22168,7 +22170,8 @@ const ERP_BUILTIN={
     'ishaan height':'YAVATMAL-CCB', 'pusad bhojla 5/0 - 7/0':'PUSAD-PBJ' },
   storeSite:{ PLANT:'YAVATMAL PLANT UNIT' },
   vend:{ 'mor servo':'MOR SERVO PETRO SERVICES' },   // V102.74 GRN: confirmed on the ERP 12 Dec 2026
-  storeJob:{ PLANT:'YAVATMAL-YPU' }   // V102.74 GRN: ERP job site name per store (only Yavatmal Plant is proven)
+  storeJob:{ PLANT:'YAVATMAL-YPU' },   // V102.74 GRN: ERP job site name per store (only Yavatmal Plant is proven)
+  party:{}   // V102.77: ERP party names are never built in
 };
 let _erp={mark:null, A:null, pid:'', upto:'', exp:null, made:null, chk:null, inc:{}, edit:null, list:null, mlist:null, listMsg:'', mlistMsg:'', view:'main', expMsg:'', chkMsg:''};
 const _erpN=s=>String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ');
@@ -22219,6 +22222,7 @@ function _erpCands(pid, upto){
   if(!start) return out;
   const inRange=d=>String(d||'')>=start && String(d||'')<=upto;
   const clean=s=>String(s==null?'':s).replace(/[|\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
+  const partyOn=_erpPartyOn(pid);   // V102.77
   (materialOutward||[]).forEach(r=>{
     if(!r||!r.id||r.projectId!==pid||!inRange(r.date)) return;
     const mat=(materials||[]).find(m=>m.id===r.materialId);
@@ -22226,17 +22230,17 @@ function _erpCands(pid, upto){
     const c={id:r.id, src:'out', date:r.date, fname, rawQty:Number(r.qty)||0, rawUnit:bu, need:[], hold:'', note:clean(r.note)};
     if(r.autoTrip && r.tripId){   // V102.69: read the trip's slip number(s) for the ERP Manual Slip No. (read only; nothing saved)
       const t=(trips||[]).find(x=>x&&x.id===r.tripId);
-      let raw=[];
-      if(t){
-        if(Array.isArray(t.slipNos)) raw=t.slipNos.slice();
-        else if(t.slipNos&&typeof t.slipNos==='object') raw=Object.keys(t.slipNos).sort((x,y)=>Number(x)-Number(y)).map(k=>t.slipNos[k]);
-        raw=raw.filter(v=>v!=null&&String(v).trim()!=='');
-        if(!raw.length&&t.slipNo!=null&&String(t.slipNo).trim()!=='') raw=[t.slipNo];
-      }
-      if(!raw.length&&r.tripRef!=null&&String(r.tripRef).trim()!=='') raw=[r.tripRef];
-      const toks=[]; raw.forEach(v=>{ String(v).split(/[\s,;\/]+/).forEach(p=>{ p=p.replace(/^#+/,''); if(p&&toks.indexOf(p)<0) toks.push(p); }); });
+      const toks=_erpSlipToks(t,r.tripRef);
       c.slips=toks;
       const dg=toks.find(p=>/^\d{1,9}$/.test(p)); c.slipNo=dg?Number(dg):0;
+    }
+    if(partyOn && (r.outReason==='sale'||r.outReason==='customer')){   // V102.77: decided later by _erpPartyState
+      const t=r.tripId?(trips||[]).find(x=>x&&x.id===r.tripId):null;
+      const cu=t&&t.customerId?(customers||[]).find(x=>x&&x.id===t.customerId):null;
+      const it=_erpItemFor(r.materialId,fname,bu);
+      Object.assign(c,{party:true, rec:r, trip:t||null, cust:cu||null, custId:cu?cu.id:'', slips:_erpSlipToks(t,r.tripRef), toLabel:(cu&&cu.name)||'', itemHeld:!!(it&&it.hold)});
+      if(it&&!it.hold) c.item=it;
+      out.push(c); return;
     }
     const why = (r.outReason==='sale'||r.outReason==='customer')?'Party sale — off until the ERP trial passes'
       : r.dmxAuto?'Drum mix line — not decided' : r.rmcProdId?'RMC production line — not decided'
@@ -22293,7 +22297,8 @@ function _erpParseExport(rows){
   }
   if(h<0){ res.why='This is not the ERP "Custom Material Issue Register" export (no MIN DATE / REMARK heading row).'; return res; }
   const hd=(rows[h]||[]).map(x=>_erpN(x)); const col=n=>hd.indexOf(n);
-  const C={date:col('min date'),no:col('min no'),item:col('item'),qty:col('qty.')>=0?col('qty.'):col('qty'),unit:col('unit'),to:col('issue to name'),slip:col('manual slip no.'),dr:col('detail remark'),rm:col('remark'),trn:col('trnto location')};
+  const C={date:col('min date'),no:col('min no'),item:col('item'),qty:col('qty.')>=0?col('qty.'):col('qty'),unit:col('unit'),to:col('issue to name'),slip:col('manual slip no.'),dr:col('detail remark'),rm:col('remark'),trn:col('trnto location'),itt:col('issue to'),rate:col('rate'),amt:col('amount')};
+  res.party=[C.date,C.to,C.slip,C.itt,C.rate,C.amt].every(i=>i>=0);   // V102.77: party sales need these columns
   if(C.rm<0||C.item<0||C.qty<0){ res.why='The export has no ITEM / QTY / REMARK column — use the saved "FuelLog Match" report.'; return res; }
   for(let i=h+1;i<rows.length;i++){
     const r=rows[i]||[]; const txt=r.map(x=>String(x instanceof Date?'d':x)).join(' ');
@@ -22302,9 +22307,11 @@ function _erpParseExport(rows){
     const rem=[C.rm>=0?r[C.rm]:'',C.dr>=0?r[C.dr]:''].map(x=>String(x==null?'':x)).join(' ');
     const ids=[...new Set((rem.match(/FuelLog\s+([A-Za-z0-9_-]+)/gi)||[]).map(x=>x.replace(/^FuelLog\s+/i,'')))];
     const L={row:i+1, date:_erpDate(C.date>=0?r[C.date]:''), no:String(C.no>=0?r[C.no]:''), item:String(r[C.item]||'').trim(), qty:_erpR3(r[C.qty]),
-      unit:String(C.unit>=0?r[C.unit]:'').trim(), to:String(C.to>=0?r[C.to]:'').trim(), trn:String(C.trn>=0?r[C.trn]:'').trim(), slip:Number(C.slip>=0?r[C.slip]:0)||0, ids};
+      unit:String(C.unit>=0?r[C.unit]:'').trim(), to:String(C.to>=0?r[C.to]:'').trim(), trn:String(C.trn>=0?r[C.trn]:'').trim(), slip:Number(C.slip>=0?r[C.slip]:0)||0, ids,
+      itt:String(C.itt>=0?r[C.itt]:'').trim().toUpperCase(), rate:_erpNum(C.rate>=0?r[C.rate]:''), amt:_erpNum(C.amt>=0?r[C.amt]:''), slipTxt:String(C.slip>=0?r[C.slip]:'').trim(), slipN:_erpSlipN(C.slip>=0?r[C.slip]:''), nqty:_erpR3(_erpNum(r[C.qty]))};
     res.lines.push(L); ids.forEach(id=>{ (res.ids[id]=res.ids[id]||[]).push(L); });
   }
+  res.badDate=res.lines.filter(L=>L.itt==='PARTY'&&!_erpRealDate(L.date)).length;   // V102.77: party checks need every party date
   res.ok=true; return res;
 }
 async function _erpReadFile(input, purpose){
@@ -22315,7 +22322,7 @@ async function _erpReadFile(input, purpose){
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
     const ws=wb.Sheets[wb.SheetNames[0]];
     const p=_erpParseExport(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}));
-    p.fileName=f.name; p.fileTime=f.lastModified||Date.now(); p.loadedAt=Date.now();
+    p.fileName=f.name; p.fileTime=f.lastModified||Date.now(); p.noTime=!f.lastModified; p.loadedAt=Date.now();
     const why=p.ok?_erpExportProblem(p,purpose):p.why;
     if(why){ _erp[msgKey]='✗ '+why; if(purpose==='check') _erp.chk=null; else _erp.exp=null; renderErp(); return; }
     _erp[msgKey]='';
@@ -22326,7 +22333,7 @@ async function _erpReadFile(input, purpose){
 // Blocks: wrong store, export starting after the store's start date, export ending before today.
 function _erpLastGet(pid){ try{ return JSON.parse(localStorage.getItem('erpLastMade_'+pid)||'null'); }catch(e){ return null; } }
 function _erpLastSet(pid,v){ try{ if(v) localStorage.setItem('erpLastMade_'+pid,JSON.stringify(v)); else localStorage.removeItem('erpLastMade_'+pid); }catch(e){} }
-function _erpLastForget(){
+function _erpLastForget(){ if(!_erpTapOk()) return;
   const L=_erpLastGet(_erp.pid); if(!L) return;
   if(!confirm('Forget the last file ('+L.name+')?\n\nOnly do this if that file was NOT uploaded to ERP, or the upload failed.\nIf it was uploaded, load a fresh export instead.')) return;
   _erpLastSet(_erp.pid,null); _erp.expMsg=''; renderErp();
@@ -22344,6 +22351,491 @@ function _erpExportProblem(p, purpose){
   return '';
 }
 
+// ── V102.77: party sales from a store (Brief: FuelLog_V102_77_Party_Sales_Brief.md) ──
+// Writes only, through _erpSaveRec and only after a tap: erpm-party-<customer>, erpm-item-<material>, erph-<entry>, erp-party-cfg.
+const _erpNum=v=>{ const s=String(v==null?'':v).replace(/[,\s₹]/g,''); return s===''?NaN:Number(s); };
+const _erpRs=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+function _erpSlipToks(t, ref){
+  let raw=[];
+  if(t){
+    if(Array.isArray(t.slipNos)) raw=t.slipNos.slice();
+    else if(t.slipNos&&typeof t.slipNos==='object') raw=Object.keys(t.slipNos).sort((x,y)=>Number(x)-Number(y)).map(k=>t.slipNos[k]);
+    raw=raw.filter(v=>v!=null&&String(v).trim()!=='');
+    if(!raw.length&&t.slipNo!=null&&String(t.slipNo).trim()!=='') raw=[t.slipNo];
+  }
+  if(!raw.length&&ref!=null&&String(ref).trim()!=='') raw=[ref];
+  const toks=[]; raw.forEach(v=>{ String(v).split(/[\s,;\/]+/).forEach(p=>{ p=p.replace(/^#+/,''); if(p&&toks.indexOf(p)<0) toks.push(p); }); });
+  return toks;
+}
+function _erpPartyCfg(){ const c=(rmcProd||[]).find(x=>x&&x.id==='erp-party-cfg'); return c&&Array.isArray(c.stores)?c.stores.filter(s=>s&&s.pid):[]; }
+function _erpPartyOn(pid){ return !!ERP_BUILTIN.storeJob[pid] && _erpPartyCfg().some(s=>s.pid===pid&&s.on===true); }
+function _erpStale(E){ const age=Date.now()-E.fileTime; return !!E.noTime || !(age>=0 && age<=30*60000); }
+const _erpIsParty=L=>L.itt==='PARTY';   // the reader upper-cases it
+const _erpSameQty=(a,b)=>Math.abs(a-b)<0.0005;
+// a slip as it is compared: digits only, no leading zeros ('' = blank)
+const _erpSlipN=v=>String(v==null?'':v).replace(/\D/g,'').replace(/^0+/,'');
+// every number of 3 or more digits written in a slip box ("37586/37587" holds two)
+const _erpSlipRuns=v=>(String(v==null?'':v).match(/\d+/g)||[]).filter(r=>r.length>=3).map(_erpSlipN).filter(Boolean);
+// is ERP line L on one of this sale's slips? slips = whole numbers, raw = the same as written. Joined digits equal, or any one number in common.
+function _erpSlipHit(L,slips,raw){
+  if(L.slipN&&slips.indexOf(L.slipN)>=0) return true;
+  const runs=[].concat(...(raw||[]).map(_erpSlipRuns));
+  return _erpSlipRuns(L.slipTxt).some(r=>runs.indexOf(r)>=0);
+}
+// one ERP line as a "Different" answer remembers it
+const _erpBadDate=n=>n+' party line'+(n===1?'':'s')+' on this register ha'+(n===1?'s':'ve')+' a date FuelLog cannot read';
+// yyyy-mm-dd that is a real day (not month 13 or day 32)
+const _erpRealDate=d=>{ const t=Date.parse(d+'T00:00:00Z'); return !isNaN(t)&&new Date(t).toISOString().slice(0,10)===d; };
+const _erpDiffKey=(id,L)=>JSON.stringify([id,L.no,L.date,L.item,L.nqty,L.to,L.slipTxt,L.rate]);
+// THE one answer to "may this sale already be in the ERP?" s={id, slips (digits), party, item, qty, date}
+// → [{L, kind}]: 'slip' hand-typed line, same slip · 'similar' hand-typed party line nobody else claims · 'orphan' line of a FuelLog entry that is gone
+function _erpSuspects(E,s,X){
+  const out=[];
+  E.lines.forEach(L=>{
+    const sameSlip=_erpSlipHit(L,s.slips,s.raw);
+    const like=_erpIsParty(L)&&!!s.party&&!!s.item&&_erpAn(L.to)===_erpAn(s.party)&&_erpAn(L.item)===_erpAn(s.item)&&_erpSameQty(L.nqty,s.qty)&&_grnDays(L.date,s.date)<=3;
+    if(!L.ids.length){
+      if(sameSlip) out.push({L,kind:'slip'});
+      else if(like&&!_erpAccounted(X,L,s.id)) out.push({L,kind:'similar'});
+    } else if((sameSlip||like)&&_erpIsParty(L)&&!L.ids.some(id=>id===s.id||X.live.has(id))) out.push({L,kind:'orphan'});
+  });
+  return out;
+}
+// hand-typed line L stands for a FuelLog sale other than sid
+const _erpTaken=(X,L,sid)=>{ const k=X.claim.get(L.row); return !!k&&k.id!==sid; };
+// … and also looks like that sale, so it need not be asked about any other sale. A mark on a line of another party / item / qty / date does not.
+const _erpAccounted=(X,L,sid)=>_erpTaken(X,L,sid)&&X.claim.get(L.row).fits;
+// THE one place that hands out hand-typed lines: one line stands for one sale at most, one sale takes one line at most (a split sale takes its set)
+function _erpClaims(X,marks){
+  const E=X.E, sales=new Map(X.sales.map(c=>[c.id,c])), who=new Map();
+  X.sales.forEach(c=>{ const s=c.custId?_erpSaved('party',c.custId):null;
+    who.set(c.id,{nm:_erpAn((s&&s.erp)||(X.learn.cust[c.custId]||{}).erp||''), what:_erpAn((c.item&&c.item.erp)||(X.learn.item[c.rec.materialId]||{}).erp||''),
+      slips:c.slips.map(_erpSlipN).filter(Boolean), qty:c.item?c.qty:c.rawQty, date:c.date}); });
+  const open=L=>!L.ids.length&&!X.claim.has(L.row);
+  // 1 · a marked sale stands on its marked line only
+  Object.keys(marks).sort().forEach(id=>{ if(E.ids[id]) return; const k=marks[id], w=who.get(id);
+    const fit=E.lines.filter(L=>open(L)&&_erpYpuN(L.no)===_erpYpuN(k.minNo)&&L.date===k.erpDate&&_erpAn(L.item)===_erpAn(k.erpItem)&&_erpR3(L.qty)===_erpR3(k.erpQty)&&_erpAn(L.to)===_erpAn(k.erpTo));
+    const L=fit.find(x=>w&&w.slips.indexOf(x.slipN)>=0)||fit[0]; if(!L) return;
+    X.claim.set(L.row,{id, fits:!!w&&w.nm===_erpAn(L.to)&&w.what===_erpAn(L.item)&&_erpSameQty(L.nqty,w.qty)&&_grnDays(L.date,w.date)<=3}); });
+  // 2 · any other sale not already in the ERP takes at most ONE line that agrees on slip, party, item, qty and date
+  const rest=[...sales.keys()].filter(id=>!E.ids[id]&&!marks[id]&&who.get(id).nm&&who.get(id).slips.length), done=new Set();
+  const mine=(L,w)=>open(L)&&_erpIsParty(L)&&w.slips.indexOf(L.slipN)>=0&&_erpAn(L.to)===w.nm&&L.date===w.date;
+  rest.forEach(id=>{ const w=who.get(id); if(!w.what) return;
+    const L=E.lines.find(x=>mine(x,w)&&_erpAn(x.item)===w.what&&_erpSameQty(x.nqty,w.qty)); if(L){ X.claim.set(L.row,{id, fits:true}); done.add(id); } });
+  // 3 · split sale: several lines on its slip whose quantities add up
+  rest.forEach(id=>{ if(done.has(id)) return; const w=who.get(id), set=E.lines.filter(x=>mine(x,w));
+    if(set.length>1&&_erpSameQty(set.reduce((s,L)=>s+L.nqty,0),w.qty)) set.forEach(L=>X.claim.set(L.row,{id, fits:true})); });
+}
+// an uploaded sale that may be in the ERP a second time (Fix list and after-upload check). skip = lines answered "Different"
+function _erpTwice(E,s,X,skip){
+  return _erpSuspects(E,s,X).filter(x=>!x.L.ids.length&&!(skip&&skip.has(_erpDiffKey(s.id,x.L))))
+    .map(x=>({L:x.L, sure:x.kind==='slip'&&!_erpTaken(X,x.L,s.id)&&s.slips.indexOf(x.L.slipN)>=0&&_erpAn(x.L.to)===_erpAn(s.party)}));
+}
+// the one 'entered in ERP by hand' record (rmcProd/erph-<entry>): FuelLog entry c is ERP line L
+function _erpMarkRec(c,L,from){
+  return {id:_erpHandId(c.id), type:'erphand', entryId:c.id, src:c.src||'', pid:_erp.pid,
+    fDate:c.date||'', fItem:c.fname||'', fQty:_erpR3(c.rawQty), fUnit:c.rawUnit||'', fTo:c.toLabel||'',
+    minNo:L.no||'', erpDate:L.date||'', erpItem:L.item||'', erpQty:_erpR3(L.qty), erpUnit:L.unit||'', erpTo:L.to||'',
+    ...(from?{from}:{}), active:true, by:(sess&&sess.name)||'', ts:Date.now()};
+}
+
+// the ERP party names FuelLog can see now: PARTY lines of the loaded register + the loaded Parties list
+function _erpPartyNames(){
+  const m=new Map(), add=n=>{ const k=_erpN(n); if(k&&!m.has(k)) m.set(k,n); };
+  if(_erp.exp) _erp.exp.lines.forEach(L=>{ if(_erpIsParty(L)) add(L.to); });
+  (_erp.vlist||[]).forEach(x=>add(x.n));
+  return [...m.values()];
+}
+const _erpPartyBare=s=>String(s||'').replace(/^\s*(METAL|CONT|RENT)\s*-/i,' ').replace(/\b(MOB|M\.\s*NO|NO|PVT|LTD)\b\.?/gi,' ').replace(/\d{6,}/g,' ');
+// name score → {s, same}: 'same' = clearly the same name (a STAFF account is never taken as clearly the same)
+function _erpPartyLike(fname, erp){
+  const a=_erpPartyBare(fname), b=_erpPartyBare(erp), ta=_erpTri(a), tb=_erpTri(b);
+  const s=_erpScore(_erpTok(a),ta,_erpTok(b),tb); let i=0; ta.forEach(x=>{ if(tb.has(x)) i++; });
+  return {s, same:(s>=0.5 || (ta.size>0&&i/ta.size>=0.9)) && !/\bSTAFF\b/i.test(erp)};
+}
+function _erpPartyClose(fname, names){ return names.map(n=>({x:{n},s:_erpPartyLike(fname,n).s})).filter(o=>o.s>0.15).sort((a,b)=>b.s-a.s).slice(0,3); }
+
+// ERP names seen on the register for customers / items that have none saved. Offered only when every line gives ONE name.
+function _erpPartyLearn(X){
+  const cust={}, item={};
+  const add=(map,key,name,id)=>{ if(!key||!name) return; const g=(map[key]=map[key]||new Map()), k=_erpAn(name); if(!g.has(k)) g.set(k,{erp:name,ids:new Set(),units:new Set()}); g.get(k).ids.add(id); return g.get(k); };
+  X.sales.forEach(c=>{
+    const own=(X.E.ids[c.id]||[]).filter(_erpIsParty);
+    const slip=(c.slips.length===1&&!_erpSlipShared(c,X))?_erpSlipN(c.slips[0]):'';
+    const bySlip=slip?X.E.lines.filter(L=>_erpIsParty(L)&&L.slipN===slip&&L.date===c.date):[];
+    own.concat(bySlip).forEach(L=>add(cust,c.custId,L.to,c.id));
+    if(!c.item&&!c.itemHeld) own.concat(bySlip.filter(L=>_erpSameQty(L.nqty,c.rawQty))).forEach(L=>{ const o=add(item,c.rec.materialId,L.item,c.id); if(o) o.units.add(L.unit); });
+  });
+  const one=map=>{ const r={}; Object.keys(map).forEach(k=>{ if(map[k].size===1) r[k]=[...map[k].values()][0]; }); return r; };
+  return {cust:one(cust), item:one(item)};
+}
+function _erpSlipShared(c,X){ return c.slips.some(s=>{ const ids=X.slipTrips.get(_erpSlipN(s)); return !!ids&&[...ids].some(id=>id!==c.rec.tripId); }); }
+
+// THE one place that decides a party sale (brief C3, first rule that fits wins). Screen and file use its answer.
+// → {st:'erp'|'mark'|'typed'|'fix'|'hold'|'need'|'doubt'|'ready', why, lines, left, diffs, twice}
+function _erpPartyState(c,X){
+  const E=X.E, t=c.trip, saved=c.custId?_erpSaved('party',c.custId):null;
+  const hold=why=>({st:'hold',why});
+  const who=(saved&&!saved.hold&&saved.erp)||'';
+  const nm=who||(!saved&&(X.learn.cust[c.custId]||{}).erp)||'';
+  const idn=(saved&&saved.erp)||(X.learn.cust[c.custId]||{}).erp||'';   // to recognise lines already in the ERP: holding a party back does not forget them
+  const what=(c.item&&c.item.erp)||(!c.itemHeld&&(X.learn.item[c.rec.materialId]||{}).erp)||'';
+  const qty=c.item?c.qty:c.rawQty;
+  const slips=c.slips.map(_erpSlipN).filter(Boolean);
+  const mine=E.ids[c.id];
+  if(mine){   // 1 · already in the ERP — report every difference, and any second copy
+    const L=mine[0], d=[];
+    const party=idn;
+    if(!_erpSameQty(L.nqty,qty)) d.push('ERP qty '+L.nqty+', FuelLog '+_erpR3(qty));
+    if(what&&_erpAn(L.item)!==_erpAn(what)) d.push('ERP item '+L.item+', FuelLog '+what);
+    if(L.date!==c.date) d.push('ERP date '+fmtD(L.date)+', FuelLog '+fmtD(c.date));
+    if(E.party){
+      if(!_erpIsParty(L)) d.push('ERP line is not a party sale');
+      else if(party&&_erpAn(L.to)!==_erpAn(party)) d.push('ERP party '+L.to+', FuelLog '+party);
+      if(t){ const rate=_erpNum(t.rate)||0; if(!(Math.abs((L.rate||0)-rate)<0.005)) d.push('ERP rate '+_erpRs(L.rate)+', FuelLog '+_erpRs(rate)); }
+      if(c.slips.length===1&&L.slipN!==_erpSlipN(c.slips[0])) d.push('ERP slip '+(L.slipTxt||'blank')+', FuelLog '+c.slips[0]);
+    }
+    const twice=E.party?_erpTwice(E,{id:c.id, slips, raw:c.slips, party, item:what, qty, date:c.date},X):[];
+    return {st:'erp', lines:mine, diffs:d, twice};
+  }
+  if(X.marks[c.id]){   // 2 · marked by hand on a party line: the same checks as an uploaded one
+    const L=E.party&&E.lines.find(x=>{ const k=X.claim.get(x.row); return !!k&&k.id===c.id; });
+    if(!L||!_erpIsParty(L)) return {st:'mark'};
+    const d=[], t_rate=t?_erpNum(t.rate):NaN;
+    if(idn&&_erpAn(L.to)!==_erpAn(idn)) d.push('ERP party '+(L.to||'blank')+', FuelLog '+idn);
+    if(what&&_erpAn(L.item)!==_erpAn(what)) d.push('ERP item '+L.item+', FuelLog '+what);
+    if(!_erpSameQty(L.nqty,qty)) d.push('ERP qty '+L.nqty+', FuelLog '+_erpR3(qty));
+    if(t_rate>0&&!(Math.abs((L.rate||0)-t_rate)<0.005)) d.push('ERP rate '+_erpRs(L.rate)+', FuelLog '+_erpRs(t_rate));
+    else if(t_rate>0&&!(Math.abs((L.amt||0)-_erpR2(c.rawQty*t_rate))<=1)) d.push('ERP value '+_erpRs(L.amt)+', FuelLog '+_erpRs(_erpR2(c.rawQty*t_rate)));
+    if(L.date!==c.date) d.push('ERP date '+fmtD(L.date)+', FuelLog '+fmtD(c.date));
+    if(slips.length&&slips.indexOf(L.slipN)<0) d.push('ERP slip '+(L.slipTxt||'blank')+', FuelLog '+c.slips.join(', '));
+    const said=new Set(Object.keys(X.diff).filter(k=>X.diff[k]===E.loadedAt));   // lines answered "Different" before this one was marked
+    const twice=_erpTwice(E,{id:c.id, slips, raw:c.slips, party:idn, item:what, qty, date:c.date},X,said).filter(x=>x.L.row!==L.row);
+    return {st:'mark', lines:[L], diffs:d, twice};
+  }
+  if(!E.party) return hold('This register has no Issue To / Rate / Amount / Slip columns — use the "FuelLog Match" report');
+  if(E.badDate) return hold(_erpBadDate(E.badDate)+' — take a new register');
+  if(_erpSlipShared(c,X)) return hold('Slip used on two sales');   // 3
+  const slip=(c.slips.length===1&&/^[1-9]\d{0,8}$/.test(c.slips[0]))?c.slips[0]:'';
+  const rate=t?_erpNum(t.rate):NaN, value=_erpR2(c.rawQty*rate);
+  const sus=_erpSuspects(E,{id:c.id, slips, raw:c.slips, party:nm, item:what, qty, date:c.date},X);
+  const open=list=>list.filter(x=>X.diff[_erpDiffKey(c.id,x.L)]!==E.loadedAt);   // not yet answered "Different" on this register
+  const doubt=list=>{   // one line at a time; lines identical in every compared field share one answer and are all named
+    const keys=list.map(x=>_erpDiffKey(c.id,x.L));
+    return {st:'doubt', lines:[list[0].L], twins:list.filter((x,i)=>keys[i]===keys[0]).map(x=>x.L), left:new Set(keys).size};
+  };
+  if(slips.length){   // 4 · same slip already on the register
+    const bySlip=sus.filter(x=>_erpSlipHit(x.L,slips,c.slips));
+    const live=E.lines.filter(L=>_erpSlipHit(L,slips,c.slips)&&_erpIsParty(L)&&L.ids.some(id=>X.live.has(id)));
+    if(live.length) return hold('Slip is already on another FuelLog party line in the ERP ('+live.map(L=>L.no).join(', ')+')');
+    const party=bySlip.filter(x=>!x.L.ids.length&&_erpIsParty(x.L)).map(x=>x.L), free=party.filter(L=>!_erpTaken(X,L,c.id));
+    if(party.length>free.length) return hold('Slip is on an ERP line already linked to another sale');
+    if(free.length&&c.cust){
+      if(c.itemHeld) return hold('Item held back');
+      if(!idn||!what) return saved&&saved.hold?hold('Party held back'):{st:'need'};
+      const same=L=>slips.indexOf(L.slipN)>=0&&_erpAn(L.to)===_erpAn(idn)&&L.date===c.date;
+      if(bySlip.length===1){
+        const L=free[0];
+        if(same(L)&&_erpAn(L.item)===_erpAn(what)&&_erpSameQty(L.nqty,qty)){
+          const d=[];
+          if(!(Math.abs(L.rate-rate)<0.005)) d.push('ERP rate '+_erpRs(L.rate)+', FuelLog '+_erpRs(rate));
+          else if(!(Math.abs(L.amt-value)<=1)) d.push('ERP value '+_erpRs(L.amt)+', FuelLog '+_erpRs(value));
+          return {st:d.length?'fix':'typed', lines:free, diffs:d};
+        }
+      } else if(free.length>1&&bySlip.length===free.length&&free.every(same)&&_erpSameQty(free.reduce((s,L)=>s+L.nqty,0),qty)){
+        return {st:'fix', lines:free, diffs:['ERP '+free.map(L=>L.nqty+' '+L.unit+' '+L.item).join(' + ')+', FuelLog '+_erpR3(qty)+' '+c.rawUnit+' '+c.fname]};
+      }
+    }
+    if(free.length&&saved&&saved.hold) return hold('Party held back');   // typed / Fix were settled above
+    const first=open(bySlip);   // same-slip lines first; the count covers every line still to answer
+    if(c.cust&&first.length) return doubt(first.concat(open(sus).filter(x=>!first.includes(x))));
+  }
+  // 5 · cannot be sent as it is
+  const r=c.rec;
+  if(r.returnable||(t&&t.returnable)||(!t&&r.outReason==='customer')) return hold('Returnable or lent item');
+  if(!t) return hold('No trip for this sale');
+  if(!c.cust) return hold('No customer on the trip');
+  if(r.pendingApproval||t.pendingApproval) return hold('Waiting for owner approval');
+  if(!slip) return hold(c.slips.length>1?'Several slip numbers':(c.slips.length?'Slip "'+c.slips[0]+'" is not a plain number':'No slip number'));
+  if((t.extraLines||[]).some(l=>l&&(l.materialId||Number(l.quantity)))||X.tripLines.get(r.tripId)>1) return hold('Several materials on the trip');
+  if(_rmcIsGrade(r.materialId)) return hold('Concrete sale — enter it the usual way');
+  if((t.miscCharges||[]).some(m=>m&&_erpNum(m.amount)!==0)) return hold('Extra charges on the trip');
+  if(!(rate>0)) return hold('Rate missing');
+  if(!(c.rawQty>0)) return hold('No quantity');
+  if(_erpUnitK(t.unit)!==_erpUnitK(r.unit)) return hold((Number(t.quantity)||0)*(Number(t.numTrips)||1)+' '+(t.unit||'?')+' in the trip, '+c.rawQty+' '+(r.unit||'?')+' in the store');
+  if(c.item){
+    if(_erpUnitK(c.item.unit)!==_erpUnitK(r.unit)) return hold('FuelLog unit '+(r.unit||'?')+', ERP item unit '+(c.item.unit||'?'));
+    if(Number(c.item.factor)!==1) return hold('Item has a unit factor other than 1');
+  }
+  if(!(Math.abs(value-_erpNum(t.subtotal))<=1)) return hold('Qty × rate is '+_erpRs(value)+', trip value is '+_erpRs(_erpNum(t.subtotal)));
+  // 6 · names
+  if(saved&&saved.hold) return hold('Party held back');
+  if(c.itemHeld) return hold('Item held back');
+  if(!who||!c.item) return {st:'need'};
+  if(!c.item.grp||!c.item.unit) return hold('Saved item has no ERP group or unit');
+  // 7 · any other line that may be this sale
+  if(open(sus).length) return doubt(open(sus));
+  return {st:'ready', slip, party:who, rate, value};   // 8
+}
+// what the decisions need: every sale of the store since its start date (not only up to the chosen date), learned names, claimed lines
+function _erpPartyBase(E,pid,marks){
+  const st=_erpStore(pid);
+  const X={E, marks, diff:(_erp.pdiff=_erp.pdiff||{}), claim:new Map(), slipTrips:new Map(), tripLines:new Map(), sales:_erpCands(pid,'9999-12-31').filter(c=>c.party),
+    live:new Set((materialOutward||[]).concat(disbs||[]).map(r=>r&&r.id))};
+  (trips||[]).forEach(t=>{ if(!t||!t.customerId||t.movementType==='internal'||String(t.date||'')<st.start) return;
+    _erpSlipToks(t).map(_erpSlipN).filter(Boolean).forEach(s=>{ if(!X.slipTrips.has(s)) X.slipTrips.set(s,new Set()); X.slipTrips.get(s).add(t.id); }); });
+  X.sales.forEach(c=>{ const id=c.rec.tripId; if(id) X.tripLines.set(id,(X.tripLines.get(id)||0)+1); });
+  X.learn=_erpPartyLearn(X);
+  _erpClaims(X,marks);
+  return X;
+}
+// state of every party sale in the candidate list
+function _erpPartyAll(cands, marks){
+  const X=_erpPartyBase(_erp.exp,_erp.pid,marks);
+  X.state=new Map(cands.filter(c=>c.party).map(c=>[c.id,_erpPartyState(c,X)]));
+  return X;
+}
+
+// ── party sales: stray taps ──
+// Every time the party screen is drawn (or a list on it is opened) its buttons and ticks are off for 1 second, visibly; a tap made before they come back is ignored.
+// Goods received (GRN) is never paused.
+const _erpPauses=()=>_erpPartyOn(_erp.pid) && _erp.mode!=='grn' && !(_erp.view==='matches'&&_erp.edit&&_erp.edit.kind==='vend');
+function _erpLock(){
+  const n=_erp.lockN=(_erp.lockN||0)+1;   // only the newest timer counts, so repeated draws restart the second and never leave it stuck
+  if(!_erpPauses()){ _erp.lock=false; _erp.openAt=0; return; }
+  _erp.lock=true;
+  document.querySelectorAll('#erp-body button, #erp-body input[type=checkbox]').forEach(el=>{ if(el.disabled) return; el.disabled=true; el.setAttribute('data-lk','1'); el.style.opacity='.45'; });
+  requestAnimationFrame(()=>setTimeout(()=>{ if(n!==_erp.lockN) return; _erp.lock=false; _erp.openAt=performance.now();
+    document.querySelectorAll('#erp-body [data-lk]').forEach(el=>{ el.disabled=false; el.removeAttribute('data-lk'); el.style.opacity=''; }); },1000));
+}
+function _erpTapOk(){
+  if(!_erpPauses()) return true;
+  const e=window.event;
+  return !_erp.lock && !(e&&e.type==='click'&&e.timeStamp<(_erp.openAt||0));
+}
+// opening or folding a list moves the buttons without a redraw
+document.addEventListener('click',e=>{ const t=e.target; if(t&&t.closest&&t.closest('#erp-body summary')) _erpLock(); },true);
+// the sale and ERP line a doubt button was drawn for
+const _erpShownKey=(id,row)=>id+'|'+row;
+
+// ── party sales: saving ──
+// one record, re-read from the server first → 'ok' | 'other' (someone else saved it meanwhile; theirs is kept) | 'fail'
+async function _erpSaveFresh(rec){
+  const mine=(rmcProd||[]).find(x=>x&&x.id===rec.id);
+  const srv=await _ssGet('rmcProd/'+rec.id);
+  if(srv===undefined) return 'fail';
+  if(srv && (!mine || mine.ts!==srv.ts || mine.undoneTs!==srv.undoneTs)){ _ssUpsert(rmcProd,srv); return 'other'; }
+  return (await _erpSaveRec(rec))?'ok':'fail';
+}
+// one save at a time: buttons are off while it runs
+async function _erpBusyRun(fn){
+  if(_erp.busy) return; _erp.busy=true; renderErp();
+  try{ await fn(); } finally{ _erp.busy=false; _erpLock(); renderErp(); }
+}
+const _erpSaveWhy=r=>r==='other'?'Someone else saved this just now — theirs is kept. Check and try again.':'Not saved (network). Nothing changed — try again.';
+async function _erpSaveNames(){
+  if(!isAdmin()){ alert('Owner / Admin only'); return; }
+  if(_erp.busy||!_erp.exp||!_erpTapOk()) return;
+  const J=_erpPartyJobs(_erpAnalyse()), recs=[], bad=[];
+  const by=(sess&&sess.name)||'';
+  J.parties.forEach(p=>{ if(p.erp&&_erpTicked(p)) recs.push({id:_erpMapId('party',p.key), type:'erpmap', kind:'party', key:String(p.key), fname:p.name, hold:false, erp:p.erp, grp:'', unit:'', factor:1, fromUnit:'', by, ts:Date.now()}); });
+  J.items.forEach(p=>{ if(!p.erp||!_erpTicked(p)) return; const grp=_erpItemGrp(p);
+    if(!grp){ bad.push(p.name+': fill the ERP group'); return; }
+    recs.push({id:_erpMapId('item',p.key), type:'erpmap', kind:'item', key:String(p.key), fname:p.name, hold:false, erp:p.erp, grp, unit:p.unit, factor:1, fromUnit:_erpUnitN(p.fromUnit), by, ts:Date.now()}); });
+  if(!recs.length){ alert(bad.length?bad.join('\n'):'Tick at least one name.'); return; }
+  _erpLock();
+  await _erpBusyRun(async()=>{
+    let n=0, down=false;
+    for(const rec of recs){
+      const r=down?'fail':await _erpSaveFresh(rec);
+      if(r==='ok') n++; else { bad.push(rec.fname+': '+(r==='other'?'already saved by someone else':'not saved')); if(r==='fail') down=true; }
+    }
+    if(n) flash('NAMES SAVED', n+' saved');
+    if(bad.length) alert(n+' saved.\n\n'+bad.join('\n'));
+  });
+}
+async function _erpPartySame(id,row){
+  if(!isAdmin()){ alert('Owner / Admin only'); return; }
+  const E=_erp.exp; if(!E||_erp.busy||!_erpTapOk()) return;
+  if(!(_erp.shown&&_erp.shown.has(_erpShownKey(id,row)))) return;   // not the card now shown
+  const d=_erpAnalyse().pdoubt.find(x=>x.c.id===id), L=d&&d.lines.find(x=>x.row===row&&!x.ids.length);
+  if(!L){ alert('This sale is no longer doubtful — nothing saved.'); renderErp(); return; }
+  if(!_erpYpuN(L.no)){ alert('No YPU number on this ERP line — it cannot be marked.'); return; }
+  if(!_erpFreeLine(E,L,_erpMarks(),id)){ alert('This ERP line is already linked to another FuelLog entry. Nothing saved.'); return; }
+  const c=d.c;
+  const rec=_erpMarkRec(c,L,'party');
+  _erpLock();
+  await _erpBusyRun(async()=>{ const r=await _erpSaveFresh(rec); if(r!=='ok'){ alert(_erpSaveWhy(r)); return; } flash('MARKED', c.fname+' → '+rec.minNo+' (not sent)'); });
+}
+// an ERP line by its YPU number
+const _erpNo=L=>L.no||('row '+L.row);
+function _erpDiffAsk(d){
+  const L=d.lines[0], many=d.twins.length>1;
+  const day=new Date(L.date+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  return 'Send slip '+(d.c.slips.join(', ')||'(no number)')+' as a NEW sale?\n\nERP already has '+(many?d.twins.length+' such lines, '+d.twins.map(_erpNo).join(', '):_erpNo(L))+': '+L.to+', '+L.item+', '+L.nqty+' '+String(L.unit||'').toLowerCase()+', '+day+'.\n\nIf it is the same sale it will be billed twice.';
+}
+function _erpPartyDiff(id,row){
+  if(!isAdmin()){ alert('Owner / Admin only'); return; }
+  const E=_erp.exp; if(!E||!_erpTapOk()) return;
+  if(!(_erp.shown&&_erp.shown.has(_erpShownKey(id,row)))) return;
+  const d=_erpAnalyse().pdoubt.find(x=>x.c.id===id), L=d&&d.lines.find(x=>x.row===row);
+  if(!L) return;
+  const asked=performance.now();
+  if(!confirm(_erpDiffAsk(d))) return;
+  if(performance.now()-asked<500) return;   // answered faster than it can be read: the second half of a double tap
+  (_erp.pdiff=_erp.pdiff||{})[_erpDiffKey(id,L)]=E.loadedAt;   // screen only, nothing saved
+  renderErp();
+}
+function _erpPartyBox(){
+  return `<div id="erp-partybox">`+_erpBox('Party sales',_erpCfg().stores.filter(s=>s.on).map(s=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border);font-size:14px"><input type="checkbox" ${_erpPartyOn(s.pid)?'checked':''} ${_erp.busy?'disabled':''} onchange="_erpSetParty('${_esc(s.pid)}',this.checked)" style="width:20px;height:20px;flex:none"><span><b>Send party sales from this store</b><br>${_esc(_erpStoreName(s.pid))}<br><span style="font-size:12px;color:var(--muted)">${ERP_BUILTIN.storeJob[s.pid]?'Off until you switch it on. Saved at once.':'Cannot be switched on: no ERP job site name for this store.'}</span></span></label>`).join('')||'<div style="font-size:13px;color:var(--muted)">Switch a store on for ERP first.</div>')+'</div>';
+}
+async function _erpSetParty(pid,on){
+  if(!isOwner()){ alert('Owner only'); return; }
+  const draw=()=>{ const el=document.getElementById('erp-partybox'); if(el) el.outerHTML=_erpPartyBox(); };
+  if(_erp.busy) return;
+  if(on&&!ERP_BUILTIN.storeJob[pid]){ alert('No ERP job site name is set for this store, so party sales cannot be switched on.'); draw(); return; }
+  _erp.busy=true; draw();
+  try{
+    const by=(sess&&sess.name)||'', ts=Date.now();
+    const rec={id:'erp-party-cfg', type:'erppartycfg', stores:_erpPartyCfg().filter(s=>s.pid!==pid).concat([{pid, on:!!on, by, ts}]), by, ts};
+    const r=await _erpSaveFresh(rec); if(r!=='ok') alert(_erpSaveWhy(r)); else flash(on?'PARTY SALES ON':'PARTY SALES OFF', _erpStoreName(pid));
+  } finally{ _erp.busy=false; draw(); }
+}
+
+// ── party sales: screen ──
+// names still to be saved, from the analysis
+function _erpPartyJobs(A){
+  const parties=[], items=[], seenC={}, seenI={}, E=_erp.exp;
+  const list=(_erp.vlist||[]).map(x=>x.n);
+  if(E&&(!E.party||E.badDate)) return {parties, items};
+  A.psales.forEach(c=>{
+    const s=A.pstate.get(c.id); if(s.st==='erp'||s.st==='mark') return;
+    if(c.cust&&!seenC[c.custId]&&!_erpSaved('party',c.custId)){ seenC[c.custId]=1;
+      const name=c.cust.name||'', p={key:c.custId, name, erp:'', note:'', same:false};
+      const L=A.plearn.cust[c.custId];
+      if(L){ p.erp=L.erp; p.note=L.ids.size+' slip'+(L.ids.size===1?'':'s'); p.same=_erpPartyLike(name,L.erp).same; }
+      else {   // new party: a suggestion only, never ticked
+        const ph=String(c.cust.phone||'').replace(/\D/g,'').slice(-10);
+        const byPh=ph.length===10?list.filter(n=>n.replace(/[^0-9]+/g,' ').split(' ').includes(ph)):[];
+        const best=byPh.length===1?null:_erpPartyClose(name,list)[0];
+        if(byPh.length===1){ p.erp=byPh[0]; p.note='same phone — check'; }
+        else if(best&&best.s>=0.5){ p.erp=best.x.n; p.note='close name — check'; }
+      }
+      p.tk='c:'+p.key+'|'+p.erp;   // a tick belongs to the name AND the suggestion
+      parties.push(p); }
+    const mid=c.rec.materialId;
+    if(!c.item&&!c.itemHeld&&!seenI[mid]&&!_erpSaved('item',mid)){ seenI[mid]=1;
+      const L=A.plearn.item[mid], u=L&&L.units.size===1?[...L.units][0]:'';
+      const ok=u&&_erpUnitK(u)===_erpUnitK(c.rawUnit);
+      const erp=ok?L.erp:'';
+      items.push({tk:'i:'+mid+'|'+erp, key:mid, name:c.fname, erp, unit:ok?u:'', fromUnit:c.rawUnit, note:ok?L.ids.size+' slip'+(L.ids.size===1?'':'s'):'', same:!!erp&&_erpPartyLike(c.fname,erp).same}); }
+  });
+  return {parties, items};
+}
+function _erpTicked(p){ const v=(_erp.ptick||{})[p.tk]; return v===undefined?p.same:v; }
+const _ERP_GRP_KNOWN={'crush sand':'SAND'};   // ERP item list: 5693 CRUSH SAND, group SAND, unit BRASS
+function _erpItemGrp(p){
+  const typed=(_erp.pgrp||{})[p.key];
+  return typed!==undefined?typed.trim():_erpItemGrpKnown(p);
+}
+// group FuelLog already knows: the loaded Items list, a saved / built-in match of the same ERP name, else the small list above
+function _erpItemGrpKnown(p){
+  const k=_erpN(p.erp);
+  const hit=(_erp.list||[]).find(x=>_erpN(x.n)===k&&x.g); if(hit) return hit.g;
+  const b=Object.values(ERP_BUILTIN.item).concat(_erpMaps().filter(m=>m.kind==='item')).find(m=>_erpN(m.erp)===k&&m.grp);
+  return b?b.grp:(_ERP_GRP_KNOWN[k]||'');
+}
+const _erpShow=id=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({block:'start'}); };
+function _erpPartyEdit(i){ const n=(_erp.pk||[])[i]; if(!n) return;
+  const e=window.event; _erp.fromList=!!(e&&e.target&&e.target.closest&&e.target.closest('#erp-plist'));
+  _erp.pedit={kind:'party',key:n.key,fname:n.fname}; renderErp(); _erpShow('erp-pedit'); }
+// after save or cancel
+function _erpPartyBack(){ if(_erp.fromList) _erpShow('erp-plist'); _erp.fromList=false; }
+function _erpPkey(v){ return (_erp.pk=_erp.pk||[]).push(v)-1; }
+const _erpLink=(txt,call)=>`<span onclick="${call}" style="color:var(--amber);text-decoration:underline;cursor:pointer;white-space:nowrap">${txt}</span>`;
+const _erpBigS=(col,fg)=>`flex:1;width:100%;min-height:44px;margin-top:8px;border:${col==='bg3'?'1px solid var(--border)':'none'};border-radius:10px;background:var(--${col});color:${fg};font-size:14px;font-weight:800`;
+const _erpChangeLink=(c,txt)=>c.cust?_erpLink(txt||'change','_erpPartyEdit('+_erpPkey({key:c.custId,fname:c.cust.name})+')'):'';
+const _erpJobTag=n=>`<div style="font-size:12px;font-weight:700;color:var(--amber)">JOB ${n} OF 3</div>`;
+function _erpRenderParty(A,E){
+  _erp.pk=[]; _erp.shown=new Set();
+  const J=_erpPartyJobs(A), dis=_erp.busy?'disabled':'';
+  _erp.namesWaiting=!!(J.parties.length||J.items.length);
+  const from=A.pready.map(c=>c.date).sort()[0], upto=_erp.upto||today();
+  const rmc=!from?[]:(trips||[]).filter(t=>{ if(!t||!t.customerId||t.movementType==='internal'||String(t.date||'')<from||String(t.date||'')>upto) return false; const loc=_tripLocToStore(t.fromSiteId); return !!loc&&loc.projectId===_erp.pid&&!!_rmcTripGradeId(t); });
+  const rmcNote=rmc.length?`<div style="font-size:12px;color:var(--muted);margin-top:6px">${rmc.length} concrete sale${rmc.length===1?'':'s'} (slips ${_esc(rmc.map(t=>_erpSlipToks(t).join('/')||'no slip').join(', '))}) ${rmc.length===1?'is':'are'} not in this file. Enter ${rmc.length===1?'it':'them'} the usual way.</div>`:'';
+  let h=_erp.pedit?'<div id="erp-pedit" style="scroll-margin-top:90px">'+_erpEditCard(Object.assign({count:0},_erp.pedit),E)+`<div style="text-align:right;margin:-4px 0 8px;font-size:13px">${_erpLink('Cancel','_erp.pedit=null;renderErp();_erpPartyBack()')}</div></div>`:'';
+  const slipOf=c=>c.slips.length?'Slip '+c.slips.join(', '):fmtD(c.date)+' · no slip';
+  if(J.parties.length||J.items.length){
+    const tick=p=>`<input type="checkbox" ${_erpTicked(p)?'checked':''} onchange="_erp.ptick=_erp.ptick||{};_erp.ptick[_erp.pk[${_erpPkey(p.tk)}]]=this.checked" style="width:20px;height:20px;margin:0" aria-label="${_esc(p.name)}">`;
+    const td='padding:6px 3px;border-top:1px solid var(--border);vertical-align:top';
+    const row=p=>`<tr><td style="${td}">${p.erp?tick(p):''}</td><td style="${td}">${_esc(p.name)}</td><td style="${td};word-break:break-word">${p.erp?_esc(p.erp):'<span style="color:var(--muted)">— pick —</span>'} <span style="color:var(--muted);font-size:11px">${_esc(p.note)}</span> ${_erpLink('change','_erpPartyEdit('+_erpPkey({key:p.key,fname:p.name})+')')}</td></tr>`;
+    const tbl=rows=>`<table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:var(--muted);text-align:left"><th></th><th style="text-align:left">FuelLog</th><th style="text-align:left">ERP</th></tr>${rows}</table>`;
+    const diff=J.parties.filter(p=>!p.same), same=J.parties.filter(p=>p.same);
+    let b=_erpJobTag(1);
+    if(diff.length) b+=`<div style="font-weight:800">Check ${diff.length===1?'this party name':'these '+diff.length+' party names'}</div><div style="font-size:12px;color:var(--muted)">The names differ, or the party is new. Tick if right, or tap change to pick another.</div>${tbl(diff.map(row).join(''))}`;
+    if(same.length) b+=`<details ${diff.length?'':'open'} style="margin-top:6px;font-size:13px"><summary style="font-weight:700;cursor:pointer">${same.length}${diff.length?' more':''} name${same.length===1?' is':'s are'} nearly the same (ticked)</summary>${tbl(same.map(row).join(''))}</details>`;
+    J.items.forEach(p=>{
+      if(!p.erp){   // one card per item on the screen: Step 3 has it already if an issue needs it too
+        b+=A.needKeys['item|'+p.key]?`<div style="font-size:13px;margin-top:8px">Item: ${_esc(p.name)} — match it in Step 3 below.</div>`:`<div style="margin-top:8px">${_erpEditCard({kind:'item',key:p.key,fname:p.name,unit:p.fromUnit},E)}</div>`; return; }
+      const known=_erpItemGrpKnown(p);
+      b+=`<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--border);font-size:13px">${tick(p)}<div style="flex:1">Item: ${_esc(p.name)} → <b>${_esc(p.erp)}</b> <span style="color:var(--muted);font-size:11px">${_esc(p.note)}</span>${known?` · <b>${_esc(known)} · ${_esc(p.unit)}</b>`:`<br>ERP group <input placeholder="e.g. SAND" value="${_esc(_erpItemGrp(p))}" oninput="_erp.pgrp=_erp.pgrp||{};_erp.pgrp[_erp.pk[${_erpPkey(p.key)}]]=this.value" style="width:120px;height:30px;background:var(--bg3);color:var(--white);border:1px solid var(--border);border-radius:6px;padding:0 6px">`}</div></div>`; });
+    b+=`<button onclick="_erpSaveNames()" ${dis} style="${_erpBigS('amber','#000')}">${_erp.busy?'Saving…':'Save ticked names'}</button>`;
+    if(A.pdoubt.length) b+=`<div style="font-size:13px;margin-top:8px">Next: ${A.pdoubt.length} doubtful sale${A.pdoubt.length===1?'':'s'}</div>`;
+    h+=_erpBox('',b+rmcNote,'amber');
+  } else if(A.pdoubt.length){
+    let b=_erpJobTag(2)+`<div style="font-weight:800">Is this the same sale?</div>`;
+    A.pdoubt.forEach(d=>{
+      const c=d.c, rate=c.trip?_erpNum(c.trip.rate):NaN, L=d.lines[0];
+      const nm=(_erpSaved('party',c.custId)||{}).erp;
+      const tr=(k,a,v,bad)=>`<tr><td style="color:var(--muted);padding:4px 3px;border-top:1px solid var(--border)">${k}</td><td style="padding:4px 3px;border-top:1px solid var(--border)">${_esc(a)}</td><td style="padding:4px 3px;border-top:1px solid var(--border);word-break:break-word;${bad?'color:var(--red);font-weight:700':''}">${_esc(v)}</td></tr>`;
+      const slip=c.slips.join(', '), tap=_esc(JSON.stringify(c.id))+','+L.row;
+      _erp.shown.add(_erpShownKey(c.id,L.row));
+      b+=`<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px"><tr><th></th><th style="text-align:left">FuelLog</th><th style="text-align:left">ERP ${_esc(_erpNo(L))}</th></tr>
+        ${tr('Slip',slip,L.slipTxt||'blank',L.slipN!==_erpSlipN(slip))}${tr('Party',c.toLabel,L.to,nm&&_erpAn(nm)!==_erpAn(L.to))}${tr('Item',c.fname+', '+_erpR3(c.rawQty)+' '+c.rawUnit,L.item+', '+L.nqty+' '+L.unit,(c.item&&_erpAn(c.item.erp)!==_erpAn(L.item))||!_erpSameQty(L.nqty,c.item?c.qty:c.rawQty))}${tr('Date',fmtD(c.date),fmtD(L.date),L.date!==c.date)}${tr('Rate',_erpRs(rate),_erpRs(L.rate),!(Math.abs(L.rate-rate)<0.005))}</table>
+        ${d.twins.length>1?`<div style="font-size:12px;font-weight:700;margin-top:4px">${d.twins.length} such lines in the ERP: ${_esc(d.twins.map(_erpNo).join(', '))}. One answer covers all of them.</div>`:''}
+        ${L.ids.length?`<div style="font-size:12px;color:var(--red);margin-top:4px">This ERP line was sent from a FuelLog entry that is now deleted. If it is the same sale, leave it — do not send.</div>`:''}
+        ${d.left>1?`<div style="font-size:12px;color:var(--muted);margin-top:4px">${d.left} ERP lines to check for this sale — this is the first.</div>`:''}
+        <div style="display:flex;gap:8px">${L.ids.length?'':`<button data-sale="${_esc(c.id)}" data-line="${L.row}" onclick="_erpPartySame(${tap})" ${dis} style="${_erpBigS('amber','#000')}">Same, already in ERP</button>`}<button data-sale="${_esc(c.id)}" data-line="${L.row}" onclick="_erpPartyDiff(${tap})" ${dis} style="${_erpBigS('bg3','var(--white)')}">Different, send it</button></div>
+        <div style="font-size:12px;margin-top:4px">${_erpChangeLink(c,'change party name')}</div>`;
+    });
+    b+=`<div style="font-size:12px;color:var(--muted);margin-top:6px">Not sure? Leave it. It will not be sent.</div>`;
+    h+=_erpBox('',b+rmcNote,'amber');
+  } else if(A.pready.length){
+    let b=_erpJobTag(3)+`<b>${A.pready.length} party sale${A.pready.length===1?'':'s'} ready · ${_erpRs(A.pready.reduce((s,c)=>s+A.pstate.get(c.id).value,0))}</b> <span style="color:var(--muted);font-size:12px">before GST</span>`;
+    h+=_erpBox('',b+rmcNote,'amber');
+  }
+  if(A.ptyped.length) h+=_erpBox('',`<div style="font-size:13px;color:var(--muted)">${A.ptyped.length} party sale${A.ptyped.length===1?'':'s'} already typed in ERP — left out.</div>`);
+  if(_erp.exp&&_erp.exp.badDate) h+=_erpBox('',`<div style="font-size:13px;font-weight:700;color:var(--red)">No party sales can go: ${_erpBadDate(_erp.exp.badDate)}. Take a new register. Other rows are not affected.</div>`);
+  if(A.phold.length) h+=_erpBox('',`<details style="font-size:13px"><summary style="font-weight:700;cursor:pointer">Party sales held back (${A.phold.length})</summary>${A.phold.map(x=>`<div style="border-top:1px solid var(--border);padding:5px 0">${_esc(slipOf(x.c))}${x.c.toLabel?' · '+_esc(x.c.toLabel):''}: ${_esc(x.why)} ${_erpChangeLink(x.c)}</div>`).join('')}</details>`);
+  return h;
+}
+// after upload: are the party rows in the ERP exactly as sent?
+function _erpPartyCheck(M,C){
+  if(!C.party) return `<div style="font-size:13px;color:var(--red);margin-top:8px">✗ This register has no Issue To / Rate / Amount / Slip columns, so party sales cannot be checked. Use the "FuelLog Match" report.</div>`;
+  const bad=[], X=_erpPartyBase(C,M.pid,_erpMarks());
+  if(C.badDate) bad.push(_erpBadDate(C.badDate)+' — second copies may be missed');
+  M.party.forEach(p=>{
+    const Ls=C.ids[p.id]||[], w='Slip '+p.slip;
+    if(!Ls.length) bad.push(w+': not found in ERP');
+    if(Ls.length>1) bad.push(w+': in ERP twice ('+Ls.map(L=>L.no).join(' / ')+')');
+    Ls.forEach(L=>{
+      const d=[];
+      if(!_erpIsParty(L)) d.push('ERP line is not a party sale');
+      else if(_erpAn(L.to)!==_erpAn(p.party)) d.push('ERP party '+(L.to||'blank')+', file '+p.party);
+      if(_erpAn(L.item)!==_erpAn(p.item)) d.push('ERP item '+L.item+', file '+p.item);
+      if(!_erpSameQty(L.nqty,p.qty)) d.push('ERP qty '+L.nqty+', file '+p.qty);
+      if(!(Math.abs(L.rate-p.rate)<0.005)) d.push('ERP rate '+_erpRs(L.rate)+', file '+_erpRs(p.rate));
+      if(!(Math.abs(L.amt-p.value)<=1)) d.push('ERP value '+_erpRs(L.amt)+', file '+_erpRs(p.value));
+      if(L.slipN!==_erpSlipN(p.slip)) d.push('ERP slip '+(L.slipTxt||'blank'));
+      if(d.length) bad.push(w+' ('+L.no+'): '+d.join('; '));
+    });
+    _erpTwice(C,{id:p.id, slips:[_erpSlipN(p.slip)], raw:[p.slip], party:p.party, item:p.item, qty:p.qty, date:p.date},X,M.diff).forEach(x=>{ const no=_erpNo(x.L);
+      bad.push(w+': '+(!x.sure?'may also be typed by hand as '+no+', check':Ls.length?'in ERP twice, by file and typed by hand ('+no+'). Delete one.':'typed by hand as '+no)); });
+  });
+  return bad.length?`<div style="font-size:13px;color:var(--red);margin-top:8px;line-height:1.5">${bad.map(x=>'✗ '+_esc(x)).join('<br>')}</div>`
+    :`<div style="font-size:14px;color:var(--green);font-weight:700;margin-top:4px">✓ ${M.party.length} party sale${M.party.length===1?'':'s'}: party, item, rate and value match</div>`;
+}
+
 // ── compare FuelLog with the loaded export ──
 function _erpAnalyse(){
   const pid=_erp.pid, upto=_erp.upto||today(), E=_erp.exp;
@@ -22359,10 +22851,19 @@ function _erpAnalyse(){
   // V102.67: lines marked 'entered in ERP by hand' reserve their ERP line first, so the 'maybe typed by hand' matcher cannot use it
   const marks=_erpMarks(); const markRes={}; const handUsed=new Set();
   cands.forEach(c=>{ const mk=marks[c.id]; if(!mk||E.ids[c.id]) return; const r=_erpMarkLookup(mk,A,handUsed); if(r.status==='ok') handUsed.add(r.idx); markRes[c.id]=r; });
+  // V102.77: party sales (only when the store's switch is on)
+  const P=cands.some(c=>c.party)?_erpPartyAll(cands,marks):null;
+  Object.assign(A,{psales:cands.filter(c=>c.party), pstate:P?P.state:new Map(), plearn:P?P.learn:{cust:{},item:{}}, pready:[], pneed:[], phold:[], pdoubt:[], ptyped:[], pfix:[]});
   cands.forEach(c=>{
     const Ls=E.ids[c.id];
+    if(c.party){ const s=P.state.get(c.id);
+      if(s.diffs&&s.diffs.length) A.pfix.push({c, diffs:s.diffs, no:s.lines.map(_erpNo).join(' + ')});
+      (s.twice||[]).forEach(x=>{ const no=_erpNo(x.L); A.pfix.push({c, diffs:[x.sure?'in ERP twice, by file and typed by hand. Delete one.':'may also be typed by hand as '+no+', check'], no:s.lines.map(_erpNo).concat(x.sure?[no]:[]).join(' and ')}); });
+      if(s.st==='ready') A.pready.push(c); else if(s.st==='need') A.pneed.push(c); else if(s.st==='hold') A.phold.push({c,why:s.why});
+      else if(s.st==='doubt') A.pdoubt.push({c,lines:s.lines,twins:s.twins,left:s.left}); else if(s.st==='typed'||s.st==='fix') A.ptyped.push(c);
+      if(s.st!=='erp'&&s.st!=='mark') return; }
     if(Ls){ A.inErp++; if(marks[c.id]) A.handBoth.push({c,mark:marks[c.id]});
-      if(c.item && Ls.length===1){ const L=Ls[0]; const dq=Math.abs((L.qty||0)-(c.qty||0))>0.0005, di=L.item && _erpN(L.item)!==_erpN(c.item.erp);
+      if(c.item && !c.party && Ls.length===1){ const L=Ls[0]; const dq=Math.abs((L.qty||0)-(c.qty||0))>0.0005, di=L.item && _erpN(L.item)!==_erpN(c.item.erp);
         if(dq||di) A.changed.push({c,line:L,dq,di}); }
       return; }
     if(marks[c.id]){ const r=markRes[c.id]||{status:'check'}; const o={c,mark:marks[c.id],line:r.status==='ok'?A.hand[r.idx]:null,status:r.status,stillHeld:_erpHoldMark.has(c.hold),now:(c.hold?(_erpHoldMark.has(c.hold)?null:{k:'hold',t:c.hold}):(c.need.length?{k:'need'}:{k:'ready'}))};
@@ -22511,6 +23012,7 @@ function _erpMarkTick(on){ const m=_erp.mark, E=_erp.exp; if(!m||!E||m.sel==null
 async function _erpMarkConfirm(){
   const m=_erp.mark, E=_erp.exp; if(!m||!E||m.sel==null) return;
   if(!isAdmin()){ alert('Owner / Admin only'); return; }
+  if(!_erpTapOk()) return;
   const cur=_erpMarks()[m.id];
   if(cur){ alert('This FuelLog entry was just marked by '+(cur.by||'another admin')+' ('+cur.minNo+'). Nothing saved.'); _erp.mark=null; renderErp(); return; }
   const c=_erpHeldFind(m.id), L=E.lines.find(x=>x.row===m.sel);
@@ -22521,16 +23023,14 @@ async function _erpMarkConfirm(){
   if(vd.state==='blockOther'){ m.msg='Wrong '+vd.word+' — your line looks to be under '+vd.other.map(x=>x.no).join(' / ')+'. Nothing saved.'; m.sel=null; m.ok=''; renderErp(); return; }   // V102.73
   if(vd.state==='blockBlank'){ m.msg='This ERP line has no '+vd.word+' name — the right line is '+vd.rightName+'. Nothing saved.'; m.sel=null; m.ok=''; renderErp(); return; }   // V102.73
   if(vd.state==='tick'&&!_erpMarkTicked()){ m.msg='Tick "I checked. This is the same entry." first. Nothing saved.'; renderErp(); return; }
-  const rec={id:_erpHandId(c.id), type:'erphand', entryId:c.id, src:c.src||'', pid:_erp.pid,
-    fDate:c.date||'', fItem:c.fname||'', fQty:_erpR3(c.rawQty), fUnit:c.rawUnit||'', fTo:c.toLabel||'',
-    minNo:L.no||'', erpDate:L.date||'', erpItem:L.item||'', erpQty:_erpR3(L.qty), erpUnit:L.unit||'', erpTo:L.to||'',
-    active:true, by:(sess&&sess.name)||'', ts:Date.now()};
+  const rec=_erpMarkRec(c,L);
   const ok=await _erpSaveRec(rec);
   if(!ok){ alert('Not saved (network). Nothing changed — try again.'); return; }
   _erp.mark=null; flash('MARKED', c.fname+' → '+rec.minNo+' (not sent)'); renderErp();
 }
 async function _erpMarkUndo(entryId){
   if(!isAdmin()){ alert('Owner / Admin only'); return; }
+  if(!_erpTapOk()) return;
   const cur=_erpMarks()[entryId]; if(!cur) return;
   const rec=Object.assign({},cur,{active:false, undoneBy:(sess&&sess.name)||'', undoneTs:Date.now()});
   const ok=await _erpSaveRec(rec);
@@ -22561,6 +23061,7 @@ function _erpMaybePanel(c,E){
 async function _erpMaybeConfirm(){
   const m=_erp.mmark, E=_erp.exp; if(!m||!E) return;
   if(!isAdmin()){ alert('Owner / Admin only'); return; }
+  if(!_erpTapOk()) return;
   const cur=_erpMarks()[m.id];
   if(cur){ alert('This FuelLog entry was just marked by '+(cur.by||'another admin')+' ('+cur.minNo+'). Nothing saved.'); _erp.mmark=null; renderErp(); return; }
   const A=_erpAnalyse(); _erp.A=A;
@@ -22569,10 +23070,7 @@ async function _erpMaybeConfirm(){
   const L=c.maybe;
   if(!L||L.ids.length||!_erpYpuN(L.no)){ m.msg='Could not confirm — start again.'; renderErp(); return; }
   if(_erpLinkedCount(L,c.id)>=_erpSameCount(E,L)){ const k=_erpMarkKey(L.no,L.date,L.item,L.qty); const o=Object.values(_erpMarks()).find(x=>x.entryId!==c.id&&_erpMarkKey(x.minNo,x.erpDate,x.erpItem,x.erpQty)===k); m.msg='This ERP line was just linked to another FuelLog entry'+(o?' ('+fmtD(o.fDate)+' '+o.fItem+')':'')+'. Nothing saved.'; renderErp(); return; }
-  const rec={id:_erpHandId(c.id), type:'erphand', entryId:c.id, src:c.src||'', pid:_erp.pid,
-    fDate:c.date||'', fItem:c.fname||'', fQty:_erpR3(c.rawQty), fUnit:c.rawUnit||'', fTo:c.toLabel||'',
-    minNo:L.no||'', erpDate:L.date||'', erpItem:L.item||'', erpQty:_erpR3(L.qty), erpUnit:L.unit||'', erpTo:L.to||'',
-    from:'maybe', active:true, by:(sess&&sess.name)||'', ts:Date.now()};
+  const rec=_erpMarkRec(c,L,'maybe');
   const ok=await _erpSaveRec(rec);
   if(!ok){ alert('Not saved (network). Nothing changed — try again.'); return; }
   delete _erp.inc[c.id]; _erp.mmark=null; flash('MARKED', c.fname+' → '+rec.minNo+' (not sent)'); renderErp();
@@ -22619,7 +23117,7 @@ function _erpHeldCards(A,E){
 function _erpMarkedSection(A){
   if(!A.handMarked.length) return '';
   return `<details style="margin-top:6px;font-size:13px"><summary style="font-weight:700;cursor:pointer">Entered in ERP by hand (${A.handMarked.length}${A.handMarked.filter(o=>o.status==='ok').length<A.handMarked.length?' · '+A.handMarked.filter(o=>o.status==='ok').length+' checked in this export':''})</summary><div style="padding:6px 0;line-height:1.5">${A.handMarked.map(o=>`<div style="border-top:1px solid var(--border);padding:6px 0"><div>${_erpLineTxt(o.c)}</div>
-    <div style="font-size:12px;color:${o.status==='ok'?'var(--green)':'var(--muted)'}">${o.status==='ok'?'✓ Confirmed in ERP':'Not checked (outside this export\'s dates)'} · marked by hand · ${_esc(o.mark.minNo)}${o.mark.from==='maybe'?' · found by FuelLog':''} · not sent${!o.now?'':o.now.k==='hold'?' · now held for another reason: '+_esc(o.now.t):o.now.k==='need'?' · now waiting for a match, kept out because it is marked':o.mark.from==='maybe'?'':' · now matched — kept out because it is marked by hand'}</div>
+    <div style="font-size:12px;color:${o.status==='ok'?'var(--green)':'var(--muted)'}">${o.status==='ok'?'✓ Confirmed in ERP':'Not checked (outside this export\'s dates)'} · marked by hand · ${_esc(o.mark.minNo)}${o.mark.from==='maybe'?' · found by FuelLog':''} · not sent${!o.now?'':o.now.k==='hold'?' · now held for another reason: '+_esc(o.now.t):o.now.k==='need'?' · now waiting for a match, kept out because it is marked':o.mark.from?'':' · now matched — kept out because it is marked by hand'}</div>
     <div style="font-size:11px;color:var(--muted)">${_esc(o.mark.by||'')}${o.mark.ts?' · '+_esc(fmtD(new Date(o.mark.ts+19800000).toISOString().slice(0,10))):''}</div>${_erpUndoBtn(o.c.id)}</div>`).join('')}</div></details>`;
 }
 
@@ -22698,8 +23196,12 @@ function _erpXlsBuf(wb){
 async function _erpMake(){
   if(!isAdmin()){ alert('Owner / Admin only'); return; }
   if(!_erp.exp){ alert('Load a fresh ERP export first.'); return; }
-  const A=_erpAnalyse(); const rows=A.ready; if(!rows.length){ alert('Nothing ready to send.'); return; }
   try{ await _rmcLoadXLSX(); }catch(e){ alert('Could not load the Excel writer — check the internet and try again.'); return; }
+  if(!_erp.exp) return;
+  if(_erp.busy||_erp.saving){ alert('Saving — wait a moment, then make the file.'); return; }   // V102.77
+  if(_erpPartyOn(_erp.pid) && _erp.pedit){ alert('Finish or cancel the name change first.'); return; }
+  if(_erpPartyOn(_erp.pid) && _erpStale(_erp.exp)){ alert('Take a new ERP register first.'); return; }
+  const A=_erpAnalyse(); const rows=A.ready, party=A.pready||[], all=rows.concat(party); if(!all.length){ alert('Nothing ready to send.'); return; }
   // Manual slip no.: DDMM×1000 + n, continuing after the highest slip already in the export for that date.
   const used={}; _erp.exp.lines.forEach(L=>{ if(L.slip) used[L.slip]=1; });
   rows.forEach(c=>{ if(c.slipNo>0) used[c.slipNo]=1; });   // V102.69: trip slip numbers in this file can never be handed out as FuelLog's own numbers
@@ -22717,24 +23219,35 @@ async function _erpMake(){
     remark=slipTxt?remark.slice(0,240-slipTxt.length-3)+' | '+slipTxt:remark.slice(0,240);
     aoa.push([mrNo, {t:'n',v:_erpXlsDate(c.date),z:'dd-mm-yyyy'}, c.type, c.itt, c.issueto||'', 'FOC', c.trnLoc||'', c.item.grp||'', c.item.erp, c.qty, c.item.unit||'', '', '', remark, '', '', '']);
   });
+  const sent=party.map(c=>{ const s=A.pstate.get(c.id);   // V102.77: party rows, after all the others
+    aoa.push([Number(s.slip), {t:'n',v:_erpXlsDate(c.date),z:'dd-mm-yyyy'}, 'con', 'party', s.party, 'CHARGEABLE', '', c.item.grp, c.item.erp, c.qty, c.item.unit, s.rate, s.value, 'FuelLog '+c.id+' | sale | slip '+s.slip, '', '', '']);
+    return {id:c.id, date:c.date, slip:s.slip, party:s.party, item:c.item.erp, qty:c.qty, rate:s.rate, value:s.value}; });
+  const diff=new Set(Object.keys(_erp.pdiff||{}).filter(k=>_erp.pdiff[k]===_erp.exp.loadedAt));   // answered "Different" for this file
   const ws=XLSX.utils.aoa_to_sheet(aoa.map(r=>r.map(v=>((v&&typeof v==='object')||v==='')?null:v)));   // V102.63: blank cells truly empty
   aoa.forEach((r,i)=>{ if(i>0){ const a=XLSX.utils.encode_cell({r:i,c:1}); ws[a]=r[1]; } });
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'mr');
-  const dts=rows.map(c=>c.date).sort(); const f2=s=>s.split('-').reverse().slice(0,2).join('');
+  const dts=all.map(c=>c.date).sort(); const f2=s=>s.split('-').reverse().slice(0,2).join('');
   const now=new Date(); const hm=String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
   const name='ERP_MIN_'+_erpStoreName(_erp.pid).replace(/[^A-Za-z0-9]+/g,'')+'_'+f2(dts[0])+'-'+f2(dts[dts.length-1])+'_made-'+f2(today())+'-'+hm+'.xls';
   let buf; try{ buf=_erpXlsBuf(wb); }catch(e){ alert('Could not make the ERP file — nothing changed. Try again.'); return; }   // V102.64
   const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.ms-excel'}));
   const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },2000);
-  _erp.made={name, ids:rows.map(c=>c.id), rows:rows.length, at:Date.now(), pid:_erp.pid, store:_erpStoreName(_erp.pid), diesel:_erpR3(rows.filter(c=>c.src==='dsl').reduce((s,c)=>s+c.qty,0))};
+  _erp.made={name, party:sent, diff, ids:all.map(c=>c.id), rows:all.length, at:Date.now(), pid:_erp.pid, store:_erpStoreName(_erp.pid), diesel:_erpR3(rows.filter(c=>c.src==='dsl').reduce((s,c)=>s+c.qty,0))};
   _erpLastSet(_erp.pid,{name, ids:_erp.made.ids, at:_erp.made.at});   // remembered on this phone until a fresh export shows every line
   _erp.exp=null; _erp.inc={}; _erp.chk=null; _erp.chkMsg=''; _erp.expMsg='';   // a second file needs a NEW export
   renderErp();
 }
 
 // ── saving (only erp-cfg and erpmap records; per record, nothing deleted) ──
+function _erpUnblock(){
+  const m=document.getElementById('erp-saving'), b=document.querySelector('#erp-body button[data-sv]');
+  if(!m||_erp.saving||_erp.busy||_erp.pedit) return;
+  m.remove(); if(b){ b.removeAttribute('data-sv'); b.disabled=false; b.style.background='var(--green)'; b.style.color='#fff'; b.style.border='none'; }
+  _erpLock();   // the notice above the button is gone, so things moved
+}
 async function _erpSaveRec(rec){
-  const ok=await _fbWrite('rmcProd/'+rec.id, rec);
+  _erp.saving=(_erp.saving||0)+1;   // V102.77: no ERP file while anything is being saved
+  let ok; try{ ok=await _fbWrite('rmcProd/'+rec.id, rec); } finally{ _erp.saving--; if(!_erp.saving&&!_erp.busy) setTimeout(_erpUnblock,0); }
   if(ok===false) return false;
   rmcProd=rmcProd||[]; const i=rmcProd.findIndex(x=>x&&x.id===rec.id); if(i>=0) rmcProd[i]=rec; else rmcProd.push(rec); _clearTombstone('rmcProd',rec.id);
   return true;
@@ -22748,13 +23261,22 @@ async function _erpSaveMatch(kind,key,fname,fromUnit,hold){
   if(!hold){
     rec.erp=g(pre+'-n');
     if(!rec.erp){ alert('Pick or type the ERP name first (or tap Hold back).'); return; }
-    const _L=kind==='item'?_erp.list:(kind==='veh'?_erp.mlist:(kind==='vend'?_erp.vlist:null));   // V102.64 / V102.74
+    const _L=kind==='item'?_erp.list:(kind==='veh'?_erp.mlist:(kind==='vend'?_erp.vlist:(kind==='party'?_erpPartyNames().map(n=>({n})):null)));   // V102.64 / V102.74 / V102.77
+    if(kind==='party'&&!_L.length){ alert('Load the ERP register or the Parties list first.'); return; }
     const _hit=_L&&_L.length?_L.find(x=>_erpN(x.n)===_erpN(rec.erp)):null; if(_hit) rec.erp=_hit.n;
-    if(_L&&_L.length&&!_hit){ alert('"'+rec.erp+'" is not in the ERP '+(kind==='item'?'item':(kind==='vend'?'supplier':'machine'))+' list — the ERP will reject it.\n\nPick a name from the list (or tap Hold back).'); return; }
+    if(_L&&_L.length&&!_hit){ alert('"'+rec.erp+'" is not in the ERP '+(kind==='item'?'item':(kind==='vend'?'supplier':(kind==='party'?'party':'machine')))+' list — the ERP will reject it.\n\nPick a name from the list (or tap Hold back).'); return; }
     if(kind==='item'){ rec.grp=g(pre+'-g'); rec.unit=g(pre+'-u'); rec.factor=parseFloat(g(pre+'-f'))||0;
       if(!rec.grp||!rec.unit){ alert('Fill the ERP item group and unit.'); return; }
       if(!(rec.factor>0)){ alert('The "× per FuelLog unit" figure must be more than 0 (1 if the units are the same).'); return; } }
   }
+  if(kind==='party'){
+    const typed=g(pre+'-n'); [_erp.pedit,_erp.edit].forEach(x=>{ if(x&&x.kind==='party'&&x.key===key) x.typed=typed; });
+    if(hold) rec.erp=((_erpSaved('party',key)||{}).erp)||'';   // held: not sent, but lines already typed are still recognised
+    _erpLock();
+    await _erpBusyRun(async()=>{ const r=await _erpSaveFresh(rec); if(r!=='ok'){ alert(_erpSaveWhy(r)); return; }
+    _erp.edit=null; _erp.pedit=null; flash(hold?'HELD BACK':'MATCH SAVED', hold?(fname+' will not be sent'):(fname+' → '+rec.erp)); });
+    if(!_erp.pedit) _erpPartyBack();
+    return; }
   const ok=await _erpSaveRec(rec);
   if(!ok){ alert('Not saved (network). Nothing changed — try again.'); return; }
   _erp.edit=null; flash(hold?'HELD BACK':'MATCH SAVED', hold?(fname+' will not be sent'):(fname+' → '+rec.erp)); renderErp();
@@ -22887,7 +23409,7 @@ function _erpListTiles(){
       <div style="font-size:12px;color:var(--muted)">${icon} ${lab}</div><div style="font-weight:800;color:var(--${col});font-size:${msg?12:15}px">${val}</div>
       <input type="file" accept=".xls,.xlsx,.csv,.htm,.html" style="display:none" onchange="_erpReadList(this,'${kind}')"></label>`; };
   return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-weight:700">ERP lists</span><span style="font-size:12px;color:var(--muted)">for suggestions · not saved</span></div>
-    <div style="display:flex;gap:8px">${tile('item','📦','Items',_erp.list,_erp.listMsg,_erp.listFile)}${tile('mach','🚜','Machines',_erp.mlist,_erp.mlistMsg,_erp.mlistFile)}</div>`;
+    <div style="display:flex;gap:8px">${tile('item','📦','Items',_erp.list,_erp.listMsg,_erp.listFile)}${tile('mach','🚜','Machines',_erp.mlist,_erp.mlistMsg,_erp.mlistFile)}${_erpPartyOn(_erp.pid)?tile('vend','🤝','Parties',_erp.vlist,_erp.vlistMsg,_erp.vlistFile):''}</div>`;
 }
 
 // ═══ V102.74 DOWNLOAD FOR ERP — GOODS RECEIVED (GRN) ═══════════════════════════════════════
@@ -23420,11 +23942,12 @@ function _grnRenderMade(){
 function openErp(){ if(!isAdmin()){ alert('Owner / Admin only'); return; }
   _erp.list=null; _erp.mlist=null; _erp.listMsg=''; _erp.mlistMsg=''; _erp.sugCache={};   // V102.64: ERP lists are never kept — choose them each time
   _erp.vlist=null; _erp.vlistMsg=''; _erp.mode='min'; _grnReset();   // V102.74
+  _erp.ptick={}; _erp.pgrp={}; _erp.pdiff={}; _erp.pedit=null; _erp.lock=false;   // V102.77
   const on=_erpCfg().stores.filter(s=>s.on);
   if(!_erp.pid || !on.some(s=>s.pid===_erp.pid)) _erp.pid=on.length?on[0].pid:'';
   _erp.view=(!on.length && isOwner())?'settings':'main'; show('scr-erp'); renderErp(); }
 function _erpBack(){ if(_erp.view!=='main'||_erp.edit){ _erp.view='main'; _erp.edit=null; renderErp(); } else show('scr-home'); }
-function _erpPickStore(pid){ _grnReset(); _erp.pid=pid; _erp.exp=null; _erp.chk=null; _erp.made=null; _erp.inc={}; _erp.mmark=null; _erp.expMsg=''; _erp.chkMsg=''; _erp.edit=null; renderErp(); }
+function _erpPickStore(pid){ _grnReset(); _erp.pid=pid; _erp.exp=null; _erp.chk=null; _erp.made=null; _erp.inc={}; _erp.mmark=null; _erp.expMsg=''; _erp.chkMsg=''; _erp.edit=null; _erp.pedit=null; _erp.ptick={}; _erp.pgrp={}; renderErp(); }
 function _erpBox(t,body,col){ return `<div style="${_rmcCard}${col?';border-color:var(--'+col+')':''}">${t?_rmcH(t):''}${body}</div>`; }
 // V102.62: visible file button (the app hides every plain file box with input[type=file]{display:none})
 function _erpFileBtn(purpose,loaded){
@@ -23432,10 +23955,11 @@ function _erpFileBtn(purpose,loaded){
   return `<label style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 12px;border:2px solid var(--amber);border-radius:10px;background:var(--bg3);color:var(--white);font-size:14px;font-weight:700;cursor:pointer;word-break:break-all">${txt}<input type="file" accept=".xlsx,.xls" style="display:none" onchange="_erpReadFile(this,'${purpose}')"></label>`;
 }
 function _erpTile(n,l,col){ return `<div style="flex:1;text-align:center;border:1px solid var(--${col});border-radius:10px;padding:6px 2px"><div style="font-size:20px;font-weight:800;color:var(--${col})">${n}</div><div style="font-size:11px;color:var(--muted)">${l}</div></div>`; }
-function renderErp(){
+function renderErp(){ _erpDraw(); _erpLock(); }
+function _erpDraw(){
   const el=document.getElementById('erp-body'); if(!el) return;
   if(!isAdmin()){ el.innerHTML=''; return; }
-  _erp.cards=[]; _erp.dlDone={};
+  _erp.cards=[]; _erp.dlDone={}; _erp.sug={};
   if(_erp.view==='settings') return _erpRenderSettings(el);
   if(_erp.view==='matches') return _erpRenderMatches(el);
   const cfg=_erpCfg(); const on=cfg.stores.filter(s=>s.on);
@@ -23461,21 +23985,23 @@ function renderErp(){
     ${E?`<div style="font-size:13px;margin-top:8px;color:var(--green)">✓ ${_esc(st.erpSite)} · file saved ${_esc(_staleFmt(E.fileTime))} · ${E.lines.length} ERP lines (${E.lines.filter(L=>L.ids.length).length} from FuelLog, ${_lk?(_lk+' marked by hand, '+(_hn-_lk)+' other typed by hand'):(_hn+' typed by hand')})</div>`:''}`);
   if(!E){ el.innerHTML=h+_erpGrnNote(st); return; }
   // Step 2
-  let s2=`<div style="display:flex;gap:6px">${_erpTile(A.ready.length,'Ready','green')}${_erpTile(A.need.length,'Need match','amber')}${_erpTile(A.twice.length+A.changed.length+A.deleted.length+A.handBoth.length,'Fix in ERP','red')}</div>
-    <div style="font-size:12px;color:var(--muted);margin-top:6px">Everything not yet in ERP from ${_esc(fmtD(st.start))} up to <input type="date" value="${_esc(_erp.upto)}" max="${today()}" min="${_esc(st.start)}" onchange="_erp.upto=this.value||today();renderErp()" style="background:var(--bg3);color:var(--white);border:1px solid var(--border);border-radius:6px;padding:2px 4px;font-size:12px"> · ${A.inErp} already in ERP · ${A.held.length+A.handCheck.length} held back${A.handMarked.length?' · '+A.handMarked.length+' marked by hand':''}</div>${A.handMarked.length?`<div style="font-size:11px;color:var(--muted);margin-top:2px">Marked lines dated after this date are not counted above.</div>`:''}`;
+  const partyOn=_erpPartyOn(st.pid), stale=partyOn&&_erpStale(E), nAll=A.ready.length+A.pready.length;   // V102.77
+  let s2=`<div style="display:flex;gap:6px">${_erpTile(nAll,'Ready','green')}${_erpTile(A.need.length+A.pneed.length,'Need match','amber')}${_erpTile(A.twice.length+A.changed.length+A.deleted.length+A.handBoth.length+A.pfix.length,'Fix in ERP','red')}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">Everything not yet in ERP from ${_esc(fmtD(st.start))} up to <input type="date" value="${_esc(_erp.upto)}" max="${today()}" min="${_esc(st.start)}" onchange="_erp.upto=this.value||today();renderErp()" style="background:var(--bg3);color:var(--white);border:1px solid var(--border);border-radius:6px;padding:2px 4px;font-size:12px"> · ${A.inErp} already in ERP · ${A.held.length+A.handCheck.length+A.phold.length} held back${A.handMarked.length?' · '+A.handMarked.length+' marked by hand':''}</div>${A.handMarked.length?`<div style="font-size:11px;color:var(--muted);margin-top:2px">Marked lines dated after this date are not counted above.</div>`:''}`;
   if(A.maybe.length) s2+=`<div style="margin-top:8px;padding:8px;border:1px solid var(--amber);border-radius:8px;font-size:13px">⚠ ${A.maybe.length} line${A.maybe.length===1?' looks':'s look'} already typed by hand in ERP (same date, item, qty). Left out — tick to send anyway.
     ${A.maybe.map(c=>`<div style="border-top:1px solid var(--border)"><label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" ${_erp.inc[c.id]?'checked':''} onchange="_erp.inc['${_esc(c.id)}']=this.checked;renderErp()"> ${_esc(fmtD(c.date))} · ${_esc(c.toLabel||'')} · ${_esc(c.fname)} ${c.qty} ${_esc(c.item.unit)} <span style="color:var(--muted)">(ERP ${_esc(c.maybe.no||'row '+c.maybe.row)})</span></label>${!isAdmin()?'':_erpYpuN(c.maybe.no)?`<button onclick="_erpMaybeOpen('${_esc(c.id)}')" style="${_erpBtnS}">It's in ERP — mark</button>`:`<div style="font-size:12px;color:var(--muted);margin:2px 0 4px">No YPU number on this ERP line — can't be marked. Leave it unticked.</div>`}${_erpMaybePanel(c,E)}</div>`).join('')}</div>`;
   h+=_erpBox('Step 2 · What will go',s2)+_erpGrnNote(st);
+  if(partyOn) h+=_erpRenderParty(A,E);   // V102.77
   // Step 3 — matches
   const keys=Object.values(A.needKeys);
   h+=_erpBox('',_erpListTiles());   // V102.64
-  _erp.sug={};
-  let s3=keys.length?keys.map(n=>_erpEditCard(n,E)).join(''):`<div style="font-size:13px;color:var(--green)">✓ Every name is matched.</div>`;
+  let s3=keys.length?keys.map(n=>_erpEditCard(n,E)).join(''):(partyOn&&_erp.namesWaiting?`<div style="font-size:13px;color:var(--amber)">Party sale names are waiting above.</div>`:`<div style="font-size:13px;color:var(--green)">✓ Every name is matched.</div>`);
   s3+=`<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span onclick="_erp.view='matches';renderErp()" style="color:var(--amber);text-decoration:underline;cursor:pointer">Saved matches (${_erpMaps().length}) — view or change</span></div>`;
   const fix=A.twice.map(x=>`• <b>In ERP twice</b>: FuelLog ${_esc(x.id)} — ERP ${x.lines.map(L=>_esc(L.no||('row '+L.row))).join(' and ')}. Delete one in ERP.`)
     .concat(A.changed.map(x=>`• <b>Changed in FuelLog after upload</b>: ${_esc(fmtD(x.c.date))} ${_esc(x.c.toLabel||'')} ${_esc(x.c.fname)} — ERP ${_esc(x.line.no)} has ${x.line.qty} ${_esc(x.line.item)}, FuelLog now ${x.c.qty} ${_esc(x.c.item.erp)}. Fix in ERP.`))
     .concat(A.handBoth.map(x=>`• <b>Marked by hand AND uploaded</b>: FuelLog ${_esc(x.c.id)} (${_esc(x.c.fname)}) is marked as typed by hand (${_esc(x.mark.minNo)}) but is also in ERP from the upload. Check the ERP for a double entry. <span onclick="_erpMarkUndo('${_esc(x.c.id)}')" style="color:var(--amber);text-decoration:underline;cursor:pointer">Undo mark</span>`))
     .concat(A.deleted.map(x=>`• <b>Deleted in FuelLog after upload</b>: FuelLog ${_esc(x.id)} — still in ERP ${_esc(x.line.no||('row '+x.line.row))} (${x.line.qty} ${_esc(x.line.item)}). Delete it in ERP if it is wrong.`));
+  A.pfix.forEach(x=>fix.push(`• Slip ${_esc(x.c.slips.join(', ')||'—')}, ${_esc(x.c.toLabel)}: ${_esc(x.diffs.join('; '))} (${_esc(x.no)})`));
   if(fix.length) s3+=`<details style="margin-top:8px;font-size:13px"><summary style="font-weight:700;color:var(--red);cursor:pointer">Fix by hand in ERP (${fix.length})</summary><div style="padding:6px 0;line-height:1.5">${fix.join('<br>')}</div></details>`;
   const heldN=A.held.length+A.handCheck.length;
   if(heldN) s3+=`<details ${(_erp.mark||A.handCheck.length)?'open':''} style="margin-top:6px;font-size:13px"><summary style="font-weight:700;cursor:pointer">Held back (${heldN})</summary><div style="padding:6px 0;line-height:1.5">${_erpHeldCards(A,E)}</div></details>`;
@@ -23483,9 +24009,11 @@ function renderErp(){
   h+=_erpBox('Step 3 · Match once (remembered)',s3);
   // Make
   const left=[]; if(A.need.length) left.push(A.need.length+' waiting for a match'); const mb=A.maybe.filter(c=>!_erp.inc[c.id]).length; if(mb) left.push(mb+' maybe-in-ERP'); if(heldN) left.push(heldN+' held back');
+  if(A.pneed.length) left.push(A.pneed.length+' party sales need a name'); if(A.pdoubt.length) left.push(A.pdoubt.length+' doubtful'); if(A.phold.length) left.push(A.phold.length+' party sales held');
   const dsl=_erpR3(A.ready.filter(c=>c.src==='dsl').reduce((s,c)=>s+c.qty,0));
-  h+=_erpBox('',`<button onclick="_erpMake()" ${A.ready.length?'':'disabled'} style="width:100%;min-height:52px;border:none;border-radius:10px;background:${A.ready.length?'var(--green)':'var(--bg3)'};color:#fff;font-size:16px;font-weight:800">⬇ Make ERP file · ${A.ready.length} row${A.ready.length===1?'':'s'}${left.length?`<div style="font-size:12px;font-weight:400">${_esc(left.join(' · '))} — left out</div>`:''}</button>
-    ${A.ready.length?`<details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer;font-weight:700">See the ${A.ready.length} rows${dsl?' · diesel total '+dsl+' L':''}</summary><div style="padding:4px 0">${A.ready.map(c=>`<div style="display:flex;gap:6px;padding:3px 0;border-top:1px solid var(--border)"><span style="width:54px">${_esc(fmtD(c.date))}</span><span style="flex:1">${_esc(c.issueto||'')}</span><span style="flex:1">${_esc(c.item.erp)}</span><span>${c.qty} ${_esc(c.item.unit)}</span></div>`).join('')}</div></details>`:''}
+  const blocked=(_erp.busy||_erp.saving)?'Saving — wait a moment.':(partyOn&&_erp.pedit?'Finish or cancel the name change first.':'');
+  h+=_erpBox('',`${stale?'<div style="font-size:14px;color:var(--red);font-weight:700;margin-bottom:8px">Take a new ERP register first.</div>':''}${blocked?`<div ${blocked.indexOf('Saving')===0?'id="erp-saving" ':''}style="font-size:14px;color:var(--red);font-weight:700;margin-bottom:8px">${blocked}</div>`:''}<button onclick="${partyOn?'if(_erpTapOk())':''}_erpMake()" ${blocked&&nAll&&!stale?'data-sv="1" ':''}${nAll&&!stale&&!blocked?'':'disabled'} style="width:100%;min-height:52px;border:none;border-radius:10px;background:${nAll&&!stale&&!blocked?'var(--green)':'var(--bg3)'};color:${partyOn&&!(nAll&&!stale&&!blocked)?'var(--white);border:1px solid var(--border)':'#fff'};font-size:16px;font-weight:800">⬇ Make ERP file · ${nAll} row${nAll===1?'':'s'}${A.pready.length?`<div style="font-size:12px;font-weight:400">${A.ready.length} issues + ${A.pready.length} party sale${A.pready.length===1?'':'s'}</div>`:''}${left.length?`<div style="font-size:12px;font-weight:400">${_esc(left.join(' · '))} — left out</div>`:''}</button>
+    ${A.pready.length?`<details id="erp-plist" open style="margin-top:8px;font-size:12px;scroll-margin-top:90px"><summary style="cursor:pointer;font-weight:700">See the ${A.pready.length} party sale${A.pready.length===1?'':'s'}</summary><div style="color:var(--muted);margin:2px 0 4px">Wrong party? Tap change to pick another before making the file.</div><table style="width:100%;border-collapse:collapse"><tr style="color:var(--muted)"><th style="text-align:left">Slip</th><th style="text-align:left">Party / item</th><th style="text-align:right">Qty × rate</th><th style="text-align:right">Value ₹</th></tr>${A.pready.map(c=>{ const s=A.pstate.get(c.id), td='padding:4px 3px;border-top:1px solid var(--border);vertical-align:top'; return `<tr><td style="${td}">${_esc(s.slip)}</td><td style="${td};word-break:break-word">${_esc(s.party)} ${_erpChangeLink(c)}<br><span style="color:var(--muted)">${_esc(c.item.erp)}</span></td><td style="${td};text-align:right;white-space:nowrap">${c.qty} × ${s.rate.toLocaleString('en-IN')}</td><td style="${td};text-align:right">${s.value.toLocaleString('en-IN')}</td></tr>`; }).join('')}<tr><td></td><td style="font-weight:700">Total</td><td></td><td style="text-align:right;font-weight:700">${A.pready.reduce((t,c)=>t+A.pstate.get(c.id).value,0).toLocaleString('en-IN')}</td></tr></table></details>`:''}${A.ready.length?`<details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer;font-weight:700">See the ${A.ready.length} ${A.pready.length?'other ':''}rows${dsl?' · diesel total '+dsl+' L':''}</summary><div style="padding:4px 0">${A.ready.map(c=>`<div style="display:flex;gap:6px;padding:3px 0;border-top:1px solid var(--border)"><span style="width:54px">${_esc(fmtD(c.date))}</span><span style="flex:1">${_esc(c.issueto||'')}</span><span style="flex:1">${_esc(c.item.erp)}</span><span>${c.qty} ${_esc(c.item.unit)}</span></div>`).join('')}</div></details>`:''}
     <div style="font-size:11px;color:var(--muted);margin-top:8px">Downloading changes nothing in FuelLog.</div>`);
   el.innerHTML=h;
 }
@@ -23496,12 +24024,13 @@ function _erpGrnNote(st){
 function _erpEditCard(n,E){
   const ci=(_erp.cards=_erp.cards||[]).push(n)-1;
   const pre='erpe-'+n.kind+'-'+String(n.key).replace(/[^A-Za-z0-9_-]/g,'_');
-  const lab={item:'item',veh:'machine / vehicle',site:'site',vend:'supplier'}[n.kind];
+  const lab={item:'item',veh:'machine / vehicle',site:'site',vend:'supplier',party:'party'}[n.kind];
   const seen=new Set(); const opts=[];
   const add=(v,g,u)=>{ const k=_erpN(v); if(!v||seen.has(k)) return; seen.add(k); opts.push({v,g:g||'',u:u||''}); };
   if(n.kind==='item'){ Object.values(ERP_BUILTIN.item).forEach(b=>add(b.erp,b.grp,b.unit)); _erpMaps().filter(m=>m.kind==='item'&&m.erp).forEach(m=>add(m.erp,m.grp,m.unit));
     if(E) E.lines.forEach(L=>add(L.item,'',String(L.unit||'').toLowerCase())); if(_erp.list) _erp.list.forEach(x=>add(x.n,x.g,x.u)); }
   else if(n.kind==='veh'){ Object.values(ERP_BUILTIN.veh).forEach(v=>add(v)); _erpMaps().filter(m=>m.kind==='veh'&&m.erp).forEach(m=>add(m.erp)); if(E) E.lines.forEach(L=>add(L.to)); if(_erp.mlist) _erp.mlist.forEach(x=>add(x.n)); }
+  else if(n.kind==='party'){ _erpPartyNames().forEach(v=>add(v)); }
   else if(n.kind==='vend'){ Object.values(ERP_BUILTIN.vend).forEach(v=>add(v)); _erpMaps().filter(m=>m.kind==='vend'&&m.erp).forEach(m=>add(m.erp)); if(E) E.lines.forEach(L=>add(L.party)); if(_erp.vlist) _erp.vlist.forEach(x=>add(x.n)); }
   else { Object.values(ERP_BUILTIN.site).forEach(v=>add(v)); _erpMaps().filter(m=>m.kind==='site'&&m.erp).forEach(m=>add(m.erp)); if(E) E.lines.forEach(L=>add(L.trn)); }
   const prev=_erpSaved(n.kind,n.key);
@@ -23510,7 +24039,7 @@ function _erpEditCard(n,E){
   // V102.64: suggestion (only when the name has no saved ERP name yet and an ERP list is loaded)
   const sug=(prev&&prev.erp)?null:_erpSuggest(n); if(sug){ sug.funit=n.unit||''; (_erp.sug=_erp.sug||{})[pre]=sug; }
   const sx=sug&&sug.top[0]&&sug.label!=='Not sure'?sug.top[0].x:null;   // pre-fill only Strong / Likely
-  const v0=(prev&&prev.erp)||(sx?sx.n:''), g0=(prev&&prev.grp)||(sx&&n.kind==='item'?sx.g:''), u0=(prev&&prev.unit)||(sx&&n.kind==='item'?sx.u:'');
+  const v0=n.typed||(prev&&prev.erp)||(sx?sx.n:''), g0=(prev&&prev.grp)||(sx&&n.kind==='item'?sx.g:''), u0=(prev&&prev.unit)||(sx&&n.kind==='item'?sx.u:'');
   const f0=(prev&&prev.factor)||(sx&&n.kind==='item'?_erpSugFactor(n.unit,sx.u):1);
   let sugH='';
   if(sug){ const col={Strong:'green',Likely:'amber','Not sure':'red'}[sug.label]; const b=sug.top[0];
@@ -23521,25 +24050,28 @@ function _erpEditCard(n,E){
       ${b?`${sug.label==='Not sure'?'Best guess':'Suggested'}: <b ${sug.label==='Not sure'?`onclick="_erpUseSug('${pre}',0,'${n.kind}')" `:''}style="color:var(--${sug.label==='Not sure'?'white':'green'})${sug.label==='Not sure'?';text-decoration:underline;cursor:pointer':''}">${_esc(b.x.n)}</b><div style="font-size:12px;color:var(--muted)">${_esc(info)}</div>${uw}`:'No close ERP name found — pick or type.'}
       ${sug.label==='Not sure'&&b?`<div style="font-size:12px;color:var(--muted);margin-top:2px">Not filled in — tap a name to use it, or pick one.</div>`:''}
       ${sug.top.length>1?`<div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.7">Other close names: ${sug.top.map((c,i)=>({c,i})).filter(o=>o.i>0).map(o=>`<span onclick="_erpUseSug('${pre}',${o.i},'${n.kind}')" style="color:var(--blue,#3d8bd9);text-decoration:underline;cursor:pointer">${_esc(o.c.x.n)}</span>`).join(' · ')}</div>`:''}</div>`; }
+  if(n.kind==='party'){ const top=_erpPartyClose(n.fname,opts.map(o=>o.v));   // V102.77: shown to tap, never filled in by itself
+    if(top.length){ (_erp.sug=_erp.sug||{})[pre]={top}; sugH=`<div style="font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.9">Close ERP names: ${top.map((c,i)=>`<span onclick="_erpUseSug('${_esc(pre)}',${i},'party')" style="color:var(--blue,#3d8bd9);text-decoration:underline;cursor:pointer">${_esc(c.x.n)}</span>`).join(' · ')}</div>`; } }
   const chk=(n.kind==='item'&&_erp.list)||(n.kind==='veh'&&_erp.mlist)||(n.kind==='vend'&&_erp.vlist);
   const inS='width:100%;box-sizing:border-box;height:36px;background:var(--bg3);color:var(--white);border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:14px';
   const fill=n.kind==='item'?` data-fu="${_esc(fu)}" oninput="_erpFillItem('${pre}',this.dataset.fu)"`:'';
   return `<div style="border:1px solid var(--amber);border-radius:10px;padding:10px;margin-bottom:8px">
     <div style="font-size:14px;font-weight:700">${_esc(n.fname||'(no name)')}${n.count?` <span style="font-weight:400;color:var(--muted);font-size:12px">· ${n.count} line${n.count===1?'':'s'}</span>`:''}</div>
-    <div style="font-size:12px;color:var(--amber);margin:2px 0 6px">${prev&&prev.hold?'Held back — pick a name to send it':'Not matched to an ERP '+lab}${n.unit?' · FuelLog unit '+_esc(n.unit):''}</div>
+    <div style="font-size:12px;color:var(--amber);margin:2px 0 6px">${prev&&prev.hold?'Held back — pick a name to send it':(n.kind==='party'&&prev&&prev.erp?'Saved: '+_esc(prev.erp):'Not matched to an ERP '+lab)}${n.unit?' · FuelLog unit '+_esc(n.unit):''}</div>
     ${sugH}<input id="${pre}-n" list="${listId}" placeholder="ERP ${lab} name — pick or type" value="${_esc(v0)}" style="${inS}"${fill}>
     ${dlFirst?`<datalist id="${listId}">`:''}${(dlFirst?opts:[]).slice(0,6000).map(o=>`<option value="${_esc(o.v)}" data-g="${_esc(o.g)}" data-u="${_esc(o.u)}">`).join('')}${dlFirst?'</datalist>':''}
     ${n.kind==='item'?`<div style="display:flex;gap:6px;margin-top:6px"><input id="${pre}-g" placeholder="ERP group" value="${_esc(g0)}" style="${inS};flex:2"><input id="${pre}-u" placeholder="ERP unit" value="${_esc(u0)}" style="${inS};flex:1"><input id="${pre}-f" type="number" inputmode="decimal" step="any" title="ERP qty per 1 FuelLog ${_esc(n.unit||'unit')}" value="${_esc(String(f0))}" style="${inS};flex:1"></div>
       <div style="font-size:11px;color:var(--muted);margin-top:2px">Last box = ERP qty for 1 FuelLog ${_esc(n.unit||'unit')} (1 if the same unit; kg → MT = 0.001). ${chk?'Names are checked against the loaded ERP list.':'Typed names are not checked against the ERP (load the ERP list to check).'}</div>`:''}
-    <div style="display:flex;gap:8px;margin-top:8px"><button onclick="_erpCardSave(${ci},false)" style="flex:2;min-height:40px;border:none;border-radius:8px;background:var(--green);color:#fff;font-weight:700">Save match</button>
+    <div style="display:flex;gap:8px;margin-top:8px"><button onclick="_erpCardSave(${ci},false)" style="flex:2;min-height:40px;border:none;border-radius:8px;background:var(--green);color:#fff;font-weight:700">${n.kind==='party'?'Use this name':'Save match'}</button>
       <button onclick="_erpCardSave(${ci},true)" style="flex:1;min-height:40px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--white)">⏸ Hold back</button></div></div>`;
 }
 function _erpCardSave(i,hold){
-  const n=(_erp.cards||[])[i]; if(!n) return;
+  const n=(_erp.cards||[])[i]; if(!n||(n.kind!=='vend'&&!_erpTapOk())) return;
   if(hold && !confirm('Hold back '+(n.fname||'this')+'?\n\nIt will not be sent to ERP until you match it.')) return;
+  if(n.kind!=='party') _erpLock();
   _erpSaveMatch(n.kind,n.key,n.fname,n.unit||'',hold);
 }
-function _erpEditOpen(i){ const n=(_erp.medit||[])[i]; if(!n) return; _erp.edit=n; renderErp(); }
+function _erpEditOpen(i){ const n=(_erp.medit||[])[i]; if(!n) return; _erp.edit=n; renderErp(); const el=document.getElementById('erp-body'); if(el&&el.firstElementChild) el.firstElementChild.scrollIntoView({block:'center'}); }
 function _erpFillItem(pre, fu){
   const n=document.getElementById(pre+'-n'), dl=n&&n.list; if(!n||!dl) return;   // V102.64: shared list
   const o=[...dl.options].find(x=>x.value===n.value); if(!o) return;
@@ -23550,11 +24082,15 @@ function _erpFillItem(pre, fu){
 function _erpRenderMade(){
   const M=_erp.made, C=_erp.chk;
   let res='';
+  const P=M.party||[];   // V102.77
   if(C){ const miss=M.ids.filter(id=>!C.ids[id]), dbl=M.ids.filter(id=>C.ids[id]&&C.ids[id].length>1);
     res=(!miss.length&&!dbl.length)?`<div style="font-size:14px;color:var(--green);font-weight:700;margin-top:8px">✓ All ${M.rows} found in ERP, each once.</div>`
-      :`<div style="font-size:13px;color:var(--red);margin-top:8px;line-height:1.5">${miss.length?`✗ ${miss.length} not found in ERP: ${miss.slice(0,20).map(_esc).join(', ')}${miss.length>20?' …':''}<br>`:''}${dbl.length?`✗ ${dbl.length} found twice — delete one of each in ERP: ${dbl.slice(0,20).map(id=>_esc(id)+' ('+C.ids[id].map(L=>_esc(L.no)).join(' / ')+')').join(', ')}`:''}</div>`; }
+      :`<div style="font-size:13px;color:var(--red);margin-top:8px;line-height:1.5">${miss.length?`✗ ${miss.length} not found in ERP: ${miss.slice(0,20).map(_esc).join(', ')}${miss.length>20?' …':''}<br>`:''}${dbl.length?`✗ ${dbl.length} found twice — delete one of each in ERP: ${dbl.slice(0,20).map(id=>_esc(id)+' ('+C.ids[id].map(L=>_esc(L.no)).join(' / ')+')').join(', ')}`:''}</div>`;
+    if(P.length) res+=_erpPartyCheck(M,C); }
   return _erpBox('',`<div style="font-size:14px;color:var(--green);font-weight:700">✓ File made: ${_esc(M.name)} · ${M.rows} rows${M.diesel?' · diesel '+M.diesel+' L':''}</div>
-    <div style="font-size:13px;margin-top:6px">Next: upload it in ERP with location <b>${_esc((_erpStore(M.pid)||{}).erpSite||M.store)}</b>, Submit &amp; Save, then load a fresh export below to confirm.</div>`)
+    ${P.length?`<div style="font-size:13px">Includes ${P.length} party sale${P.length===1?'':'s'}, ${_erpRs(P.reduce((t,p)=>t+p.value,0))}</div>
+    <div style="font-size:13px;margin-top:8px;padding:8px;border:1px solid var(--amber);border-radius:8px"><b>1.</b> Do not type party sales in the ERP until the check below is done.<br><b>2.</b> On the ERP upload page, change Location to <b>${_esc(ERP_BUILTIN.storeJob[M.pid]||'')}</b>.<br><b>3.</b> Upload, save, then take a new register.</div>`
+    :`<div style="font-size:13px;margin-top:6px">Next: upload it in ERP with location <b>${_esc((_erpStore(M.pid)||{}).erpSite||M.store)}</b>, Submit &amp; Save, then load a fresh export below to confirm.</div>`}`)
    +_erpBox('',`<div style="font-size:13px">🔒 The export you loaded has been cleared. To make another file you must load a <b>new</b> export — this stops the same lines going in twice.</div>
     <button onclick="_erp.made=null;_erp.chk=null;_erp.chkMsg='';renderErp()" style="margin-top:8px;width:100%;min-height:40px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--white)">Start a new file</button>`,'amber')
    +_erpBox('After upload · Check',`<div style="font-size:12px;color:var(--muted);margin-bottom:6px">Load a fresh "FuelLog Match" export taken after the upload.</div>
@@ -23564,14 +24100,15 @@ function _erpRenderMade(){
 function _erpRenderMatches(el){
   _erp.cards=[]; _erp.medit=[];
   const kinds=[['item','Items'],['veh','Machines / vehicles'],['site','Sites'],['vend','Suppliers (goods received)']];
-  const nm=(kind,key)=>{ if(kind==='item') return key==='_diesel'?'Diesel':(((materials||[]).find(m=>m.id===key)||{}).name||''); if(kind==='veh') return ((fleet||[]).find(f=>f.id===key)||{}).name||''; if(kind==='vend'){ const pm=String(key).match(/^pump:(.+)$/); return pm?(((pumps||[]).find(p=>p&&p.id===pm[1])||{}).name||''):_grnVendName(key,''); } return _erpSiteName(key); };
+  if(_erpMaps().some(m=>m.kind==='party')||_erpPartyOn(_erp.pid)) kinds.push(['party','Parties']);   // V102.77
+  const nm=(kind,key)=>{ if(kind==='item') return key==='_diesel'?'Diesel':(((materials||[]).find(m=>m.id===key)||{}).name||''); if(kind==='veh') return ((fleet||[]).find(f=>f.id===key)||{}).name||''; if(kind==='vend'){ const pm=String(key).match(/^pump:(.+)$/); return pm?(((pumps||[]).find(p=>p&&p.id===pm[1])||{}).name||''):_grnVendName(key,''); } if(kind==='party') return ((customers||[]).find(x=>x&&x.id===key)||{}).name||''; return _erpSiteName(key); };
   let h=`<div style="${_rmcCard}"><div style="font-size:13px;color:var(--muted)">Built-in = confirmed on the ERP check screen in the 1–3 Dec trials. Vehicles with a road number (MH-29-BE-4871 → 4871-MH29BE) are matched automatically. A change applies to files made from now on; past uploads are not touched.</div></div>`;
   kinds.forEach(([k,t])=>{
     const saved=_erpMaps().filter(m=>m.kind===k).sort((a,b)=>String(a.fname).localeCompare(String(b.fname)));
     const bi=k==='item'?Object.entries(ERP_BUILTIN.item).map(([n,b])=>[n==='_diesel'?'Diesel':n,b.erp+' · '+b.grp+' · '+b.unit+(b.factor!==1?' · ×'+b.factor:'')]):Object.entries(ERP_BUILTIN[k]).map(([n,v])=>[n,v]);
     h+=`<div style="${_rmcCard}">${_rmcH(t)}${saved.map(m=>`<div style="padding:6px 0;border-top:1px solid var(--border);font-size:13px"><b>${_esc(nm(k,m.key)||m.fname)}</b> → ${m.hold?'<span style="color:var(--amber)">held back</span>':_esc(m.erp)+(k==='item'?' · '+_esc(m.grp)+' · '+_esc(m.unit)+(Number(m.factor)!==1?' · ×'+m.factor:''):'')}
       <span style="font-size:11px;color:var(--muted)">· ${_esc(m.by||'')}</span> <span onclick="_erpEditOpen(${_erp.medit.push({kind:k,key:m.key,fname:nm(k,m.key)||m.fname,unit:m.fromUnit||''})-1})" style="color:var(--amber);text-decoration:underline;cursor:pointer">change</span></div>`).join('')||'<div style="font-size:12px;color:var(--muted)">None saved yet.</div>'}
-      <div style="font-size:11px;color:var(--muted);margin-top:6px">Built-in: ${bi.map(([n,v])=>_esc(n)+' → '+_esc(v)).join(' · ')}</div></div>`;
+      ${bi.length?`<div style="font-size:11px;color:var(--muted);margin-top:6px">Built-in: ${bi.map(([n,v])=>_esc(n)+' → '+_esc(v)).join(' · ')}</div>`:''}</div>`;
   });
   if(_erp.edit) h=_erpEditCard(Object.assign({count:0},_erp.edit),_erp.exp)+h;
   el.innerHTML=h;
@@ -23590,7 +24127,8 @@ function _erpRenderSettings(el){
     <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Tick a store to offer it for ERP files. Start date = first day sent to ERP (earlier entries are never offered). ERP site name = exactly as on the ERP export's "Site :" line, e.g. YAVATMAL PLANT UNIT.</div>
     ${pids.map(row).join('')}
     <button onclick="_erpSaveCfg()" style="margin-top:10px;width:100%;min-height:46px;border:none;border-radius:10px;background:var(--green);color:#fff;font-size:15px;font-weight:800">Save ERP settings</button>
-    ${cfg.saved?`<div style="font-size:11px;color:var(--muted);margin-top:6px">Last saved by ${_esc(cfg.updatedBy)} · ${_esc(_staleFmt(cfg.updatedTs))}</div>`:''}</div>`;
+    ${cfg.saved?`<div style="font-size:11px;color:var(--muted);margin-top:6px">Last saved by ${_esc(cfg.updatedBy)} · ${_esc(_staleFmt(cfg.updatedTs))}</div>`:''}</div>`
+    +_erpPartyBox();
 }
 
 function openDmx(){ if(!isOwner()){ alert('Owner only'); return; } _dmxView='settings'; _dmxSealDraft=null; show('scr-dmx'); renderDmx(); }
@@ -28067,7 +28605,7 @@ const FB_KEY = 'AIzaSyB44pKu7YTc-Q_6GLC3mlaEBPJm3d3odPc';
 // V102.18 SECURITY STEP 4: the shared master account (and its password) was REMOVED from the app.
 // Each device signs in with its own account (see 'Set up this device'). Old master sign-in passes are wiped below.
 try{ localStorage.removeItem('fb_auth'); localStorage.removeItem('fb_refresh'); }catch(e){}
-const APP_VERSION = 'V102.76'; // bump this on every deploy
+const APP_VERSION = 'V102.77'; // bump this on every deploy
 
 // All keys we sync to Firebase
 const FB_KEYS = ['users','fleet','disbs','readings','purchases','pumps','pumpFills','sites','drivers','musters','checklistTemplates','checklistRecords','trips','customers','materials','staff','staffMusters','pumpPayments','projects','boqItems','workEntries','subcontractors','subContracts','dailyReports','gangs','dailyLabour','royalty','materialInward','materialOutward','vendors','vendorTxns','paverLabour','gangLedger','rmcProd','siteWatch','machineRates'];
