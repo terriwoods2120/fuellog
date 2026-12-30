@@ -1,3 +1,4 @@
+<!-- FuelLog PWA | Version: V102.82 | Date: 2026-12-30 | V102.82: 'Saved means saved' - trips, purchase bills, material out, opening stock, store edits and contractor / vendor / pump / paver gang payments are sent once, confirmed by the server, and checked and finished by themselves after a dropped network. -->
 <!-- FuelLog PWA | Version: V102.81 | Date: 2026-12-30 | V102.81: 'Check this number' - before a vendor bill line or a customer sale is saved, FuelLog asks once if the quantity or rate looks wrong against earlier entries (never blocks, saves nothing new); same warning on the owner's approval card; right wording on an old linked labour line; two rare 'deleted wall entry comes back' cases. | V102.80: four small wall fixes after checker 4 (notes marked V102.80): a failed change of wage item or remark is sent again; a deleted wall entry cannot come back from a waiting phone; no automatic restart while a wall entry waits; one line of help under 'Open FuelLog again'. V102.79 was never published. | V102.79: joins two separate builds made on V102.77, both first numbered V102.78, nothing new added. (1) SAFETY: owner-PIN reset page removed, Restore locked, first download waits and says honestly when data did not load. (2) WALL FORMAT (brickwork): BOQ item set to Wall 9" / Wall 4"; Work Done asks wall no., full length, height reached from the floor, RCC column and each door/window; saved as ordinary measurement lines inside dailyLabour, planned sizes on the BOQ item (wallPlan). Code notes marked V102.78 belong to one of these two. (3) WALL FIXES after checker 1 (notes marked V102.79): latest entries are read from the server before a wall is saved or deleted; old and new amounts shown when an old line is changed to walls; next entry to update is named after a correction; contractor account warns when wall heights do not follow; rates pending converts the agreed rate to the unit of the line; no wall money on the site supervisor copy of the DPR PDF. -->
 <!-- FuelLog PWA | Version: V102.77 | Date: 2026-12-22 | V102.77: Download for ERP — party sales in the Material issue file (owner switch per store, ERP party names, doubtful sales, check after upload) -->
 <!-- FuelLog PWA | Version: V102.76 | Date: 2026-12-14 | V102.76: Goods received — mark a line as entered in ERP by hand (rmcProd/erpg-<id>, type erpgrnhand; undo = active:false); best-fitting ERP line on ties; clearer maybe wording; 'up to' resets to today on switching to Goods received. | V102.75: ERP supplier list box now accepts the ERP's own Vendor List (heading "Vendor Name (SUNDRY CREDITOR)"). | V102.74: Download for ERP — Goods received (GRN) mode: makes the ERP GRN import file from supplier purchases (store goods received + bulk diesel); supplier name matches saved as erpmap kind 'vend'; nothing else saved; MIN unchanged. | V102.73: ERP mark-by-hand — blocks a line for another machine/site when the right line is under another YPU number (button opens it); blocks a blank-name line when the right line is in the list; 'free' now counted per line incl. issue-to. Nothing new saved. | V102.72: ERP 'mark by hand' panel — refuses an ERP line whose issue-to is another machine/site when the right line is in the list; asks for a tick when there is no other line; yellow note when FuelLog cannot tell. Nothing new saved. | V102.71: ERP marks — a saved mark now also has to match the ERP line's 'issue to' (fixes two machines on one YPU with the same item and qty: the second machine's entry could be sent again). No screen change, nothing new saved. | V102.70: ERP — the yellow 'looks already typed by hand' lines can be marked as entered in ERP by hand (Owner/Admin, confirm only, re-checked on every export); 3 wording fixes. One small record per mark, nothing else saved. | V102.69: ERP file — trip lines carry the trip's slip number as the ERP Manual Slip No. (all other lines keep FuelLog's number); slips also written in the remark. No screen change, nothing new saved. | V102.68: ERP marks — Step 1 counts linked hand-typed lines separately; correct note when a marked line's situation changes; marked-on date in India time; Confirm refuses if the ERP line or the FuelLog entry was just marked by someone else (nothing saved). | V102.67: Download for ERP — held-back lines (item / machine / site holds) can be marked 'entered in ERP by hand' with the ERP's YPU number; FuelLog finds that line in the loaded ERP export, staff confirm, and every new export re-checks it. One small saved record per mark (rmcProd/erph-<entry id>); Undo switches it off, nothing is deleted. | V102.66: ERP file written like LibreOffice (plain text, row markers) — fixes ERP spin and empty drop-downs. | V102.65: ERP file top entry named Root Entry (fixes ERP spin). | V102.64: Download for ERP auto-suggest — choose the ERP's own Item List and Machine List files each time (kept only while the screen is open, never saved); every unmatched name gets a suggested ERP name marked Strong / Likely / Not sure (Not sure is never filled in), with 2 other close names to tap; machines matched by number plate first; group and unit come from the item list; a name not in a loaded ERP list cannot be saved. Saving a match is unchanged (same Save button, same saved record). Also: a message if the ERP file cannot be made. -->
@@ -2020,11 +2021,12 @@ function _saveOK(res, what){
     });
   }catch(e){}
   names=[...new Set(names)].slice(0,12);
-  setTimeout(()=>alert('⚠️ NOT FULLY SAVED — '+(what||'this entry')+'\n\n'+bad+' of '+n+' records did NOT reach the server.'+(names.length?('\n\nNot saved:\n• '+names.join('\n• ')):'')+'\n\nThey show on this phone only and will disappear on refresh.\nCheck the internet, tap ⟳ Refresh, see what is missing and enter those again.'),400);
+  setTimeout(()=>alert('⚠️ NOT FULLY SAVED — '+(what||'this entry')+'\n\n'+bad+' of '+n+' records did NOT reach the server.'+(names.length?('\n\nNot saved:\n• '+names.join('\n• ')):'')+'\n\nDo not enter them again yet. When the internet is back, tap ⟳ Refresh and see if they are in the list. Enter only what is missing there.'),400);
   return false;
 }
 function _fbWriteFailed(key, why){
   window._fbLastFail={key:String(key||''),why:String(why||'')};   // V102.79
+  if(_sv && Object.prototype.hasOwnProperty.call(_sv.k,String(key||''))){ _sv.k[String(key||'')]=String(why||''); return; }   // V102.82: the box 'Checking your entry' tells the user
   _fbFailCount++;
   try{ window._fbFailLog.push({key:String(key||''),ts:Date.now()}); if(window._fbFailLog.length>200) window._fbFailLog.splice(0,100);
        const _fl=JSON.parse(localStorage.getItem('fl7_faillog')||'[]'); _fl.push({key:String(key||''),why:String(why||''),ts:Date.now()}); localStorage.setItem('fl7_faillog',JSON.stringify(_fl.slice(-60))); }catch(e){}
@@ -2041,7 +2043,7 @@ function _fbWriteFailed(key, why){
     // for automatic retry, so warning "kept on this device only" there would be a false alarm.
     const perRecord = String(key||'').indexOf('/') !== -1;
     if(typeof flash==='function'){
-      if(perRecord) flash('NOT SAVED TO SERVER', coll+' — kept on this device only. Check your connection and re-enter it.');
+      if(perRecord) flash('NOT SAVED TO SERVER', coll+' — no answer from the server. Do not enter it again yet: tap ⟳ Refresh and see if it is in the list.');
       else          flash('SYNC PENDING', coll+' — saved on this device, will retry automatically.');
     }
   }catch(e){}
@@ -2093,7 +2095,11 @@ async function _fbLogDeletion(coll, id){
     return r.ok;
   }catch(e){ try{ window._stampStats.logFail++; }catch(_){} return false; }
 }
-async function _fbWrite(key, value){
+async function _fbWrite(key, value){   // V102.82: notes which saves of this phone are still on their way
+  const m=window._fbOut=window._fbOut||new Map(), k=String(key); m.set(k,(m.get(k)||0)+1);
+  try{ return await _fbWrite1(key, value); } finally { const n=m.get(k)-1; if(n>0) m.set(k,n); else m.delete(k); }
+}
+async function _fbWrite1(key, value){
   if(typeof FB_URL === 'undefined' || typeof FB_KEY === 'undefined') return false;
   // V102.39: the users list is never sent whole from here (one person at a time - see _userSave)
   if(key==='users' && value && typeof value==='object'){ _fbWriteFailed('users/list','whole users list not sent (V102.39)'); return false; }
@@ -4965,6 +4971,10 @@ function _ssPur3HTML(dash){
       <div style="font-size:15px;color:var(--muted);padding:0 4px">ⓘ ${_st('officeRates')}</div></div>
     <div class="ss2-bar" style="flex-direction:column">${_ssBigBtn(_ss.msg?_st('saveAgain'):_st('save'),"_ssSavePur()")}${(st.lines.some(l=>l.sent)||(st.charges||[]).some(c=>c.sent))?'':_ssBtn2(_st('edit'),"_ssGo('pur2')",'var(--muted)')}</div>`;
 }
+// V102.82: a line that is already on the server is shown as the server has it, never as retyped here
+function _ssPurAdopt(l,v){ const was=_ssQty(l.qty)+' '+(l.unit||''), is=_ssQty(v.entryQty!=null?v.entryQty:v.qty)+' '+(v.entryUnit||v.unit||''), d=(l.matId!==v.materialId||was!==is)?(v.materialName||'')+': '+is:'';
+  l.sent=true; l.matId=v.materialId; l.qty=v.entryQty!=null?v.entryQty:v.qty; l.unit=v.entryUnit||v.unit; l.note=v.note||''; _ssUpsert(materialInward,v); return d; }
+const _ssPurTell=d=>{ if(d.length) alert('हे आधीच जतन झाले आहे:\n'+d.join('\n')+'\n\nचुकीचे असेल तर ऑफिसला कळवा.\n\nAlready saved as above. If it is wrong, tell the office.'); };
 async function _ssSavePur(){
   if(!isSiteSup()) return;
   const st=_ssPur; const p=_ssProj(); if(!st||!p||st.pid!==p.id) return;
@@ -4980,13 +4990,19 @@ async function _ssSavePur(){
   if(!st.date) st.date=today();                  // frozen on the first attempt (retry after midnight keeps the day)
   const dateVal=st.date;
   if(isFutureDate(dateVal)){ alert(_st('future')); return; }
+  if(st.tried && !_ckPass){   // V102.82: an earlier try got no answer: look first, ask only about what is not there yet
+    const L=st.lines.filter(l=>!l.sent), got=await Promise.all(L.map(l=>_ssGet('materialInward/'+l.recId)));
+    if(_ssPur!==st) return;
+    if(got.some(v=>v===undefined)){ _ss.msg='net'; return _ssRender(); }
+    _ssPurTell(L.map((l,i)=>got[i]?_ssPurAdopt(l,got[i]):'').filter(Boolean));
+  }
   if(!_ckOk('in',st.lines.filter(l=>!l.sent).map(l=>({matId:l.matId,unit:l.unit,q:l.qty,r:0,norate:true,set:q=>{ l.qty=q; }})),'',_ssSavePur)) return;   // V102.81
   const cash=Math.round((_ssNum(st.cash)>0?_ssNum(st.cash):0)*100)/100;
   const invNo=String(st.invNo||'').trim();
   // 1) what does the server already have? (a retry after a partly-sent save)
   const todo=st.lines.filter(l=>!l.sent);
   const payId='pay_'+st.invId;
-  const chk=await Promise.all(todo.map(l=>_vlOnServer('materialInward/'+l.recId)).concat([cash>0&&!st.payDone?_vlOnServer('vendorTxns/'+payId):Promise.resolve(false)]));
+  const chk=await Promise.all(todo.map(l=>_ssGet('materialInward/'+l.recId).then(v=>{ l.srv=v||null; return v===undefined?null:!!v; })).concat([cash>0&&!st.payDone?_vlOnServer('vendorTxns/'+payId):Promise.resolve(false)]));
   if(chk.some(c=>c===null)){ _ss.msg='net'; return _ssRender(); }
   // V102.50: which service charges are already on the server (a retry after a partly-sent save)
   const chgTodo=(st.charges||[]).filter(c=>!c.sent);
@@ -4994,6 +5010,7 @@ async function _ssSavePur(){
   if(chgChk.some(c=>c===null)){ _ss.msg='net'; return _ssRender(); }
   const payOnSrv=chk.pop()===true;
   const already=new Set(); todo.forEach((l,i)=>{ if(chk[i]===true) already.add(l.recId); });
+  st.tried=true; _ssPurTell(todo.filter(l=>l.srv&&!l.sent).map(l=>_ssPurAdopt(l,l.srv)).filter(Boolean));   // V102.82
   // 2) send what is missing, exactly the saveGRN vendor-bill shape, rate pending
   const jobs=[];
   st.lines.filter(l=>!l.sent).forEach(l=>{
@@ -6668,6 +6685,7 @@ function openTripEntry(editId){
     editing=trips.find(t=>t.id===editId);
     if(!editing){alert('Trip not found');return;}
     if(!canTripEdit(editing)){alert('You can only edit same-day entries (Owner can edit anytime)');return;}
+    _tripEntryState.was=_svKey('trips',editing);   // V102.82: as it was when this form opened
   }
   // Reset state for fresh form
   window._tripSlipChips = null; // will be re-initialized from editing data
@@ -7530,8 +7548,8 @@ function _tripLocToStore(siteId){
   const proj=(projects||[]).find(p=>p.siteId===siteId);
   return proj?{projectId:proj.id, siteId:siteId}:null;
 }
-// Returns an array of write/delete promises; also mutates materialInward/Outward in memory.
-function _tripStoreSync(trip){
+// V102.82: returns the lines to write or remove; the phone's lists change only after _svSend has them on the server.
+function _tripStoreSync(trip){   // V102.82: returns the lines to write or remove; _svSend sends them after the trip itself
   const P=[];
   const internal = trip.movementType==='internal';
   const fromLoc=_tripLocToStore(trip.fromSiteId);
@@ -7605,11 +7623,11 @@ function _tripStoreSync(trip){
   // Extra lines: total as-is (a multi-line trip is a single-trip entry)
   (trip.extraLines||[]).forEach((l,i)=>{ addLine('-x'+i, (materials||[]).find(x=>x.id===l.materialId), Number(l.quantity)||0, l.unit); });
   // Write desired records (clear any prior tombstone so a re-save restores a manually-deleted one)
-  Object.values(desiredOut).forEach(rec=>{ const i=materialOutward.findIndex(x=>x.id===rec.id); if(i>=0)materialOutward[i]=rec; else materialOutward.push(rec); _clearTombstone('materialOutward',rec.id); P.push(_fbWrite('materialOutward/'+rec.id,rec)); });
-  Object.values(desiredIn ).forEach(rec=>{ const i=materialInward.findIndex(x=>x.id===rec.id);  if(i>=0)materialInward[i]=rec;  else materialInward.push(rec);  _clearTombstone('materialInward',rec.id);  P.push(_fbWrite('materialInward/'+rec.id,rec)); });
+  Object.values(desiredOut).forEach(rec=>P.push(_svOver('materialOutward',rec)));
+  Object.values(desiredIn ).forEach(rec=>P.push(_svOver('materialInward',rec)));
   // Remove this trip's auto records that are no longer desired (fewer lines, →sale, →untracked, qty→0)
-  (materialOutward||[]).filter(r=>r.autoTrip && r.tripId===trip.id && !desiredOut[r.id]).forEach(r=>{ materialOutward=materialOutward.filter(x=>x.id!==r.id); _recordDeletion('materialOutward',r.id); P.push(_fbDelete('materialOutward',r.id)); });
-  (materialInward ||[]).filter(r=>r.autoTrip && r.tripId===trip.id && !desiredIn[r.id] ).forEach(r=>{ materialInward =materialInward.filter(x=>x.id!==r.id);  _recordDeletion('materialInward',r.id);  P.push(_fbDelete('materialInward',r.id)); });
+  (materialOutward||[]).filter(r=>r.autoTrip && r.tripId===trip.id && !desiredOut[r.id]).forEach(r=>P.push(_svDel('materialOutward',r.id)));
+  (materialInward ||[]).filter(r=>r.autoTrip && r.tripId===trip.id && !desiredIn[r.id] ).forEach(r=>P.push(_svDel('materialInward',r.id)));
   return P;
 }
 
@@ -7667,7 +7685,7 @@ function _ckAsk(a,i,n){ return new Promise(ok=>{
     <div style="background:#fff4d6;color:#17181c;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:9px">${box}</div>
     ${txt?`<div style="font-size:15px;line-height:1.55">${txt}</div>`:''}
     ${fx?b('fix',fx,1)+b('back','मागे जा · Go back'):b('back','दुरुस्त करा · Go back and correct',1)}${b('save','बरोबर आहे, जतन करा · It is right, save')}</div>`;
-  o.querySelectorAll('[data-ck]').forEach(e=>{ e.onclick=()=>{ o.remove(); ok(e.dataset.ck); }; });
+  const t0=performance.now(); o.querySelectorAll('[data-ck]').forEach(e=>{ e.onclick=()=>{ if(i>1&&performance.now()-t0<600) return; o.remove(); ok(e.dataset.ck); }; });   // V102.82: a fast second tap does not answer the next question
   document.body.appendChild(o); try{ o.firstElementChild.focus(); }catch(e){} }); }
 // true = save now. false = a question is open; the same save runs again by itself after the answer, with everything read afresh.
 function _ckOk(kind,lines,ex,again){
@@ -7686,15 +7704,145 @@ function _ckOk(kind,lines,ex,again){
 function _ckCard(coll,rec){ try{
   let ls=[]; if(coll==='materialInward'&&rec.source==='vendor') ls=[{matId:rec.materialId,unit:rec.entryUnit||rec.unit,q:rec.entryQty||rec.qty,r:rec.rate,norate:rec.ratePending===true}];
   else if(coll==='trips'&&rec.movementType==='external') ls=[rec].concat(Array.isArray(rec.extraLines)?rec.extraLines:[]).map(x=>({matId:x.materialId,unit:x.unit,q:x.quantity,r:x.rate}));
-  return ls.map(l=>_ckLine(coll==='trips'?'out':'in',l,rec.id)).filter(Boolean).map(a=>{ const u=a.unit; return `<div style="font-size:12px;line-height:1.45;color:#ffd48a;font-weight:700;margin-top:5px">⚠ ${_esc(a.name+': '+(a.type==='kg'?`${_ckN(a.q)} ${u} typed, last time ${_ckN(a.last)}. Kilograms?`:a.type==='swap'?`${_ckN(a.q)} ${u} at ₹${_ckN(a.r)}. Quantity and rate swapped?`:a.type==='rate'?`rate ₹${_ckN(a.r)}, usual ₹${_ckN(a.mr)}. Check.`:`${_ckN(a.q)} ${u}, highest so far ${_ckN(a.hi)}${a.norate?'':', rate 0'}. Check.`))}</div>`; }).join('');
+  return ls.map(l=>_ckLine(coll==='trips'?'out':'in',l,rec.id)).filter(Boolean).map(a=>{ const u=a.unit; return `<div style="font-size:12px;line-height:1.45;color:#4a3500;background:#fff4d6;border-radius:6px;padding:4px 8px;font-weight:700;margin-top:5px">⚠ ${_esc(a.name+': '+(a.type==='kg'?`${_ckN(a.q)} ${u} typed, last time ${_ckN(a.last)}. Kilograms?`:a.type==='swap'?`${_ckN(a.q)} ${u} at ₹${_ckN(a.r)}. Quantity and rate swapped?`:a.type==='rate'?`rate ₹${_ckN(a.r)}, usual ₹${_ckN(a.mr)}. Check.`:`${_ckN(a.q)} ${u}, highest so far ${_ckN(a.hi)}${a.norate?'':', rate 0'}. Check.`))}</div>`; }).join('');
 }catch(e){ return ''; } }
 const _ckFill=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=String(v); };
 
+// ═══ V102.82 SAVED MEANS SAVED ═══
+// One helper for the office saves. The caller builds every record once (own id, own time) and hands them over;
+// _svSend covers the screen, sends them, and answers only when the server has settled each one:
+//   'ok' all there | 'late' / its 'gone': changed or deleted elsewhere after the entry itself was saved, FuelLog opens again | 'part' some refused | 'no' refused | 'changed' / 'gone' another phone was first | 'busy' a save is running
+// The phone's own lists are changed only after that. A part that got no answer is looked for on the server under
+// its own id before it is sent again, so a retry can never make a second record or undo another phone's work.
+let _sv=null, _svQ=false;
+const _svBusy=()=>!!_sv||_svQ;
+const _SV_L={trips:[()=>trips,a=>{trips=a;}], royalty:[()=>royalty,a=>{royalty=a;}], materialInward:[()=>materialInward,a=>{materialInward=a;}], materialOutward:[()=>materialOutward,a=>{materialOutward=a;}],
+  vendorTxns:[()=>vendorTxns,a=>{vendorTxns=a;}], gangLedger:[()=>gangLedger,a=>{gangLedger=a;}], pumpPayments:[()=>pumpPayments,a=>{pumpPayments=a;}], paverLabour:[()=>paverLabour,a=>{paverLabour=a;}]};
+// jobs. over: rebuilt from its parent on every save, so it is simply written again. base: an edit, sent only if the server still has what was opened here.
+const _svNew=(coll,rec)=>({coll,id:rec.id,rec}), _svOver=(coll,rec)=>({coll,id:rec.id,rec,over:true}), _svDel=(coll,id)=>({coll,id,del:true});
+const _svEdit=(coll,rec,was)=>({coll,id:rec.id,rec,base:typeof was==='string'?was:_svKey(coll,was)});
+// the same record whichever side it comes from: the server drops empty values and adds its own clock
+function _svClean(x){ if(Array.isArray(x)){ const a=x.map(_svClean).filter(v=>v!==undefined); return a.length?a:undefined; }
+  if(x&&typeof x==='object'){ const o={}; Object.keys(x).forEach(k=>{ const v=_svClean(x[k]); if(v!==undefined) o[k]=v; }); return Object.keys(o).length?o:undefined; }
+  return x===null?undefined:x; }
+function _svKey(coll,r){ let c=JSON.parse(JSON.stringify(r||{})); if(coll==='trips') c=_normalizeTrip(c); delete c._srvAt; return _frStable(_svClean(c)||{}); }
+async function _svGone(coll,id){ const c=new AbortController(), t=setTimeout(()=>c.abort(),10000);   // deleted by someone? 'yes' | 'no' | 'refused' | '?'
+  try{ const k=encodeURIComponent((coll+'__'+id).replace(/[.$#\[\]\/]/g,'_')), r=await fetch(FB_URL+'/fuellog/deletedLog/'+k+'.json?auth='+((await _pdLim(fbGetAuth(),10000))||FB_KEY),{signal:c.signal});
+    if(!r.ok) return (r.status===401||r.status===403)?'refused':'?'; return (await r.json())?'yes':'no'; }
+  catch(e){ return '?'; } finally { clearTimeout(t); } }
+// what a trip's stock lines / a store entry's ledger lines are made from
+const _SV_F=['date','movementType','projectId','fromSiteId','toSiteId','customerId','vendorId','materialId','quantity','unit','numTrips','extraLines','returnable','qty','entryQty','entryUnit','rate','amount','gstPct','gstAmount','invoiceAmount','paidNow','outReason','sourceType','invoiceNo','note','serials','type','basicAmount','tripId','brass','etpNo','material','toType','toId'];
+const _svFacts=r=>_frStable(_svClean(Object.fromEntries(_SV_F.map(f=>[f,(r||{})[f]])))||{});
+// After a wait, the entry itself is read again before any of its linked lines is sent: '' = the goods and money
+// are as we saved them (it may have been approved or paid since) | 'late' = corrected | 'gone' | 'wait'
+async function _svParent(ps){ for(const p of ps){ const v=await _pdLim(_ssGet(p.coll+'/'+p.id),15000); if(v===undefined) return 'wait'; if(!v) return 'gone';
+    if(_svKey(p.coll,v)===p.key) continue; if(_svFacts(v)!==p.facts) return 'late'; p.rec=v; } return ''; }
+// this phone's own earlier save of the same record (marked paid, approved) may still be on its way: let it land first
+async function _svOwn(j){ for(let i=0;i<80&&(window._fbOut||new Map()).get(j.coll+'/'+j.id);i++) await new Promise(r=>setTimeout(r,250)); }
+async function _svLook(j){   // 'send' | 'done' | 'gone' | 'changed' | 'refused' | 'wait'
+  if(j.base!==undefined) await _svOwn(j);
+  const v=await _pdLim(_ssGet(j.coll+'/'+j.id),15000); if(v===undefined) return 'wait';
+  if(j.del){ if(v) return 'send'; await _pdLim(_fbLogDeletion(j.coll,j.id),9000); return 'done'; }
+  if(v){ const k=_svKey(j.coll,v); if(k===_svKey(j.coll,j.rec)) return 'done';
+    if(j.base!==undefined) return k===j.base?'send':'changed';
+    if(j.over){   // its entry is known to be as we saved it: same goods and money = the line on the server stays (approved, issued since); else it is the older line
+      if(_svFacts(v)===_svFacts(j.rec)){ j.rec=v; return 'done'; }
+      if(j.coll==='royalty'&&v.issued&&!j.rec.issued) Object.assign(j.rec,{issued:true,issuedAt:v.issuedAt||null,issuedByName:v.issuedByName||null});
+      return 'send'; }
+    j.rec=v; return 'done'; }                                    // it did arrive and was corrected since: the correction stays
+  if(j.over) return 'send';
+  if(j.base!==undefined) return 'gone';
+  const d=await _svGone(j.coll,j.id); return d==='yes'?'gone':d==='no'?'send':d==='refused'?'refused':'wait'; }
+function _svPut(S,j){ if(!j.del) return _svPut1(S,j); return S.q=(S.q||Promise.resolve()).then(()=>_svPut1(S,j)); }   // deletes one by one: their failure note carries no id
+async function _svPut1(S,j){ const key=j.del?j.coll+' (delete)':j.coll+'/'+j.id; S.k[key]='';
+  const ok=await _pdLim(j.del?_fbDelete(j.coll,j.id):_fbWrite(key,j.rec),20000);
+  return ok===true?'done':/^HTTP 4(00|01|03)/.test(S.k[key]||'')?'refused':'wait'; }
+async function _svSend(o){   // o = {rows:[[label,text]], steps:[[job]]}; a step starts only when the one before it is on the server
+  if(_sv) return 'busy';
+  const S=_sv={rows:o.rows||[],k:{},go:null,at:0,busy:true}, all=o.steps.flat(), ps=o.steps.length>1?o.steps[0]:[]; let moved='';
+  ps.forEach(p=>{ p.key=_svKey(p.coll,p.rec); p.facts=_svFacts(p.rec); });
+  try{
+    try{ document.activeElement&&document.activeElement.blur(); }catch(e){}
+    _svPaint('save');
+    for(const step of o.steps){ let first=true;
+      for(;;){ const todo=step.filter(j=>!j.st); if(!todo.length) break;
+        S.busy=true; _svStrip();
+        const par=(step!==o.steps[0]&&(!first||S.again))?await _svParent(ps).catch(()=>'wait'):'';
+        if(par==='late'||par==='gone'){ moved=par; break; }
+        const look=par==='wait'?['wait']:await Promise.all(todo.map(j=>(first&&j.base===undefined)?'send':_svLook(j).catch(()=>'wait')));
+        if(!look.includes('wait')){
+          const stop=look.includes('gone')||look.includes('changed');
+          await Promise.all(todo.map(async(j,i)=>{ let r=look[i]; if(r==='send') r=stop?'stop':await _svPut(S,j).catch(()=>'wait'); if(r!=='wait') j.st=r; }));
+        }
+        first=false; S.busy=false;
+        if(step.some(j=>!j.st)){ S.again=true; await _svWait(S); } }
+      if(step.some(j=>j.st!=='done')) break; }
+    if(moved){ _svPaint(moved==='late'?'late':'gone2'); return await new Promise(()=>{}); }   // only 'Open FuelLog again' leaves this box: the lists are read afresh
+    const done=all.filter(j=>j.st==='done');
+    done.forEach(j=>{ const L=_SV_L[j.coll], a=L[0]()||[]; if(j.del){ _recordDeletion(j.coll,j.id); L[1](a.filter(x=>x&&x.id!==j.id)); } else { _clearTombstone(j.coll,j.id); if(j.coll==='trips') _normalizeTrip(j.rec); const i=a.findIndex(x=>x&&x.id===j.id); if(i>=0) a[i]=j.rec; else a.push(j.rec); L[1](a); } });
+    if(done.length===all.length){ if(!sess) _svOut(); return 'ok'; }
+    const r=done.length?'part':(['changed','gone'].find(s=>all.some(j=>j.st===s))||'no');
+    if(r==='gone'){ all.filter(j=>j.st==='gone').forEach(j=>{ const L=_SV_L[j.coll]; L[1]((L[0]()||[]).filter(x=>x&&x.id!==j.id)); }); }
+    await new Promise(ok=>{ S.go=ok; _svPaint(r,{a:done.length,b:all.length}); });
+    if(!sess) _svOut(); return r;
+  } finally { _sv=null; const b=document.getElementById('sv-box'); if(b) b.remove(); } }
+const _svOut=()=>location.reload();   // signed out while the box was open: back to the sign-in screen
+const _svNow=()=>performance.now();   // not the phone's clock, which can jump
+function _svWait(S){ return new Promise(ok=>{ S.at=_svNow()+10000; const t=setInterval(()=>{ if(_svNow()>=S.at) S.go(); else _svStrip(); },1000); S.go=()=>{ clearInterval(t); S.go=null; ok(); }; _svPaint('check'); }); }
+window.addEventListener('online',()=>{ if(_sv&&_sv.at&&!_sv.busy&&_sv.go) _sv.at=1; });
+const _SV_T={ save:['जतन होत आहे…','Saving…','पुन्हा दाबू नका. ॲप बंद करू नका.','Do not tap again. Keep the app open.'],
+  check:['नोंद तपासत आहे','Checking your entry','जतन करताना नेटवर्क गेले. ही नोंद पुन्हा करू नका.','The network dropped while saving. Do not enter it again.'],
+  no:['ही नोंद जतन झाली नाही','This entry was not saved','सर्व्हरने ही नोंद घेतली नाही. मालकांना कळवा.','The server did not accept it. Tell the owner.'],
+  part:['नोंद अर्धवट जतन झाली','Only a part was saved','{b} पैकी {a} भाग जतन झाले. ही नोंद पुन्हा करू नका. मालकांना कळवा.','{a} of {b} parts were saved. Do not enter it again. Tell the owner.'],
+  changed:['ही नोंद दुसऱ्या फोनवर बदलली आहे','This entry was changed on another phone','तुमचा बदल जतन झाला नाही. ⟳ Refresh दाबा आणि नोंद पुन्हा उघडा.','Your change was not saved. Tap ⟳ Refresh and open the entry again.'],
+  gone:['ही नोंद दुसऱ्या फोनवर काढली आहे','This entry was deleted on another phone','ती पुन्हा जतन केली नाही.','It was not saved again.'],
+  late:['जतन झाले, पण दुसऱ्या फोनवर बदलले','Saved, then changed on another phone','दुसऱ्या फोनवरचा बदल ठेवला आहे. FuelLog पुन्हा उघडा आणि नोंद तपासा.','The other phone\'s change is kept. Open FuelLog again and check the entry.'],
+  gone2:['ही नोंद दुसऱ्या फोनवर काढली आहे','This entry was deleted on another phone','ती पुन्हा जतन केली नाही. FuelLog पुन्हा उघडा.','It was not saved again. Open FuelLog again.'],
+  twin:['ही नोंद आधीच जतन झाली आहे','This entry is already saved','हे दुसरे, वेगळे सामान आहे का?','Is this a second, separate load?'] };
+const _svBtn=(id,t,main)=>`<button type="button" id="${id}" style="width:100%;min-height:${main?54:48}px;border-radius:12px;border:${main?'none':'1px solid #8d8f99'};background:${main?'#17324d':'#ffffff'};color:${main?'#ffffff':'#17181c'};font-family:inherit;font-size:${main?17:15}px;font-weight:700;padding:8px 10px;cursor:pointer">${t}</button>`;
+function _svBox(k,rows,extra,btns,a){ const old=document.getElementById('sv-box'); if(old) old.remove();
+  const T=_SV_T[k].map(t=>a?t.replace('{a}',a.a).replace('{b}',a.b):t), o=document.createElement('div'); o.id='sv-box'; o.setAttribute('role','alertdialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',T[1]);
+  o.style.cssText='position:fixed;inset:0;z-index:9700;background:rgba(15,16,20,.72);overflow:auto;display:flex;padding:16px;box-sizing:border-box';
+  o.innerHTML=`<div tabindex="-1" style="margin:auto;width:100%;max-width:400px;box-sizing:border-box;background:#ffffff;color:#17181c;border:2px solid ${k==='save'||k==='check'?'#17324d':'#c96a00'};border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;outline:none">
+    <div><div style="font-size:22px;line-height:1.35;font-weight:800">${T[0]}</div><div style="font-size:16px;font-weight:700;color:#55575f">${T[1]}</div></div>
+    ${rows.length?`<div style="background:#f1f3f7;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.6">${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#4b4e57">${_esc(r[0])}</span><b style="text-align:right;overflow-wrap:anywhere;min-width:0">${_esc(r[1])}</b></div>`).join('')}</div>`:''}
+    <div style="font-size:15px;line-height:1.55">${T[2]}<br>${T[3]}</div>${extra}${btns}</div>`;
+  document.body.appendChild(o); try{ o.firstElementChild.focus(); }catch(e){} }
+const _svStripTxt=()=>{ const n=Math.max(1,Math.ceil((_sv.at-_svNow())/1000)); return _sv.busy?'<b>तपासत आहे…</b><br>Checking…':`<b>${n} सेकंदांनी पुन्हा तपासेल</b><br>Next check in ${n} seconds`; };
+function _svStrip(){ const e=document.getElementById('sv-strip'); if(e&&_sv) e.innerHTML=_svStripTxt(); }
+function _svPaint(k,a){ const S=_sv;
+  if(k==='save') return _svBox(k,S.rows,'','');
+  if(k==='check'){ _svBox(k,S.rows,`<div id="sv-strip" role="status" style="background:#fff4d6;color:#4a3500;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.5">${_svStripTxt()}</div>`,_svBtn('sv-now','आता तपासा · Check now',1)+_svBtn('sv-re','FuelLog पुन्हा उघडा · Open FuelLog again'));
+    document.getElementById('sv-now').onclick=()=>{ if(S.go&&!S.busy) S.go(); }; document.getElementById('sv-re').onclick=()=>location.reload(); return; }
+  if(k==='late'||k==='gone2'){ _svBox(k,S.rows,'',_svBtn('sv-re','FuelLog पुन्हा उघडा · Open FuelLog again',1)); document.getElementById('sv-re').onclick=()=>location.reload(); return; }
+  _svBox(k,S.rows,'',_svBtn('sv-ok','ठीक आहे · OK',1),a); document.getElementById('sv-ok').onclick=()=>{ if(S.go) S.go(); }; }
+// ── the same whole entry again within 15 minutes ── t = {ts,by} of the earlier one, or null. true = save.
+const _svRecent=(l,f)=>{ const now=Date.now(); return (l||[]).filter(r=>r&&!r.deleted&&Number(r.ts)>now-900000&&Number(r.ts)<=now+60000&&f(r)); };
+const _svGroups=(l,k)=>{ const g={}; l.forEach(r=>{ const i=r[k]; if(i) (g[i]=g[i]||[]).push(r); }); return Object.values(g); };
+const _svWho=r=>({ts:Number(r.ts),by:r.loggedByName||r.enteredByName||''});
+async function _svTwin(find,rows){
+  let t=null; try{ t=find(); }catch(e){ console.warn('[same entry]',e); } if(!t) return true;   // a fault here must never stop a save
+  _svQ=true; try{ return await new Promise(ok=>{
+    _svBox('twin',[['Saved at',new Date(t.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+(t.by?', '+t.by:'')]].concat(rows),'',_svBtn('sv-n','नाही, पुन्हा जतन करू नका · No, do not save again',1)+_svBtn('sv-y','हो, दुसरी नोंद जतन करा · Yes, save a second entry'));
+    const end=v=>{ const b=document.getElementById('sv-box'); if(b) b.remove(); ok(v); }, t0=_svNow(), late=()=>_svNow()-t0>=600;   // the tap that opened it does not answer it
+    document.getElementById('sv-n').onclick=()=>{ if(late()) end(false); }; document.getElementById('sv-y').onclick=()=>{ if(late()) end(true); }; }); } finally { _svQ=false; } }
+function _svTwinOut(recs){ const s=l=>{ const r=l[0]; return JSON.stringify([r.date,r.projectId,r.outReason,r.toSiteId||'',r.machineId||'',r.customerId||'',r.boqItemId||'',l.map(x=>x.materialId+'|'+(Number(x.qty)||0)).sort()]); }, me=s(recs);
+  const g=_svGroups(_svRecent(materialOutward,r=>!r.autoTrip&&r.projectId===recs[0].projectId),'minId').find(l=>s(l)===me); return g?_svWho(g[0]):null; }
+function _svTwinBill(recs,txns){ const chg=l=>l.filter(t=>t.kind==='service'), s=(l,c)=>{ const r=l[0]||c[0]; return JSON.stringify([r.date,r.projectId,r.sourceType||'external',r.vendorId||'',r.fromSiteId||'',r.retFromCustomerId||'',r.invoiceNo||'',l.map(x=>[x.materialId,Number(x.qty)||0,Number(x.rate)||0].join('|')).sort(),c.map(x=>[x.desc,Number(x.amount)||0].join('|')).sort()]); }, me=s(recs,chg(txns)), id=(recs[0]||chg(txns)[0]).invoiceId;
+  const L=_svRecent(materialInward,r=>r.invoiceId&&r.invoiceId!==id), C=_svRecent(vendorTxns,r=>r.kind==='service'&&r.invoiceId&&r.invoiceId!==id);
+  for(const i of new Set(L.concat(C).map(r=>r.invoiceId))){ const l=L.filter(r=>r.invoiceId===i), c=C.filter(r=>r.invoiceId===i); if(s(l,c)===me) return _svWho(l[0]||c[0]); } return null; }
+function _svTwinOpen(recs){ const pool=_svRecent(materialInward,r=>r.source==='opening'); let t=null;
+  return recs.every(x=>{ const i=pool.findIndex(r=>r.projectId===x.projectId&&r.date===x.date&&r.materialId===x.materialId&&Number(r.qty)===Number(x.qty)); if(i<0) return false; t=pool[i]; pool.splice(i,1); return true; })?_svWho(t):null; }
+function _svTwinTrip(trip){ const s=t=>JSON.stringify([t.date,t.movementType,t.driverId||'',t.vehicleId||'',t.customerVehicleNo||'',t.fromSiteId||'',t.toSiteId||'',t.customerId||'',t.materialId||'',Number(t.quantity)||0,Number(t.rate)||0,Number(t.amount)||0,Number(t.numTrips)||1,(t.slipNos||[]).map(String).sort(),(t.extraLines||[]).map(l=>[l.materialId,Number(l.quantity)||0,Number(l.rate)||0].join('|')).sort()]), me=s(trip);
+  const g=_svRecent(trips,r=>r.id!==trip.id).find(r=>s(r)===me); return g?_svWho(g):null; }
+
 async function saveTrip(){
+  if(_svBusy()) return;   // V102.82
   // Commit any unconfirmed text in slip input as a chip
   commitPendingSlip();
   const editId=_tripEntryState.editId;
   const orig=editId?trips.find(t=>t.id===editId):null;
+  if(editId&&!orig){ alert('This trip is no longer in the list. It may have been deleted on another phone.'); return; }   // V102.82
   const movementType=document.querySelector('input[name="trip-mtype"]:checked')?.value||'external';
   const date=document.getElementById('trip-date').value||today();
   const driverId=window._tripSelDriverId||'';
@@ -7860,26 +8008,16 @@ async function saveTrip(){
     trip._changes=changes;
     // V85.2: if site had disputed this delivery, a manager edit clears the dispute → back to pending for re-acceptance
     if(trips[idx] && trips[idx].siteStatus==='disputed'){ trip.siteStatus='pending'; trip.disputeNote=''; }
-    trips[idx]=trip;
-    if(trip.pendingApproval){
-      flash('⏳ PENDING APPROVAL','Edit awaits Owner approval');
-    } else {
-      flash('UPDATED','Trip updated');
-    }
-  } else {
-    trips.push(trip);
-    if(trip.pendingApproval){
-      flash('⏳ PENDING APPROVAL','Backdated entry awaits Owner approval');
-    } else {
-      flash(movementType==='external'?'✅ TRIP SAVED':'✅ INTERNAL TRIP','Recorded successfully');
-    }
   }
+  const _rows=[[movementType==='external'?'Sale trip':'Internal trip',trip.materialName||'Charges'],['Quantity',(trip.quantity||0)+' '+(trip.unit||'')+(numTrips>1?' × '+numTrips+' trips':'')],
+    ['To',movementType==='external'?((customers||[]).find(c=>c.id===customerId)||{}).name||'':((sites||[]).find(x=>x.id===toSiteId)||{}).name||'']];
+  if(!editId && !await _svTwin(()=>_svTwinTrip(trip),_rows)) return;   // V102.82
   // ── V99.35: auto-sync store stock for the tracked material carried by this trip ──
   window._dmxSyncProblem=false;   // V102.52
-  const _storeSyncPromises=_tripStoreSync(trip);
-  if(window._dmxSyncProblem) alert('⚠️ Trip saved, but Drum Mix settings need fixing (bitumen / LDO material or its unit), so this trip\'s bitumen / LDO was not updated. Its earlier lines are kept. Tell the owner.');
+  const _storeJobs=_tripStoreSync(trip), _dmxBad=window._dmxSyncProblem;
+  const _dmxTell=()=>alert('⚠️ Trip saved, but Drum Mix settings need fixing (bitumen / LDO material or its unit), so this trip\'s bitumen / LDO was not updated. Its earlier lines are kept. Tell the owner.');
   // ── ROYALTY SLIPS (V80) — persist per-record to separate `royalty` collection (Rule 9) ──
-  const _royaltyWritePromises=[];
+  const _royaltyJobs=[];
   {
     const rRows=(window._tripRoyaltyRows||[]).filter(r=>r.etpNo||r.brass);
     const tripIdForRoyalty=trip.id;
@@ -7891,30 +8029,7 @@ async function saveTrip(){
       const existing=(royalty||[]).filter(r=>r.tripId===editId);
       const keptIds=new Set(rRows.map(r=>r.id));
       existing.forEach(ex=>{
-        if(!keptIds.has(ex.id)){
-          _recordDeletion('royalty',ex.id);
-          const ri=royalty.findIndex(x=>x.id===ex.id);
-          if(ri!==-1) royalty.splice(ri,1);
-          // V84.1 FIX: _recordDeletion only tombstones locally (7-day, single-device) — the
-          // record stays in Firebase and resurrects on next sync. Mirror the V79 DPR fix:
-          // issue a real per-record Firebase DELETE so the slip is actually gone everywhere.
-          // Rule 9 safe (single-record delete, NOT a full-array sv()). Pushed to the same
-          // promise array so it is awaited before navigation (avoids the V84.1 write race).
-          _royaltyWritePromises.push(
-            (async()=>{
-              try{
-                const _tk=await fbGetAuth();
-                const _ap=_tk?('auth='+_tk):('auth='+FB_KEY);
-                const _res=await fetch(FB_URL+'/fuellog/royalty/'+ex.id+'.json?'+_ap,{method:'DELETE'});
-                if(_res.ok){ try{ await _fbLogDeletion('royalty',ex.id); }catch(_e){} }   // V102.13: deleted-entries log
-                return {ok:_res.ok,etpNo:ex.etpNo,deleted:true};
-              }catch(e){
-                console.warn('[saveTrip] royalty Firebase delete failed:',e);
-                return {ok:false,etpNo:ex.etpNo,deleted:true};
-              }
-            })()
-          );
-        }
+        if(!keptIds.has(ex.id)) _royaltyJobs.push(_svDel('royalty',ex.id));   // a real delete on the server (V84.1), sent by _svSend
       });
     }
     rRows.forEach(r=>{
@@ -7934,38 +8049,18 @@ async function saveTrip(){
         loggedByName:existingRec?existingRec.loggedByName:sess.name,
         ts:existingRec?existingRec.ts:(r.ts||Date.now())
       };
-      const idx=(royalty||[]).findIndex(x=>x.id===r.id);
-      if(idx!==-1) royalty[idx]=rec; else royalty.push(rec);
-      _royaltyWritePromises.push(_fbWrite('royalty/'+rec.id,rec).then(ok=>({ok,etpNo:rec.etpNo})));
+      _royaltyJobs.push(_svOver('royalty',rec));
     });
   }
-  _clearTombstone('trips', trip.id);
-  _fbWrite('trips/'+trip.id, trip); // V99.54: per-record (~1KB) — was full 2.3MB collection PUT
+  // V102.82: the trip first; its stock lines and royalty slips only once the trip is on the server
+  const _r=await _svSend({rows:_rows, steps:[[editId?_svEdit('trips',trip,_tripEntryState.was||orig):_svNew('trips',trip)], _storeJobs.concat(_royaltyJobs)]});
+  if(_r!=='ok' && _r!=='part') return;
+  if(_r==='part') flash('⚠️ NOT FULLY SAVED','Trip saved, some of its stock or royalty lines are not');
+  else if(trip.pendingApproval) flash('⏳ PENDING APPROVAL',editId?'Edit awaits Owner approval':'Backdated entry awaits Owner approval');
+  else if(editId) flash('UPDATED','Trip updated');
+  else flash(movementType==='external'?'✅ TRIP SAVED':'✅ INTERNAL TRIP','Recorded successfully');
+  if(_dmxBad) _dmxTell();
   window._att.trip=[]; _attFailMsg(_at.fail,'Trips → Trip Log (＋📷 on the trip)');
-  if(_storeSyncPromises && _storeSyncPromises.length){
-    try{ await Promise.all(_storeSyncPromises); }
-    catch(e){ console.warn('[saveTrip] store sync failed',e); alert('⚠️ Trip saved, but its automatic store-stock update could not fully sync. Re-open and re-save the trip when back online.'); }
-  }
-  if(_royaltyWritePromises.length){
-    try{
-      const results=await Promise.all(_royaltyWritePromises);
-      const failed=results.filter(x=>!x||!x.ok);
-      if(failed.length){
-        const _delFails=failed.filter(f=>f&&f.deleted).length;
-        const _saveFails=failed.length-_delFails;
-        let _msg='⚠️ Trip saved, but '+failed.length+' royalty slip operation(s) FAILED to sync to the server'
-          +' (ETP: '+failed.map(f=>(f&&f.etpNo)||'—').join(', ')+').\n\n';
-        if(_saveFails) _msg+=_saveFails+' slip(s) may not have been recorded. ';
-        if(_delFails) _msg+=_delFails+' deleted slip(s) may REAPPEAR (delete did not reach server). ';
-        _msg+='\n\nThis is usually a connectivity or permission issue. The trip is saved — '
-          +'please re-open this trip once you are back online and re-save / re-remove the slip(s).';
-        alert(_msg);
-      }
-    }catch(e){
-      alert('⚠️ Trip saved, but royalty slips could not be confirmed synced to the server. '
-        +'Please re-open this trip and re-save the royalty slip(s) to be safe.');
-    }
-  }
   show('scr-home');
   bnavTab('trips');
 }
@@ -10978,6 +11073,7 @@ function showFuelPaymentForm(){
 //                                 - sum(pumpPayments.amount for this pump)
 // This keeps old data intact and gives a clean payment ledger.
 async function applyFuelPayment(){
+  if(_svBusy()) return;   // V102.82
   const pumpId=document.getElementById('fuel-pay-pump')?.value;
   const amt=parseFloat(document.getElementById('fuel-pay-amt')?.value)||0;
   const payDate=document.getElementById('fuel-pay-date')?.value||today();
@@ -10998,17 +11094,8 @@ async function applyFuelPayment(){
     paidBy:sess.userId,
     paidByName:sess.name
   };
-  flash('💾 SAVING...','Recording payment to ledger');
-  if(!Array.isArray(pumpPayments)) pumpPayments=[];
-  pumpPayments.push(payment);
-  const ok = await _fbWrite('pumpPayments/'+payment.id, payment);
-  if(!ok){
-    // roll back local change since Firebase failed
-    pumpPayments = pumpPayments.filter(p=>p.id!==payment.id);
-    console.error('[applyFuelPayment] Firebase write FAILED for payment '+payment.id);
-    alert('⚠️ PAYMENT NOT SAVED\n\nFirebase write failed. Check your internet connection and try again.');
-    return;
-  }
+  const _r=await _svSend({rows:[['Payment','₹'+amt.toLocaleString('en-IN')],['To',pump?.name||'']], steps:[[_svNew('pumpPayments',payment)]]});   // V102.82
+  if(_r!=='ok') return;
   flash('✅ PAYMENT SAVED',`₹${Math.round(amt).toLocaleString('en-IN')} recorded for ${pump?.name||''}${rem?' · '+rem:''}`);
   document.getElementById('fuel-pay-form').style.display='none';
   renderPurchases();
@@ -11713,6 +11800,7 @@ function recordPumpPayment(pumpId){
 // NEW APPROACH (Option 2): payment is recorded as a separate entry in
 // `pumpPayments` collection. Existing purchases/pumpFills are NOT modified.
 async function applyPumpPayment(pumpId){
+  if(_svBusy()) return;   // V102.82
   if(!isOwner()){alert('Only Owner can record payments');return;}
   const amt=parseFloat(document.getElementById('pump-pay-amt-'+pumpId)?.value)||0;
   const payDate=document.getElementById('pump-pay-date-'+pumpId)?.value||today();
@@ -11732,16 +11820,8 @@ async function applyPumpPayment(pumpId){
     paidBy:sess.userId,
     paidByName:sess.name
   };
-  flash('💾 SAVING...','Recording payment to ledger');
-  if(!Array.isArray(pumpPayments)) pumpPayments=[];
-  pumpPayments.push(payment);
-  const ok = await _fbWrite('pumpPayments/'+payment.id, payment);
-  if(!ok){
-    pumpPayments = pumpPayments.filter(p=>p.id!==payment.id);
-    console.error('[applyPumpPayment] Firebase write FAILED for payment '+payment.id);
-    alert('⚠️ PAYMENT NOT SAVED\n\nFirebase write failed. Check your internet connection and try again.');
-    return;
-  }
+  const _r=await _svSend({rows:[['Payment','₹'+amt.toLocaleString('en-IN')],['To',pump?.name||'']], steps:[[_svNew('pumpPayments',payment)]]});   // V102.82
+  if(_r!=='ok') return;
   flash('✅ PAYMENT SAVED',`₹${Math.round(amt).toLocaleString('en-IN')} recorded for ${pump?.name||''}${rem?' · '+rem:''}`);
   // Close inline form
   const form=document.getElementById('pump-pay-form-'+pumpId);
@@ -18742,7 +18822,7 @@ function _storesClearSearch(){
   const c=document.getElementById('stores-search-clr'); if(c) c.style.display='none';
   renderStoresBody();
 }
-let _storesEditId = null;      // edit mode (null = new record)
+let _storesEditWas='', _storesEditId = null;      // edit mode (null = new record)
 let _storesMatId = '';         // currently picked material id in the form
 // V100.10: Balance-tab drill-down. One material open at a time (same convention as
 // _plOpen in the Project P&L). Key = the SAME key the balance map uses, so a row in
@@ -19443,6 +19523,7 @@ function openStoresForm(mode, editId){
   }
   _storesFormMode=mode;
   _storesEditId=editId||null;
+  { const r=editId&&(mode==='inward'?materialInward:materialOutward).find(x=>x&&x.id===editId); _storesEditWas=r?_svKey(mode==='inward'?'materialInward':'materialOutward',r):''; }   // V102.82: as it was when this form opened
   _storesMatId='';
   if(mode==='inward' && !editId){ window._grnLines=[]; window._grnCharges=[]; window._grnPhotos=[]; _grnLastGst=0; }
   if(mode==='outward' && !editId){ window._att.min=[]; }   // V99.21/22 + V100.1: fresh multi-line GRN
@@ -20509,7 +20590,7 @@ function _vpOpen(editId){
   const v=(vendors||[]).find(x=>x.id===_vendDetailId); if(!v) return;
   const t=editId?(vendorTxns||[]).find(x=>x.id===editId&&x.type==='payment'):null;
   if(editId){ if(!t) return; if(!isOwner()){ alert('Only the owner can edit a payment.'); return; } }
-  _vpEditId=t?t.id:null;
+  _vpEditId=t?t.id:null; window._vpWas=t?_svKey('vendorTxns',t):'';   // V102.82
   const old=document.getElementById('vp-ov'); if(old) old.remove();
   const bal=_vendorBalance(v.id).bal + (t?(Number(t.amount)||0):0);
   const billNos=[...new Set(_vlBills(v.id).bills.filter(b=>b.invNo).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(b=>b.invNo))];
@@ -20543,6 +20624,7 @@ function _vpMode(m){ const h=document.getElementById('vp-mode'); if(h) h.value=m
 function _vpAfter(bal){ const e=document.getElementById('vp-after'); if(!e) return; const a=_numIN((document.getElementById('vp-amt')||{}).value);
   e.textContent=(a>0)?('Balance after this payment: '+_vlINR(bal-a)):''; }
 async function _vpSave(){
+  if(_svBusy()) return;   // V102.82
   if(!_canFin()){ alert('Not allowed — only the owner or an admin can record a vendor payment.'); return; }   // V102.40
   const vid=_vendDetailId, v=(vendors||[]).find(x=>x.id===vid); if(!v) return;
   const date=(document.getElementById('vp-date')||{}).value||'';
@@ -20562,10 +20644,8 @@ async function _vpSave(){
   const txn=ex?{...ex, amount:amt, date, mode, ref, forBillNo, note, editedBy:(sess&&sess.userId)||'', editedByName:(sess&&sess.name)||'', editedTs:Date.now()}
     :{ id:uid(), vendorId:vid, type:'payment', amount:amt, date, mode, ref, forBillNo, note, ts:Date.now(), enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'' };
   { const _all=((ex&&Array.isArray(ex.att))?ex.att:[]).concat(_at.att).slice(0,4); if(_all.length) txn.att=_all; }   // V102.38
-  const ok=await _fbWrite('vendorTxns/'+txn.id, txn);
-  if(ok===false){ if(btn){ btn.disabled=false; btn.textContent=ex?'Save changes':'Save payment'; } alert('⚠️ NOT SAVED\n\nThe server did not accept the payment (internet?). Nothing was recorded. Try again.'); return; }
-  vendorTxns=vendorTxns||[];
-  const i=vendorTxns.findIndex(x=>x.id===txn.id); if(i>=0) vendorTxns[i]=txn; else vendorTxns.push(txn);
+  const _r=await _svSend({rows:[['Payment',_vlINR(amt)],['To',v.name||'']], steps:[[ex?_svEdit('vendorTxns',txn,window._vpWas||ex):_svNew('vendorTxns',txn)]]});   // V102.82
+  if(_r!=='ok'){ if(btn){ btn.disabled=false; btn.textContent=ex?'Save changes':'Save payment'; } return; }
   _vpClose(); window._att.vp=[]; _attFailMsg(_at.fail,'the vendor page (＋📷 on the payment)');
   flash(ex?'PAYMENT UPDATED':'PAYMENT RECORDED',_vlINR(amt)+' · '+v.name);
   openVendor(vid);
@@ -21284,6 +21364,7 @@ function _storeConvertQty(mat, entryQty, entryUnit){
   return {qty, unit, baseUnit, ok};
 }
 async function saveGRN(){
+  if(_svBusy()) return;   // V102.82
   const pid=_storesProjectId || (_storeHubMode?_storesProjFilter:null);
   const isPlant=_isPlantLoc(pid);
   const p=isPlant?null:(projects||[]).find(x=>x.id===pid);
@@ -21336,7 +21417,7 @@ async function saveGRN(){
   if(_badU){ alert(_badU); return; }
   if(srcType==='external' && !_ckOk('in',lines.map(L=>({matId:L.matId,unit:L.entryUnit,q:L.entryQty,r:L.rate||0,   // V102.81
     set:(q,rt)=>{ if((window._grnLines||[]).includes(L)){ L.entryQty=q; L.rate=rt; _grnRenderLines(); } else { _ckFill('store-qty',q); _ckFill('store-rate',rt); _storeAmtLive(); } }})),'',saveGRN)) return;
-  const _w=[];
+  const _in=[], _tx=[];   // V102.82: everything is built first, then sent together
   lines.forEach(L=>{
     const mat=(materials||[]).find(m=>m.id===L.matId); if(!mat) return;
     const conv=_storeConvertQty(mat, L.entryQty, L.entryUnit);
@@ -21370,9 +21451,8 @@ async function saveGRN(){
       if(_bp.length) rec.billPhotos=_bp;   // V102.37
     }
     if(Array.isArray(L.serials) && L.serials.length){ rec.serials=L.serials.slice(); if(Number(L.warrantyMonths)>0) rec.warrantyMonths=Number(L.warrantyMonths); }   // V102.27
-    materialInward.push(rec);
     _bdStamp(rec); // V99.57
-    _w.push(_fbWrite('materialInward/'+recId, rec));
+    _in.push(rec);
     if(srcType==='external' && vendorId && (rec.amount||0)>0){
       const txnId='pur_'+recId;
       // V100.1: the vendor is owed the GST-INCLUSIVE total — that is what the cheque is for.
@@ -21382,7 +21462,7 @@ async function saveGRN(){
         basicAmount:rec.amount, gstPct:rec.gstPct||0, gstAmount:rec.gstAmount||0,
         note:(mat.name||'')+(L.miscDesc?(': '+L.miscDesc):'')+' · '+conv.qty+' '+conv.unit+(rec.rate?(' @ ₹'+rec.rate):'')+((rec.gstPct||0)>0?(' · GST '+rec.gstPct+'%'):'')+(invNo?(' · Inv '+invNo):''),
         ts:Date.now(), enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'' };
-      vendorTxns=vendorTxns||[]; vendorTxns.push(txn); _w.push(_fbWrite('vendorTxns/'+txnId, txn));
+      _tx.push(txn);
     }
   });
   // V99.22: service/labour charges → vendor purchase ledger entries (kind:'service'),
@@ -21403,7 +21483,7 @@ async function saveGRN(){
         note:'Service: '+C.desc+(_cGstP>0?(' · GST '+_cGstP+'%'):'')+(C.machineName?(' · '+C.machineName):'')+(invNo?(' · Inv '+invNo):''),
         ts:Date.now(), enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'' };
       if(_bp.length) txn.billPhotos=_bp;   // V102.37
-      vendorTxns=vendorTxns||[]; vendorTxns.push(txn); _w.push(_fbWrite('vendorTxns/'+chgId, txn));
+      _tx.push(txn);
     });
   }
   // ONE payment against the whole invoice (external only)
@@ -21413,10 +21493,15 @@ async function saveGRN(){
       const payId='pay_'+invId;
       const ptxn={ id:payId, vendorId, type:'payment', amount:Math.round(paid*100)/100, date:dateVal, srcId:invId, projectId:pid,
         note:'Paid with invoice'+(invNo?(' '+invNo):''), ts:Date.now(), enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'' };
-      vendorTxns=vendorTxns||[]; vendorTxns.push(ptxn); _w.push(_fbWrite('vendorTxns/'+payId, ptxn));
+      _tx.push(ptxn);
     }
   }
-  const _allOK=_saveOK(await Promise.all(_w),'purchase bill'+(invNo?(' '+invNo):''));
+  if(!_in.length && !_tx.length){ alert('Nothing to save. Pick the material again.'); return; }
+  const _rows=[['Inward',srcNote],['Items',lines.length+(extCharges.length?' + '+extCharges.length+' charge'+(extCharges.length===1?'':'s'):'')]].concat(invNo?[['Bill',invNo]]:[]);
+  if(!await _svTwin(()=>_svTwinBill(_in,_tx),_rows)) return;
+  const _r=await _svSend({rows:_rows, steps:[_in.map(r=>_svNew('materialInward',r)).concat(_tx.map(t=>_svNew('vendorTxns',t)))]});
+  if(_r!=='ok' && _r!=='part') return;
+  const _allOK=_r==='ok';
   window._grnLines=[]; window._grnCharges=[]; window._grnPhotos=[];
   if(_bpFail) setTimeout(()=>alert('The bill is saved, but '+_bpFail+' photo'+(_bpFail===1?' was':'s were')+' NOT attached (could not be sent).\n\nAdd '+(_bpFail===1?'it':'them')+' later: Vendors → this vendor → the bill → Add bill photo.'),600);
   // V102.29: tell the person straight away when the bill is not fully entered.
@@ -21611,6 +21696,7 @@ function _minRenderLines(){
   const btn=document.getElementById('min-save-btn'); if(btn) btn.textContent='💾 SAVE ISSUE'+(lines.length?(' ('+lines.length+' item'+(lines.length===1?'':'s')+')'):'');
 }
 async function saveMIN(){
+  if(_svBusy()) return;   // V102.82
   const pid=_storesProjectId || (_storeHubMode?_storesProjFilter:null);
   const isPlant=_isPlantLoc(pid);
   const p=isPlant?null:(projects||[]).find(x=>x.id===pid);
@@ -21699,7 +21785,7 @@ async function saveMIN(){
   }
   const _at=_attTake('min'); if(!_at) return;   // V102.38
   const _minId=uid();
-  const _w=[];
+  const _out=[], _in=[];   // V102.82: everything is built first, then sent together
   lines.forEach(L=>{
     const mat=(materials||[]).find(m=>m.id===L.matId); if(!mat) return;
     const conv=_storeConvertQty(mat, L.entryQty, L.entryUnit);
@@ -21715,9 +21801,8 @@ async function saveMIN(){
     if(isRet) rec.returnable=true;   // V101: additive, only when ticked
     if(Array.isArray(L.serials) && L.serials.length) rec.serials=L.serials.slice();   // V102.27
     if(_at.att.length) rec.att=_at.att;   // V102.38
-    materialOutward.push(rec);
     _bdStamp(rec); // V99.57
-    _w.push(_fbWrite('materialOutward/'+recId, rec));
+    _out.push(rec);
     if(mode==='transfer'){
       const destInId='xfer_'+recId;
       let destPid=null, destSiteId='';
@@ -21733,12 +21818,16 @@ async function saveMIN(){
           note:'Auto: transfer in from '+(_storeProjName?_storeProjName(pid):'site')+(rec.note?(' \u00b7 '+rec.note):''),   // V102.54
           enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'', ts:Date.now() };
         if(Array.isArray(rec.serials) && rec.serials.length) inRec.serials=rec.serials.slice();   // V102.27: serials travel with the transfer
-        materialInward.push(inRec);
-        _w.push(_fbWrite('materialInward/'+destInId, inRec));
+        _in.push(inRec);
       }
     }
   });
-  const _allOK=_saveOK(await Promise.all(_w),'issue');
+  if(!_out.length){ alert('Nothing to save. Pick the material again.'); return; }
+  const _rows=[['Material out',_out.length+' item'+(_out.length===1?'':'s')],['To',mode==='transfer'?(_isPlantLoc(toSiteId)?PLANT_NAME:(((sites||[]).find(x=>x.id===toSiteId)||{}).name||'')):(machineName||customerName||boqDesc||'Used here')]];
+  if(!await _svTwin(()=>_svTwinOut(_out),_rows)) return;
+  const _r=await _svSend({rows:_rows, steps:[_out.map(r=>_svNew('materialOutward',r)).concat(_in.map(r=>_svNew('materialInward',r)))]});
+  if(_r!=='ok' && _r!=='part') return;
+  const _allOK=_r==='ok';
   window._minLines=[]; window._att.min=[]; _attFailMsg(_at.fail,'Store → Outward list (＋📷 on the entry)');
   const modeLbl=mode==='transfer'?'TRANSFERRED':(mode==='machine'?'ISSUED TO MACHINE':(mode==='customer'?'SENT TO CUSTOMER':'ISSUED'));
   const sub=(mode==='transfer'?('→ '+(_isPlantLoc(toSiteId)?'Plant':(((sites||[]).find(s=>s.id===toSiteId)||{}).name||'site')))
@@ -21815,6 +21904,7 @@ function _osRenderLines(){
   const btn=document.getElementById('os-save-btn'); if(btn) btn.textContent='💾 SAVE OPENING STOCK'+(lines.length?(' ('+lines.length+' item'+(lines.length===1?'':'s')+')'):'');
 }
 async function saveOpening(){
+  if(_svBusy()) return;   // V102.82
   if(!isOwner()){ alert('Opening Stock is owner-only.'); return; }
   const pid=_storesProjectId || (_storeHubMode?_storesProjFilter:null);
   const isPlant=_isPlantLoc(pid);
@@ -21830,7 +21920,7 @@ async function saveOpening(){
   if(!lines.length){ alert('Add at least one item.'); return; }
   const _badU=_storeBadUnits(lines); // V99.56: refuse unconvertible units instead of storing them wrong
   if(_badU){ alert(_badU); return; }
-  const _w=[];
+  const _in=[];
   lines.forEach(L=>{
     const mat=(materials||[]).find(m=>m.id===L.matId); if(!mat) return;
     const conv=_storeConvertQty(mat, L.entryQty, L.entryUnit);
@@ -21840,11 +21930,15 @@ async function saveOpening(){
       date:dateVal, note:'Opening stock (already in store)', source:'opening', sourceType:'opening',
       vendorId:'', fromSiteId:'', returnable:false,
       loggedBy:(sess&&sess.userId)||'', loggedByName:(sess&&sess.name)||'', ts:Date.now() };
-    materialInward.push(rec);
     _bdStamp(rec); // V99.57
-    _w.push(_fbWrite('materialInward/'+recId, rec));
+    _in.push(rec);
   });
-  const _allOK=_saveOK(await Promise.all(_w),'opening stock');
+  if(!_in.length){ alert('Nothing to save. Pick the material again.'); return; }
+  const _rows=[['Opening stock',_in.length+' item'+(_in.length===1?'':'s')],['At',isPlant?PLANT_NAME:(p.name||'')]];
+  if(!await _svTwin(()=>_svTwinOpen(_in),_rows)) return;
+  const _r=await _svSend({rows:_rows, steps:[_in.map(r=>_svNew('materialInward',r))]});
+  if(_r!=='ok' && _r!=='part') return;
+  const _allOK=_r==='ok';
   window._osLines=[];
   flash((_allOK?'OPENING STOCK SAVED!':'⚠️ NOT FULLY SAVED')+' ('+lines.length+' item'+(lines.length===1?'':'s')+')','Balance updated · no vendor dues');
   show('scr-site-stores'); renderStoresBody();
@@ -21913,15 +22007,14 @@ function _paverEditLabourRate(){
   renderPaverDay();
 }
 async function recordPaverPayment(){
+  if(_svBusy()) return;   // V102.82
   if(!(isOwner()||isAdmin()||isManager())){ alert('No access.'); return; }
   const a=prompt('Payment made to the labour gang (₹):'); if(a==null) return;
   const amount=_numIN(a); if(!(amount>0)){ alert('Enter an amount greater than 0.'); return; }
   const note=(prompt('Note (optional):','')||'').trim();
   const rec={ id:'plpay-'+uid(), type:'pay', date:today(), amount:Math.round(amount*100)/100, note,
     enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'', ts:Date.now() };
-  paverLabour=paverLabour||[]; paverLabour.push(rec);
-  const ok=await _fbWrite('paverLabour/'+rec.id, rec);
-  if(ok===false){ paverLabour=paverLabour.filter(x=>x.id!==rec.id); alert('Could not save (network). Try again.'); return; }
+  if(await _svSend({rows:[['Payment','₹'+rec.amount.toLocaleString('en-IN')],['To','Paver labour gang']], steps:[[_svNew('paverLabour',rec)]]})!=='ok') return;   // V102.82
   flash('PAYMENT RECORDED','₹'+rec.amount.toLocaleString('en-IN'));
   renderPaverDay();
 }
@@ -25912,6 +26005,7 @@ async function _swCleanOld(){
 }
 
 async function saveStoresRecord(){
+  if(_svBusy()) return;   // V102.82
   const mode=_storesFormMode, isIn=mode==='inward';
   const matId=document.getElementById('store-mat-id').value;
   const mat=(materials||[]).find(m=>m.id===matId);
@@ -25943,6 +26037,7 @@ async function saveStoresRecord(){
   const note=document.getElementById('store-note').value.trim();
   const coll=isIn?materialInward:materialOutward;
   const ex=_storesEditId?(coll||[]).find(r=>r.id===_storesEditId):null;
+  if(_storesEditId&&!ex){ alert('This entry is no longer in the list. It may have been deleted on another phone.'); return; }   // V102.82: never saved as a new one
   // V102.27: a line with serial numbers keeps its material and quantity — delete and re-enter to change them
   if(ex && Array.isArray(ex.serials) && ex.serials.length && (matId!==ex.materialId || Math.abs((Number(qty)||0)-(Number(ex.qty)||0))>1e-9)){
     alert('This entry carries serial numbers ('+ex.serials.join(', ')+').\n\nIts material and quantity cannot be changed here. Delete the entry and enter it again.'); return; }
@@ -26019,10 +26114,7 @@ async function saveStoresRecord(){
   }
 
   // Per-record write (Rule 9) — never full-array sv()
-  const arr=isIn?materialInward:materialOutward;
-  const idx=arr.findIndex(r=>r.id===rec.id);
-  if(idx>=0) arr[idx]=rec; else arr.push(rec);
-  const _w=[]; _w.push(_fbWrite(key+'/'+rec.id, rec));
+  const _w=[];   // V102.82: linked ledger / arrival lines, sent after the entry itself
 
   // V84.15: vendor purchase → ledger. Linked to this inward by srcId so edit/delete stays in sync.
   if(isIn && rec.sourceType==='external' && rec.vendorId){
@@ -26035,15 +26127,10 @@ async function saveStoresRecord(){
         date:rec.date, srcId:rec.id, projectId:rec.projectId,
         note:(rec.materialName||'')+((_matIsMisc(mat)&&rec.note)?(': '+rec.note):'')+' · '+qty+' '+unit+(rec.rate?(' @ ₹'+rec.rate):'')+((rec.gstPct||0)>0?(' · GST '+rec.gstPct+'%'):'')+(rec.invoiceNo?(' · Inv '+rec.invoiceNo):''),   // V102.25
         ts:(exTxn?exTxn.ts:Date.now()), enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'' };
-      vendorTxns=vendorTxns||[];
-      const ti=vendorTxns.findIndex(t=>t.id===txnId);
-      if(ti>=0) vendorTxns[ti]=txn; else vendorTxns.push(txn);
-      _w.push(_fbWrite('vendorTxns/'+txnId, txn));
+      _w.push(_svOver('vendorTxns',txn));
     } else if(exTxn){
       // amount cleared to 0 on edit → remove the purchase txn (tombstone + cloud delete)
-      vendorTxns=vendorTxns.filter(t=>t.id!==txnId);
-      _recordDeletion('vendorTxns',txnId);
-      _w.push(_fbDelete('vendorTxns',txnId));
+      _w.push(_svDel('vendorTxns',txnId));
     }
     // V84.16: "Paid now" → linked payment txn (pay_<inwardId>), kept in sync on edit
     const paid=parseFloat((document.getElementById('store-paid')||{}).value)||0;
@@ -26054,13 +26141,9 @@ async function saveStoresRecord(){
       const ptxn={ id:payId, vendorId:rec.vendorId, type:'payment', amount:Math.round(paid*100)/100,
         date:rec.date, srcId:rec.id, projectId:rec.projectId, note:'Paid with purchase · '+(rec.materialName||''),
         ts:(exPay?exPay.ts:Date.now()), enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'' };
-      const pi=vendorTxns.findIndex(t=>t.id===payId);
-      if(pi>=0) vendorTxns[pi]=ptxn; else vendorTxns.push(ptxn);
-      _w.push(_fbWrite('vendorTxns/'+payId, ptxn));
+      _w.push(_svOver('vendorTxns',ptxn));
     } else if(exPay){
-      vendorTxns=vendorTxns.filter(t=>t.id!==payId);
-      _recordDeletion('vendorTxns',payId);
-      _w.push(_fbDelete('vendorTxns',payId));
+      _w.push(_svDel('vendorTxns',payId));
     }
   }
   // V85 + S2.5a: transfer → linked auto-inward at destination.
@@ -26088,17 +26171,15 @@ async function saveStoresRecord(){
         note:'Auto: transfer in from '+( _storeProjName?_storeProjName(rec.projectId):'site')+(rec.note?(' \u00b7 '+rec.note):''),   // V102.54
         enteredBy:(sess&&sess.userId)||'', enteredByName:(sess&&sess.name)||'', ts:(exIn?exIn.ts:Date.now()) };
       if(Array.isArray(rec.serials) && rec.serials.length) inRec.serials=rec.serials.slice();   // V102.27: keep serials on the receiving side
-      const ii=materialInward.findIndex(r=>r.id===destInId);
-      if(ii>=0) materialInward[ii]=inRec; else materialInward.push(inRec);
-      _w.push(_fbWrite('materialInward/'+destInId, inRec));
+      _w.push(_svOver('materialInward',inRec));
     } else if(exIn){
       // destination changed to a non-store target on edit → remove the auto-inward
-      materialInward=materialInward.filter(r=>r.id!==destInId);
-      _recordDeletion('materialInward',destInId);
-      _w.push(_fbDelete('materialInward',destInId));
+      _w.push(_svDel('materialInward',destInId));
     }
   }
-  const _allOK=_saveOK(await Promise.all(_w),'store entry');
+  const _r=await _svSend({rows:[[isIn?'Inward':'Outward',mat.name],['Quantity',qty.toLocaleString('en-IN')+' '+unit]], steps:[[ex?_svEdit(key,rec,_storesEditWas||ex):_svNew(key,rec)],_w]});
+  if(_r!=='ok' && _r!=='part') return;
+  const _allOK=_r==='ok';
 
   _storesEditId=null;
   flash(!_allOK?'⚠️ NOT FULLY SAVED':(isIn?'INWARD':'OUTWARD')+(ex?' UPDATED!':' SAVED!'), mat.name+' · '+qty.toLocaleString('en-IN')+' '+unit);
@@ -27212,8 +27293,7 @@ function _glPayPrompt(gangId,pid){
        <input class="f-inp" id="gl-py-note" placeholder="e.g. against Aug running bill"></div>`,
     '✓ RECORD PAYMENT', async ()=>{
       const amt=Number(_glV('gl-py-amt')); if(!(amt>0)){ alert('Enter a valid amount.'); return; }
-      await glRecordPayment(gangId,pid,amt,_glV('gl-py-date'),_glV('gl-py-mode'),_glV('gl-py-note'));
-      _glModalClose();
+      if(await glRecordPayment(gangId,pid,amt,_glV('gl-py-date'),_glV('gl-py-mode'),_glV('gl-py-note'))) _glModalClose();
     });
 }
 
@@ -27322,18 +27402,18 @@ async function glDelRate(id){
   if(typeof renderGangLedger==='function') renderGangLedger();
 }
 async function glRecordPayment(gangId, projectId, amount, date, payMode, note){
-  if(!(isOwner()||isAdmin())){ alert('Only Owner or Admin can record a contractor payment.'); return; }
-  const amt=Number(amount); if(!(amt>0)){ alert('Enter a valid amount.'); return; }
+  if(_svBusy()) return false;   // V102.82: true only when the server has it
+  if(!(isOwner()||isAdmin())){ alert('Only Owner or Admin can record a contractor payment.'); return false; }
+  const amt=Number(amount); if(!(amt>0)){ alert('Enter a valid amount.'); return false; }
   const id='gpay-'+uid();
   const rec={ id, type:'pay', gangId, projectId, date:date||today(),
     amount:Math.round(amt*100)/100, payMode:payMode||'cash', note:note||'',
     by:sess.userId, byName:sess.name, ts:Date.now() };
   _bdStamp(rec); // backdated payment by a non-owner → owner approval (V99.57)
-  gangLedger=gangLedger||[]; gangLedger.push(rec);
-  _clearTombstone('gangLedger', id);
-  await _fbWrite('gangLedger/'+id, rec);
+  if(await _svSend({rows:[['Payment','₹'+rec.amount.toLocaleString('en-IN')],['To',(_gang(gangId)||{}).name||'']], steps:[[_svNew('gangLedger',rec)]]})!=='ok') return false;
   flash('PAYMENT RECORDED','₹'+rec.amount.toLocaleString('en-IN'));
   if(typeof renderGangLedger==='function') renderGangLedger();
+  return true;
 }
 async function glDelPayment(id){
   if(!isOwner()){ alert('Only the Owner can delete a payment.'); return; }
@@ -29266,7 +29346,7 @@ const FB_KEY = 'AIzaSyB44pKu7YTc-Q_6GLC3mlaEBPJm3d3odPc';
 // V102.18 SECURITY STEP 4: the shared master account (and its password) was REMOVED from the app.
 // Each device signs in with its own account (see 'Set up this device'). Old master sign-in passes are wiped below.
 try{ localStorage.removeItem('fb_auth'); localStorage.removeItem('fb_refresh'); }catch(e){}
-const APP_VERSION = 'V102.81'; // bump this on every deploy
+const APP_VERSION = 'V102.82'; // bump this on every deploy
 
 // All keys we sync to Firebase
 const FB_KEYS = ['users','fleet','disbs','readings','purchases','pumps','pumpFills','sites','drivers','musters','checklistTemplates','checklistRecords','trips','customers','materials','staff','staffMusters','pumpPayments','projects','boqItems','workEntries','subcontractors','subContracts','dailyReports','gangs','dailyLabour','royalty','materialInward','materialOutward','vendors','vendorTxns','paverLabour','gangLedger','rmcProd','siteWatch','machineRates'];
@@ -29288,7 +29368,7 @@ let fbAuthUid = null;
 // Reads fuellog/appVersion (a single string, a few bytes, publicly readable).
 // If published version != APP_VERSION → clear all SW caches + hard reload.
 // Called at login and piggybacked on the 30s online-check timer.
-const _wlHold=()=>!!_pd||_wlBusy||_ssKBusy||!!document.getElementById('pd-box')||!!document.getElementById('ck-box');   // V102.80: a wall entry is being sent, waits, or its message is open; V102.81: or a question about a number
+const _wlHold=()=>!!_pd||_wlBusy||_ssKBusy||!!document.getElementById('pd-box')||!!document.getElementById('ck-box')||_svBusy();   // V102.80: a wall entry is being sent, waits, or its message is open; V102.81: or a question about a number
 async function checkAppVersion(){
   try {
     const r = await fetch(`${FB_URL}/fuellog/appVersion.json`);
