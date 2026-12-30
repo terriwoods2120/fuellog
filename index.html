@@ -1,4 +1,4 @@
-<!-- FuelLog PWA | Version: V102.80 | Date: 2026-12-29 | V102.80: four small wall fixes after checker 4 (notes marked V102.80): a failed change of wage item or remark is sent again; a deleted wall entry cannot come back from a waiting phone; no automatic restart while a wall entry waits; one line of help under 'Open FuelLog again'. V102.79 was never published. | V102.79: joins two separate builds made on V102.77, both first numbered V102.78, nothing new added. (1) SAFETY: owner-PIN reset page removed, Restore locked, first download waits and says honestly when data did not load. (2) WALL FORMAT (brickwork): BOQ item set to Wall 9" / Wall 4"; Work Done asks wall no., full length, height reached from the floor, RCC column and each door/window; saved as ordinary measurement lines inside dailyLabour, planned sizes on the BOQ item (wallPlan). Code notes marked V102.78 belong to one of these two. (3) WALL FIXES after checker 1 (notes marked V102.79): latest entries are read from the server before a wall is saved or deleted; old and new amounts shown when an old line is changed to walls; next entry to update is named after a correction; contractor account warns when wall heights do not follow; rates pending converts the agreed rate to the unit of the line; no wall money on the site supervisor copy of the DPR PDF. -->
+<!-- FuelLog PWA | Version: V102.81 | Date: 2026-12-30 | V102.81: 'Check this number' - before a vendor bill line or a customer sale is saved, FuelLog asks once if the quantity or rate looks wrong against earlier entries (never blocks, saves nothing new); same warning on the owner's approval card; right wording on an old linked labour line; two rare 'deleted wall entry comes back' cases. | V102.80: four small wall fixes after checker 4 (notes marked V102.80): a failed change of wage item or remark is sent again; a deleted wall entry cannot come back from a waiting phone; no automatic restart while a wall entry waits; one line of help under 'Open FuelLog again'. V102.79 was never published. | V102.79: joins two separate builds made on V102.77, both first numbered V102.78, nothing new added. (1) SAFETY: owner-PIN reset page removed, Restore locked, first download waits and says honestly when data did not load. (2) WALL FORMAT (brickwork): BOQ item set to Wall 9" / Wall 4"; Work Done asks wall no., full length, height reached from the floor, RCC column and each door/window; saved as ordinary measurement lines inside dailyLabour, planned sizes on the BOQ item (wallPlan). Code notes marked V102.78 belong to one of these two. (3) WALL FIXES after checker 1 (notes marked V102.79): latest entries are read from the server before a wall is saved or deleted; old and new amounts shown when an old line is changed to walls; next entry to update is named after a correction; contractor account warns when wall heights do not follow; rates pending converts the agreed rate to the unit of the line; no wall money on the site supervisor copy of the DPR PDF. -->
 <!-- FuelLog PWA | Version: V102.77 | Date: 2026-12-22 | V102.77: Download for ERP — party sales in the Material issue file (owner switch per store, ERP party names, doubtful sales, check after upload) -->
 <!-- FuelLog PWA | Version: V102.76 | Date: 2026-12-14 | V102.76: Goods received — mark a line as entered in ERP by hand (rmcProd/erpg-<id>, type erpgrnhand; undo = active:false); best-fitting ERP line on ties; clearer maybe wording; 'up to' resets to today on switching to Goods received. | V102.75: ERP supplier list box now accepts the ERP's own Vendor List (heading "Vendor Name (SUNDRY CREDITOR)"). | V102.74: Download for ERP — Goods received (GRN) mode: makes the ERP GRN import file from supplier purchases (store goods received + bulk diesel); supplier name matches saved as erpmap kind 'vend'; nothing else saved; MIN unchanged. | V102.73: ERP mark-by-hand — blocks a line for another machine/site when the right line is under another YPU number (button opens it); blocks a blank-name line when the right line is in the list; 'free' now counted per line incl. issue-to. Nothing new saved. | V102.72: ERP 'mark by hand' panel — refuses an ERP line whose issue-to is another machine/site when the right line is in the list; asks for a tick when there is no other line; yellow note when FuelLog cannot tell. Nothing new saved. | V102.71: ERP marks — a saved mark now also has to match the ERP line's 'issue to' (fixes two machines on one YPU with the same item and qty: the second machine's entry could be sent again). No screen change, nothing new saved. | V102.70: ERP — the yellow 'looks already typed by hand' lines can be marked as entered in ERP by hand (Owner/Admin, confirm only, re-checked on every export); 3 wording fixes. One small record per mark, nothing else saved. | V102.69: ERP file — trip lines carry the trip's slip number as the ERP Manual Slip No. (all other lines keep FuelLog's number); slips also written in the remark. No screen change, nothing new saved. | V102.68: ERP marks — Step 1 counts linked hand-typed lines separately; correct note when a marked line's situation changes; marked-on date in India time; Confirm refuses if the ERP line or the FuelLog entry was just marked by someone else (nothing saved). | V102.67: Download for ERP — held-back lines (item / machine / site holds) can be marked 'entered in ERP by hand' with the ERP's YPU number; FuelLog finds that line in the loaded ERP export, staff confirm, and every new export re-checks it. One small saved record per mark (rmcProd/erph-<entry id>); Undo switches it off, nothing is deleted. | V102.66: ERP file written like LibreOffice (plain text, row markers) — fixes ERP spin and empty drop-downs. | V102.65: ERP file top entry named Root Entry (fixes ERP spin). | V102.64: Download for ERP auto-suggest — choose the ERP's own Item List and Machine List files each time (kept only while the screen is open, never saved); every unmatched name gets a suggested ERP name marked Strong / Likely / Not sure (Not sure is never filled in), with 2 other close names to tap; machines matched by number plate first; group and unit come from the item list; a name not in a loaded ERP list cannot be saved. Saving a match is unchanged (same Save button, same saved record). Also: a message if the ERP file cannot be made. -->
 <!-- FuelLog PWA | Version: V102.63 | Date: 2026-12-07 | V102.63: Download for ERP file fix — Nway ERP spun forever / showed a blank check screen for FuelLog's .xls. The file now carries the two small parts Excel always adds (CompObj, Ole) plus document info, and blank cells are truly empty. Tested on the real ERP 7 Dec (TEST12 loads, TEST11 spins). No screen change; nothing saved changes. -->
@@ -4980,6 +4980,7 @@ async function _ssSavePur(){
   if(!st.date) st.date=today();                  // frozen on the first attempt (retry after midnight keeps the day)
   const dateVal=st.date;
   if(isFutureDate(dateVal)){ alert(_st('future')); return; }
+  if(!_ckOk('in',st.lines.filter(l=>!l.sent).map(l=>({matId:l.matId,unit:l.unit,q:l.qty,r:0,norate:true,set:q=>{ l.qty=q; }})),'',_ssSavePur)) return;   // V102.81
   const cash=Math.round((_ssNum(st.cash)>0?_ssNum(st.cash):0)*100)/100;
   const invNo=String(st.invNo||'').trim();
   // 1) what does the server already have? (a retry after a partly-sent save)
@@ -7612,6 +7613,83 @@ function _tripStoreSync(trip){
   return P;
 }
 
+// ═══ V102.81 CHECK THIS NUMBER ═══════════════════════════════════════════════════════════
+// One question before a vendor bill line or a customer sale is saved, when its quantity or rate does
+// not fit the earlier entries of that material. It only asks: nothing here writes a record, and
+// "It is right, save" always saves. A one-tap correction is offered only if the amount stays the same.
+let _ckPass='';
+const _ckSkip=m=>!m||_matIsMisc(m)||/machinery|shifting/i.test(m.name||'');
+const _ckU=u=>String(u||'').trim().toLowerCase();
+const _ckMed=a=>{ const b=a.slice().sort((x,y)=>x-y); return b.length?b[Math.floor((b.length-1)/2)]:0; };   // lower middle: one wild old entry cannot shift it
+const _ckN=n=>(Math.round((Number(n)||0)*1000)/1000).toLocaleString('en-IN',{maximumFractionDigits:3});
+const _ckAmt=(q,r)=>Math.round(q*r*100);
+const _ckSig=(kind,ls,ex)=>JSON.stringify([kind,ex||'',ls.map(l=>[l.matId,l.unit,l.q,l.r])]);
+// earlier entries of this material in the same unit: q = quantity, r = rate per that unit (0 = none)
+function _ckPast(kind,matId,unit,ex){
+  const u=_ckU(unit), o=[];
+  if(kind==='in') (materialInward||[]).forEach(x=>{ if(!x||x.deleted||x.id===ex||x.materialId!==matId||x.source!=='vendor'||_ckU(x.unit)!==u) return;
+    const q=Number(x.qty)||0; if(q>0) o.push({q, r:(Number(x.amount)||0)/q, ts:Number(x.ts)||0}); });
+  else (trips||[]).forEach(t=>{ if(!t||t.deleted||t.id===ex||t.movementType!=='external') return;
+    [t].concat(Array.isArray(t.extraLines)?t.extraLines:[]).forEach(x=>{ if(!x||x.materialId!==matId||_ckU(x.unit)!==u) return; const q=Number(x.quantity)||0; if(q>0) o.push({q, r:Number(x.rate)||0, ts:Number(t.ts)||0}); }); });
+  return o;
+}
+// L = {matId,unit,q,r,norate}. Returns null (nothing odd) or what to ask.
+function _ckLine(kind,L,ex){
+  const m=(materials||[]).find(x=>x&&x.id===L.matId), q=Number(L.q)||0, r=Number(L.r)||0; if(_ckSkip(m)||!(q>0)||r<0) return null;
+  let k=1, u=L.unit; if(kind==='in'){ const c=_storeConvertQty(m,q,L.unit); if(c.ok===false||!(c.qty>0)) return null; k=c.qty/q; u=c.unit; }   // k: stock units in one typed unit
+  const past=_ckPast(kind,L.matId,u,ex); if(!past.length) return null;
+  const qs=past.map(x=>x.q/k), rs=past.filter(x=>x.r>0).map(x=>x.r*k), mq=_ckMed(qs), hi=Math.max(...qs.filter(x=>x<=20*mq)), mr=_ckMed(rs), near=(a,b)=>a<=5*b&&a>=b/5;
+  const o={L, name:m.name||'', unit:L.unit||'', q, r, hi, mr, norate:!!L.norate}, can=!_matSerial(m);
+  if(/^(ton|tons|tonne|tonnes|mt)$/.test(_ckU(L.unit)) && q>100*hi){
+    const q2=Math.round(q*1000)/1e6, r2=Math.round(r*1e7)/1e4; o.type='kg'; o.last=past.slice().sort((a,b)=>b.ts-a.ts).map(x=>x.q/k).find(x=>x<=20*mq);
+    if(can && _ckAmt(q2,r2)===_ckAmt(q,r) && (!(r>0)||(mr>0?near(r2,mr)&&!near(r,mr):true))) o.fix={q:q2,r:r2}; return o; }
+  if(r>0 && rs.length>=3 && Math.abs(q-mr)<=0.25*mr && r<mr/5){ o.type='swap'; if(can) o.fix={q:r,r:q}; return o; }
+  if(r>0 && rs.length>=3 && !near(r,mr)){ o.type='rate'; return o; }
+  if(!(r>0) && past.length>=3 && q>20 && q>3*hi){ o.type='qty'; return o; }
+  return null;
+}
+function _ckAsk(a,i,n){ return new Promise(ok=>{
+  const u=_esc(a.unit), rs=x=>'₹'+_ckN(x), row=(l,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.4"><span style="color:#4a3500">${l}</span><b style="text-align:right">${v}</b></div>`;
+  let mr,en,box,txt,fx='';
+  if(a.type==='kg'){ mr='हे वजन किलोमध्ये आहे का?'; en='Is this weight in kilograms?'; box=row('You typed',_ckN(a.q)+' '+u)+row('Last time',_ckN(a.last)+' '+u);
+    txt=`${_ckN(a.q)} किलो = ${_ckN(a.q/1000)} टन<br>${_ckN(a.q)} kg = ${_ckN(a.q/1000)} ton.${a.fix&&!a.norate?' The bill amount does not change.':''}`; fx=a.fix?'हो, किलो · Use '+_ckN(a.fix.q)+' ton':''; }
+  else if(a.type==='swap'){ mr='संख्या आणि दर उलटे झाले का?'; en='Are quantity and rate swapped?'; box=row('You typed',_ckN(a.q)+' '+u+' at '+rs(a.r))+row('Usual rate',rs(a.mr));
+    txt=`रक्कम तीच राहील: ${rs(a.q*a.r)}<br>The amount stays the same: ${rs(a.q*a.r)}`; fx=a.fix?'अदलाबदल करा · '+_ckN(a.fix.q)+' '+u+' at '+rs(a.fix.r):''; if(!a.fix) txt=''; }
+  else if(a.type==='rate'){ mr='हा दर तपासा'; en='Check this rate'; box=row('You typed',rs(a.r)+' per '+u)+row('Usual rate',rs(a.mr)+' per '+u); txt='दर बरोबर आहे का?<br>Is this rate right?'; }
+  else { mr='हा आकडा तपासा'; en='Check this number'; box=`<div style="font-size:22px;font-weight:800">${_ckN(a.q)} ${u}</div><div style="font-size:15px;line-height:1.45;color:#4a3500">Highest quantity so far: ${_ckN(a.hi)} ${u}.${a.norate?'':' The rate is 0.'}</div>`;
+    txt=a.norate?'संख्या बरोबर आहे का?<br>Is the quantity right?':'दर चुकून संख्येच्या जागी लिहिला का?<br>Was the rate typed in the quantity box?'; }
+  const o=document.createElement('div'); o.id='ck-box'; o.setAttribute('role','alertdialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',en);
+  o.style.cssText='position:fixed;inset:0;z-index:9200;background:rgba(15,16,20,.72);overflow:auto;display:flex;padding:16px;box-sizing:border-box';
+  const b=(k,t,main)=>`<button type="button" data-ck="${k}" style="width:100%;min-height:${main?54:48}px;border-radius:12px;border:${main?'none':'1px solid #8d8f99'};background:${main?'#1f5fbf':'#ffffff'};color:${main?'#ffffff':'#17181c'};font-family:inherit;font-size:${main?17:15}px;font-weight:700;padding:8px 10px;cursor:pointer">${t}</button>`;
+  o.innerHTML=`<div tabindex="-1" style="margin:auto;width:100%;max-width:400px;box-sizing:border-box;background:#ffffff;color:#17181c;border:2px solid #c96a00;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:13px;outline:none">
+    <div><div style="font-size:22px;line-height:1.35;font-weight:800">${mr}</div><div style="font-size:16px;font-weight:700;color:#55575f">${en}</div></div>
+    <div style="font-size:16px;font-weight:700">${_esc(a.name)}${n>1?` <span style="font-weight:600;color:#55575f">(${i} / ${n})</span>`:''}</div>
+    <div style="background:#fff4d6;color:#17181c;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:9px">${box}</div>
+    ${txt?`<div style="font-size:15px;line-height:1.55">${txt}</div>`:''}
+    ${fx?b('fix',fx,1)+b('back','मागे जा · Go back'):b('back','दुरुस्त करा · Go back and correct',1)}${b('save','बरोबर आहे, जतन करा · It is right, save')}</div>`;
+  o.querySelectorAll('[data-ck]').forEach(e=>{ e.onclick=()=>{ o.remove(); ok(e.dataset.ck); }; });
+  document.body.appendChild(o); try{ o.firstElementChild.focus(); }catch(e){} }); }
+// true = save now. false = a question is open; the same save runs again by itself after the answer, with everything read afresh.
+function _ckOk(kind,lines,ex,again){
+  let q; try{ if(_ckPass&&_ckPass===_ckSig(kind,lines,ex)) return true; q=lines.map(l=>_ckLine(kind,l,ex)).filter(Boolean); }catch(e){ console.warn('[check number]',e); return true; }   // a fault here must never stop a save
+  if(!q.length) return true;
+  if(document.getElementById('ck-box')) return false;
+  const scr=()=>(document.querySelector('.screen.show')||{}).id||'', at=scr();
+  (async()=>{ const fixes=[];
+    for(let i=0;i<q.length;i++){ const c=await _ckAsk(q[i],i+1,q.length); if(c==='back'||scr()!==at) return; if(c==='fix'&&q[i].fix) fixes.push(q[i]); }
+    fixes.forEach(a=>{ a.L.set(a.fix.q,a.fix.r); a.L.q=a.fix.q; a.L.r=a.fix.r; });
+    _ckPass=_ckSig(kind,lines,ex); try{ again(); } finally{ _ckPass=''; }
+  })();
+  return false;
+}
+// the owner's approval card: the same check, as one line of text
+function _ckCard(coll,rec){ try{
+  let ls=[]; if(coll==='materialInward'&&rec.source==='vendor') ls=[{matId:rec.materialId,unit:rec.entryUnit||rec.unit,q:rec.entryQty||rec.qty,r:rec.rate,norate:rec.ratePending===true}];
+  else if(coll==='trips'&&rec.movementType==='external') ls=[rec].concat(Array.isArray(rec.extraLines)?rec.extraLines:[]).map(x=>({matId:x.materialId,unit:x.unit,q:x.quantity,r:x.rate}));
+  return ls.map(l=>_ckLine(coll==='trips'?'out':'in',l,rec.id)).filter(Boolean).map(a=>{ const u=a.unit; return `<div style="font-size:12px;line-height:1.45;color:#ffd48a;font-weight:700;margin-top:5px">⚠ ${_esc(a.name+': '+(a.type==='kg'?`${_ckN(a.q)} ${u} typed, last time ${_ckN(a.last)}. Kilograms?`:a.type==='swap'?`${_ckN(a.q)} ${u} at ₹${_ckN(a.r)}. Quantity and rate swapped?`:a.type==='rate'?`rate ₹${_ckN(a.r)}, usual ₹${_ckN(a.mr)}. Check.`:`${_ckN(a.q)} ${u}, highest so far ${_ckN(a.hi)}${a.norate?'':', rate 0'}. Check.`))}</div>`; }).join('');
+}catch(e){ return ''; } }
+const _ckFill=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=String(v); };
+
 async function saveTrip(){
   // Commit any unconfirmed text in slip input as a chip
   commitPendingSlip();
@@ -7674,6 +7752,13 @@ async function saveTrip(){
   if(movementType==='internal' && _rSlipCount>0){
     const _rSite=document.getElementById('trip-royalty-site')?.value||window._tripRoyaltySiteId||'';
     if(!_rSite){alert('Select the site to which royalty is issued (royalty section).');return;}
+  }
+
+  // V102.81: does a quantity or rate look wrong? (the total boxes are not touched by a correction)
+  if(movementType==='external'){
+    const _cl=[{matId:materialId,unit:document.getElementById('trip-unit').value.trim(),q:_qtyVal,r:_rateVal,set:(q,rt)=>{ _ckFill('trip-qty',q); _ckFill('trip-rate',rt); }}]
+      .concat((window._tripExtraLines||[]).filter(l=>l.materialId).map(l=>({matId:l.materialId,unit:String(l.unit||'').trim(),q:Number(l.quantity)||0,r:Number(l.rate)||0,set:(q,rt)=>{ l.quantity=q; l.rate=rt; renderTripExtraLines(); }})));
+    if(!_ckOk('out',_cl,editId,saveTrip)) return;
   }
 
   const trip={
@@ -9697,7 +9782,7 @@ function _bdPendingPanelHTML(){
         <span style=\"font-size:19px;flex-shrink:0\">${cfg.icon}</span>
         <div style=\"flex:1;min-width:0\">
           <div style=\"font-family:var(--fh);font-size:12.5px;color:var(--white)\">${_esc(cfg.label)} · ${_esc(_bdDesc(coll,rec))}</div>
-          <div style=\"font-size:11px;color:var(--muted);margin-top:2px\">${fmtD(rec.date)} · by ${_esc(rec.loggedByName||rec.markedByName||rec.enteredByName||'?')} · <span style=\"color:var(--amber)\">tap for full detail</span></div>
+          <div style=\"font-size:11px;color:var(--muted);margin-top:2px\">${fmtD(rec.date)} · by ${_esc(rec.loggedByName||rec.markedByName||rec.enteredByName||'?')} · <span style=\"color:var(--amber)\">tap for full detail</span></div>${_ckCard(coll,rec)}
         </div>
       </div>
       <div id=\"bd-d-${rid}\" style=\"display:none;margin:8px 0 2px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px\">${detail||'<span style=\"color:var(--muted);font-size:11px\">No further detail.</span>'}</div>
@@ -18308,9 +18393,14 @@ function _wlOpenEntry(id){ const e=(dailyLabour||[]).find(x=>x&&x.id===id); if(!
   openDPRForEdit(e.dprId); if(_curDPRId===e.dprId) editLabEntry(id); }
 async function _wlDelFresh(id){ if(_wlBusy) return; _wlBusy=true; let got=false; try{ _wlCover(true,'d'); got=await _wlFresh(); } finally { _wlCover(false); _wlBusy=false; }
   if(!got){ alert('Not deleted. FuelLog could not read the latest wall entries. Try again when the network is back.'); return; }
-  if(_wlGone.has(id)){ alert('This entry is no longer on the server.'); dailyLabour=(dailyLabour||[]).filter(x=>x.id!==id); _dprStep=2; renderDPRStep(); return; }
+  if(_wlGone.has(id)){ _wlBusy=true; try{ _wlCover(true,'d'); await _pdLim(_wlLogDel(id,0),9000); } finally { _wlCover(false); _wlBusy=false; }   // V102.81: a phone still waiting with it must not send it back
+    alert('This entry is no longer on the server.'); dailyLabour=(dailyLabour||[]).filter(x=>x.id!==id); _dprStep=2; renderDPRStep(); return; }
   _wlGo=true; try{ delLabEntry(id); } finally { _wlGo=false; } }
-async function _wlLogDel(id,n){ if(await _fbLogDeletion('dailyLabour',id)||n>=20) return; setTimeout(()=>{ if(!(dailyLabour||[]).some(x=>x&&x.id===id)) _wlLogDel(id,n+1); },15000); }   // V102.80
+async function _wlLogDel(id,n){
+  if(n){ const v=await _ssGet('dailyLabour/'+id);   // V102.81: 15 s have passed. If another phone has sent it back, it counts again: say so, never mark it deleted
+    if(v&&v.id===id){ _clearTombstone('dailyLabour',id); dailyLabour=dailyLabour||[]; _ssUpsert(dailyLabour,v); alert('काढलेली भिंतीची नोंद दुसऱ्या फोनवरून पुन्हा आली. चुकीची असेल तर पुन्हा काढा.\n\nThe wall entry of '+fmtD(v.date)+' that you deleted was sent again from another phone. It is back in the list. If it is wrong, delete it again.'); return; }
+    if(v===undefined){ if(n<20) setTimeout(()=>_wlLogDel(id,n+1),15000); return; } }
+  if(await _fbLogDeletion('dailyLabour',id)||n>=20) return; setTimeout(()=>{ if(!(dailyLabour||[]).some(x=>x&&x.id===id)) _wlLogDel(id,n+1); },15000); }   // V102.80
 async function _wlDelNow(id){ if(_wlBusy||_pd) return; _wlBusy=true; let ok=false, got=false; _pdQuiet++; const l0=window._stampStats.logOk;
   try{ _wlCover(true,'d'); ok=(await _pdLim(_fbDelete('dailyLabour',id),15000))===true; if(!ok){ got=await _wlFresh(); ok=got&&_wlGone.has(id); }
     if(ok&&window._stampStats.logOk===l0) await _pdLim(_wlLogDel(id,0),9000);   // V102.80: other phones must learn of the delete
@@ -21244,6 +21334,8 @@ async function saveGRN(){
   const invId=uid();
   const _badU=_storeBadUnits(lines); // V99.56: refuse unconvertible units instead of storing them wrong
   if(_badU){ alert(_badU); return; }
+  if(srcType==='external' && !_ckOk('in',lines.map(L=>({matId:L.matId,unit:L.entryUnit,q:L.entryQty,r:L.rate||0,   // V102.81
+    set:(q,rt)=>{ if((window._grnLines||[]).includes(L)){ L.entryQty=q; L.rate=rt; _grnRenderLines(); } else { _ckFill('store-qty',q); _ckFill('store-rate',rt); _storeAmtLive(); } }})),'',saveGRN)) return;
   const _w=[];
   lines.forEach(L=>{
     const mat=(materials||[]).find(m=>m.id===L.matId); if(!mat) return;
@@ -25862,6 +25954,8 @@ async function saveStoresRecord(){
   if(!pid || (!isPlant && !p)){ alert('No location context — open a project or the Plant store first'); return; }
   const locSiteId=isPlant?PLANT_PID:(p.siteId||'');
   const key=isIn?'materialInward':'materialOutward';
+  if(isIn && ((document.getElementById('store-srctype')||{}).value||'external')==='external' && ((document.getElementById('store-vendor-id')||{}).value||'') && !_ckOk('in',[{matId,unit:entryUnit,q:entryQty,r:parseFloat((document.getElementById('store-rate')||{}).value)||0,   // V102.81
+    norate:!!(ex&&ex.ratePending===true), set:(q,rt)=>{ _ckFill('store-qty',q); _ckFill('store-rate',rt); _storeAmtLive(); }}],ex?ex.id:'',saveStoresRecord)) return;
 
   let rec;
   if(ex){
@@ -27646,7 +27740,7 @@ function renderDPRLabour(body){
         ${_lineGangOpts(r.gangId)}
       </select>
       ${_labEditId?`<div style="font-size:10px;color:var(--muted);margin-bottom:6px">Editing an existing entry — gang is fixed. Delete and re-add to move a line to another gang.</div>`:''}
-      ${r._agreed?`<div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px">✓ AGREED RATE · ${r._linked?'🔗 linked — feeds BOQ progress':'⛓️ unlinked — record BOQ progress separately'}</div>`:(r.boqItemId&&r.gangId&&r.gangId!=='__own'&&r.boqItemId!==MISC_BOQ?`<div style="font-size:10px;color:var(--amber);margin-bottom:5px">⚠ No agreed rate for this item on this gang — type the rate below. This line won't count in BOQ progress; the owner will see it in Site Watch.</div>`:'')}
+      ${r._agreed?`<div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px">✓ AGREED RATE · ${r._linked?'🔗 linked — feeds BOQ progress':'⛓️ unlinked — record BOQ progress separately'}</div>`:(_labEditId&&r._linked&&r._conv>0?`<div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px">🔗 Linked: this line feeds BOQ progress. The rate below is as saved.</div>`:r.boqItemId&&r.gangId&&r.gangId!=='__own'&&r.boqItemId!==MISC_BOQ?`<div style="font-size:10px;color:var(--amber);margin-bottom:5px">⚠ No agreed rate for this item on this gang — type the rate below. This line won't count in BOQ progress; the owner will see it in Site Watch.</div>`:'')}
       <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:8px 0 4px">${_wOn?'Walls <span style="text-transform:none;letter-spacing:0">(all sizes in metres)</span>':'Measurement <span style="text-transform:none;letter-spacing:0">(nos × L × B × D — leave unused blank)</span>'}</div>
       ${measLines}
       ${_wOn?'':`<button onclick="addMeasLine(${i})" style="background:none;border:1px dashed var(--border);color:var(--muted);font-size:11px;font-weight:600;height:30px;padding:0 12px;border-radius:6px;cursor:pointer;margin-bottom:8px">+ measurement line</button>`}${_wOld?` <button onclick="_wlConvert(${i})" style="background:none;border:1px solid var(--blue);color:var(--blue);font-size:11px;font-weight:700;height:30px;padding:0 12px;border-radius:6px;cursor:pointer;margin-bottom:8px">🧱 Change to wall format</button>`:''}
@@ -29172,7 +29266,7 @@ const FB_KEY = 'AIzaSyB44pKu7YTc-Q_6GLC3mlaEBPJm3d3odPc';
 // V102.18 SECURITY STEP 4: the shared master account (and its password) was REMOVED from the app.
 // Each device signs in with its own account (see 'Set up this device'). Old master sign-in passes are wiped below.
 try{ localStorage.removeItem('fb_auth'); localStorage.removeItem('fb_refresh'); }catch(e){}
-const APP_VERSION = 'V102.80'; // bump this on every deploy
+const APP_VERSION = 'V102.81'; // bump this on every deploy
 
 // All keys we sync to Firebase
 const FB_KEYS = ['users','fleet','disbs','readings','purchases','pumps','pumpFills','sites','drivers','musters','checklistTemplates','checklistRecords','trips','customers','materials','staff','staffMusters','pumpPayments','projects','boqItems','workEntries','subcontractors','subContracts','dailyReports','gangs','dailyLabour','royalty','materialInward','materialOutward','vendors','vendorTxns','paverLabour','gangLedger','rmcProd','siteWatch','machineRates'];
@@ -29194,7 +29288,7 @@ let fbAuthUid = null;
 // Reads fuellog/appVersion (a single string, a few bytes, publicly readable).
 // If published version != APP_VERSION → clear all SW caches + hard reload.
 // Called at login and piggybacked on the 30s online-check timer.
-const _wlHold=()=>!!_pd||_wlBusy||_ssKBusy||!!document.getElementById('pd-box');   // V102.80: a wall entry is being sent, waits, or its message is open
+const _wlHold=()=>!!_pd||_wlBusy||_ssKBusy||!!document.getElementById('pd-box')||!!document.getElementById('ck-box');   // V102.80: a wall entry is being sent, waits, or its message is open; V102.81: or a question about a number
 async function checkAppVersion(){
   try {
     const r = await fetch(`${FB_URL}/fuellog/appVersion.json`);
