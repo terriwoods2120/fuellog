@@ -1,3 +1,4 @@
+<!-- FuelLog PWA | Version: V102.80 | Date: 2026-12-29 | V102.80: four small wall fixes after checker 4 (notes marked V102.80): a failed change of wage item or remark is sent again; a deleted wall entry cannot come back from a waiting phone; no automatic restart while a wall entry waits; one line of help under 'Open FuelLog again'. V102.79 was never published. | V102.79: joins two separate builds made on V102.77, both first numbered V102.78, nothing new added. (1) SAFETY: owner-PIN reset page removed, Restore locked, first download waits and says honestly when data did not load. (2) WALL FORMAT (brickwork): BOQ item set to Wall 9" / Wall 4"; Work Done asks wall no., full length, height reached from the floor, RCC column and each door/window; saved as ordinary measurement lines inside dailyLabour, planned sizes on the BOQ item (wallPlan). Code notes marked V102.78 belong to one of these two. (3) WALL FIXES after checker 1 (notes marked V102.79): latest entries are read from the server before a wall is saved or deleted; old and new amounts shown when an old line is changed to walls; next entry to update is named after a correction; contractor account warns when wall heights do not follow; rates pending converts the agreed rate to the unit of the line; no wall money on the site supervisor copy of the DPR PDF. -->
 <!-- FuelLog PWA | Version: V102.77 | Date: 2026-12-22 | V102.77: Download for ERP — party sales in the Material issue file (owner switch per store, ERP party names, doubtful sales, check after upload) -->
 <!-- FuelLog PWA | Version: V102.76 | Date: 2026-12-14 | V102.76: Goods received — mark a line as entered in ERP by hand (rmcProd/erpg-<id>, type erpgrnhand; undo = active:false); best-fitting ERP line on ties; clearer maybe wording; 'up to' resets to today on switching to Goods received. | V102.75: ERP supplier list box now accepts the ERP's own Vendor List (heading "Vendor Name (SUNDRY CREDITOR)"). | V102.74: Download for ERP — Goods received (GRN) mode: makes the ERP GRN import file from supplier purchases (store goods received + bulk diesel); supplier name matches saved as erpmap kind 'vend'; nothing else saved; MIN unchanged. | V102.73: ERP mark-by-hand — blocks a line for another machine/site when the right line is under another YPU number (button opens it); blocks a blank-name line when the right line is in the list; 'free' now counted per line incl. issue-to. Nothing new saved. | V102.72: ERP 'mark by hand' panel — refuses an ERP line whose issue-to is another machine/site when the right line is in the list; asks for a tick when there is no other line; yellow note when FuelLog cannot tell. Nothing new saved. | V102.71: ERP marks — a saved mark now also has to match the ERP line's 'issue to' (fixes two machines on one YPU with the same item and qty: the second machine's entry could be sent again). No screen change, nothing new saved. | V102.70: ERP — the yellow 'looks already typed by hand' lines can be marked as entered in ERP by hand (Owner/Admin, confirm only, re-checked on every export); 3 wording fixes. One small record per mark, nothing else saved. | V102.69: ERP file — trip lines carry the trip's slip number as the ERP Manual Slip No. (all other lines keep FuelLog's number); slips also written in the remark. No screen change, nothing new saved. | V102.68: ERP marks — Step 1 counts linked hand-typed lines separately; correct note when a marked line's situation changes; marked-on date in India time; Confirm refuses if the ERP line or the FuelLog entry was just marked by someone else (nothing saved). | V102.67: Download for ERP — held-back lines (item / machine / site holds) can be marked 'entered in ERP by hand' with the ERP's YPU number; FuelLog finds that line in the loaded ERP export, staff confirm, and every new export re-checks it. One small saved record per mark (rmcProd/erph-<entry id>); Undo switches it off, nothing is deleted. | V102.66: ERP file written like LibreOffice (plain text, row markers) — fixes ERP spin and empty drop-downs. | V102.65: ERP file top entry named Root Entry (fixes ERP spin). | V102.64: Download for ERP auto-suggest — choose the ERP's own Item List and Machine List files each time (kept only while the screen is open, never saved); every unmatched name gets a suggested ERP name marked Strong / Likely / Not sure (Not sure is never filled in), with 2 other close names to tap; machines matched by number plate first; group and unit come from the item list; a name not in a loaded ERP list cannot be saved. Saving a match is unchanged (same Save button, same saved record). Also: a message if the ERP file cannot be made. -->
 <!-- FuelLog PWA | Version: V102.63 | Date: 2026-12-07 | V102.63: Download for ERP file fix — Nway ERP spun forever / showed a blank check screen for FuelLog's .xls. The file now carries the two small parts Excel always adds (CompObj, Ole) plus document info, and blank cells are truly empty. Tested on the real ERP 7 Dec (TEST12 loads, TEST11 spins). No screen change; nothing saved changes. -->
@@ -485,19 +486,9 @@ input[type=file]{display:none}
   <div id="driver-pin-err" style="display:none"></div>
   <div id="first-setup" style="display:none;padding:0 14px 20px">
     <div class="setup-box" style="margin:0 0 12px">
-      <div style="font-size:32px">👷</div>
-      <div style="font-family:var(--fh);font-size:18px;color:var(--amber);margin:6px 0 3px">FIRST TIME SETUP</div>
-      <div style="font-size:12px;color:var(--muted);font-weight:600">Create the Owner account to begin</div>
+      <div style="font-size:16px;font-weight:700;color:var(--white);margin:0 0 4px">सर्व्हरवर वापरकर्ते नाहीत. मालकाला कळवा.</div>
+      <div style="font-size:14px;color:var(--muted)">There are no users on the server. Contact the owner.</div>
     </div>
-    <div class="f-field" style="margin-bottom:10px">
-      <label class="f-lbl">Owner Name</label>
-      <input class="f-inp" id="setup-name" placeholder="Your name" type="text">
-    </div>
-    <div class="f-field" style="margin-bottom:12px">
-      <label class="f-lbl">4-Digit PIN</label>
-      <input class="f-inp" id="setup-pin" placeholder="e.g. 1234" type="password" inputmode="numeric" maxlength="4">
-    </div>
-    <button class="big-btn bb-amber bb-full" style="width:100%;height:56px" onclick="createOwner()">CREATE OWNER ACCOUNT</button>
   </div>
   <div class="pad-bot"></div>
 </div>
@@ -2033,11 +2024,13 @@ function _saveOK(res, what){
   return false;
 }
 function _fbWriteFailed(key, why){
+  window._fbLastFail={key:String(key||''),why:String(why||'')};   // V102.79
   _fbFailCount++;
   try{ window._fbFailLog.push({key:String(key||''),ts:Date.now()}); if(window._fbFailLog.length>200) window._fbFailLog.splice(0,100);
        const _fl=JSON.parse(localStorage.getItem('fl7_faillog')||'[]'); _fl.push({key:String(key||''),why:String(why||''),ts:Date.now()}); localStorage.setItem('fl7_faillog',JSON.stringify(_fl.slice(-60))); }catch(e){}
   try{ console.error('[fbWrite FAILED] '+key+' — '+why+' (failure #'+_fbFailCount+' this session)'); }catch(e){}
   const now=Date.now();
+  if(_pdQuiet>0 && String(key||'').indexOf('dailyLabour/')===0) return;   // V102.79: the box 'Checking your entry' tells the user
   if(now-_fbFailLast < 5000) return;   // one visible alert per 5s
   _fbFailLast=now;
   try{
@@ -2479,6 +2472,7 @@ async function _fbDelete(key, id){
 
 // Process the sync queue — retry all pending writes
 async function processSyncQueue(){
+  if(!window._dataReady) return {ok:0, fail:0};   // V102.78: nothing is sent (or purged) until the server's data has loaded on this phone
   const q = _getQueue();
   if(!q.length) return {ok:0, fail:0};
   // Purge any queue entries older than 24 hours — these are ghosts from old sv() bug
@@ -2986,6 +2980,7 @@ function driverPk(k){
   if(driverPinBuf.length===4)setTimeout(checkDriverPin,150);
 }
 function checkDriverPin(){
+  if(!window._dataReady) return;   // V102.78
   const name=document.getElementById('driver-login-name')?.value.trim();
   if(!name){document.getElementById('driver-pin-err').textContent='Enter your name first';driverPinBuf='';buildDriverPinGrid();return;}
   const drv=(drivers||[]).find(d=>d.name.toLowerCase()===name.toLowerCase());
@@ -3006,6 +3001,13 @@ function initLogin(){
   try{ _devRenderBar(); }catch(e){}   // V102.17
   document.getElementById('login-dt').textContent=
     new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(!window._dataReady && !_devName()){   // V102.78: not set up, or account switched off: no names, no sign-in from this phone's old lists
+    document.getElementById('first-setup').style.display='none';
+    document.getElementById('user-grid').innerHTML=`<div style="margin:10px 0;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center">
+      <div style="font-size:18px;line-height:1.45;font-weight:700;color:var(--white)">हा फोन अजून सेट केलेला नाही. ऑफिसला कळवा.</div>
+      <div style="font-size:14px;line-height:1.5;color:var(--muted);margin-top:6px">This device is not set up. Contact the office.</div></div>`;
+    return;
+  }
   if(!users.length && fbOnline){
     document.getElementById('first-setup').style.display='block';
     document.getElementById('user-grid').innerHTML='';
@@ -3178,6 +3180,7 @@ function pkDel(){pinBuf=pinBuf.slice(0,-1);updDots();}
 function pkClr(){pinBuf='';updDots();}
 function updDots(){for(let i=0;i<4;i++)document.getElementById('pd'+i).classList.toggle('on',i<pinBuf.length);}
 function checkPin(){
+  if(!window._dataReady) return;   // V102.78
   if(pinBuf===pinTarget.pin){
     sess={userId:pinTarget.id,name:pinTarget.name,role:pinTarget.role};
     if(pinTarget._isDriver) sess.driverId = pinTarget._origId;
@@ -4770,11 +4773,11 @@ function _ssLinesHTML(st){
 function _ssDropLine(i){ const st=_ssSt(); if(!st||!st.lines[i]||st.lines[i].sent||st.lines[i].outOnSrv) return; st.lines.splice(i,1); _ssRender(); }
 function _ssAddMore(){ const st=_ssSt(); if(!st) return; if(!st.cur){ alert(_st('needMat')); return; } if(_ssTakeCur(st, _ss.matCtx==='out')) _ssRender(); }
 // ---- generic one-record server read: object / null (not there) / undefined (could not check) ----
-async function _ssGet(path){
+async function _ssGet(path, ms){
   if(typeof FB_URL==='undefined'||typeof FB_KEY==='undefined') return undefined;
   try{
     const token=(typeof fbGetAuth==='function')?await fbGetAuth():null;
-    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),8000);
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),ms||8000);
     const r=await fetch(FB_URL+'/fuellog/'+path+'.json?auth='+(token||FB_KEY),{signal:ctrl.signal});
     clearTimeout(t); if(!r.ok) return undefined;
     const v=await r.json(); return (v&&typeof v==='object')?v:null;
@@ -5560,7 +5563,7 @@ function _ssKMeas(x){ const t=v=>String(v==null?'':v).trim();
 function _ssKFromMeas(m){ const s=v=>String(v==null?'':v).trim().replace(/^-\s*/,'');
   return {desc:String(m.desc||''), nos:s(m.nos), l:s(m.l), b:s(m.b), d:s(m.d), ded:_measIsDed(m)}; }
 function _ssKHasNum(x){ return !!(String(x.nos||'').trim()||String(x.l||'').trim()||String(x.b||'').trim()||String(x.d||'').trim()); }
-function _ssKQty(st){ return _pieceQty({measurements:st.lines.filter(_ssKHasNum).map(_ssKMeas)}); }
+function _ssKQty(st){ if(_wlSsOn(st)) return _pieceQty({measurements:_wlSsMeas(st)}); return _pieceQty({measurements:st.lines.filter(_ssKHasNum).map(_ssKMeas)}); }
 function _ssKFmt(n){ return (Math.round((Number(n)||0)*1000)/1000).toLocaleString('en-IN'); }
 // today's DPR: adopt the server's, or create it (same steps as the Stage 1 machine save). null = refuse.
 async function _ssKTodayDPR(p){
@@ -5599,7 +5602,9 @@ function _ssKEdit(id){
   if(st.mode==='meas'){
     const r=e.pieceRows[0]||{};
     st.boqId=r.boqItemId||'';
+    if(_wlHas(r.measurements)) st.walls=_wlFromMeas(r.measurements);   // V102.78
     st.lines=(r.measurements||[]).map(_ssKFromMeas); if(!st.lines.length) st.lines=[{desc:'',nos:'',l:'',b:'',d:'',ded:false}];
+    st.std=!st.walls && st.lines.some(_ssKHasNum);   // V102.78
     st.open=-1;
     if(_ssKOfficeRate(e, r)) st.srv={boqId:st.boqId, gangId:st.gangId, rate:Number(r.rate), unit:r.unit||''};
     else if(r.ratePending!==true && Number(r.rate)>0 && !_ssKAgreed(st)) st.rate=String(r.rate);
@@ -5624,7 +5629,7 @@ function _ssKaamHTML(dash){
       title=(r.boqItemId===MISC_BOQ)?_st('misc'):(it?('Item '+(it.itemNo||'')+' · '+String(it.description||'').slice(0,40)):'—');
       if(pr.length>1) title+=' +'+(pr.length-1);
       const pend=pr.some(x=>x&&x.ratePending===true);
-      sub=_ssKGangName(e.gangId)+' · '+_ssKFmt(r.qty)+' '+(r.unit||'')+(pend?'':' · ₹ '+(Number(e.totalAmount)||0).toLocaleString('en-IN'));
+      sub=_ssKGangName(e.gangId)+' · '+_ssKFmt(r.qty)+' '+(r.unit||'')+((pend||pr.some(_wlRowIs))?'':' · ₹ '+(Number(e.totalAmount)||0).toLocaleString('en-IN'));
       tag=pend?_ssTag(_st('rateDue'),'warn'):_ssTag(_st('rateOk'),'done');
     } else {
       const n=rw.reduce((a,w)=>a+(Number(w.count)||0),0);
@@ -5656,7 +5661,9 @@ function _ssKBoqList(which){
   return pool.map(b=>`<button type="button" onclick="_ssKPickItem('${which}','${_esc(b.id)}')" style="display:flex;gap:10px;width:100%;text-align:left;padding:12px;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--white)"><span style="min-width:36px;height:30px;border-radius:8px;background:#EEF1F5;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0">${_esc(b.itemNo||'')}</span><span style="font-size:16px;font-weight:600;line-height:1.3">${_esc(String(b.description||'').slice(0,90))}<span style="color:var(--muted);font-weight:400"> · ${_esc(b.unit||'')}</span></span></button>`).join('');
 }
 function _ssKBoqSearch(which, v){ if(!_ssK) return; if(which==='w') _ssK.wbq=v; else _ssK.bq=v; const el=document.getElementById(which==='w'?'ss-kwlist':'ss-kblist'); if(el) el.innerHTML=_ssKBoqList(which); }
-function _ssKPickItem(which, id){ if(!_ssK) return; if(which==='w'){ _ssK.wBoq=id; _ssK.wbq=''; } else { _ssK.boqId=id; _ssK.bq=''; } _ssRender(); }
+function _ssKPickItem(which, id){ if(!_ssK) return; if(which==='w'){ _ssK.wBoq=id; _ssK.wbq=''; } else { const wasW=!!_wallT(_ssKItem(_ssK.boqId))||!!_ssK.walls, isW=_wallT(_ssKItem(id))>0; if(_ssK.std && !isW) _ssK.std=false;
+    if(!_ssK.std && (isW||wasW)){ _ssK.rate=''; if(!isW && _ssK.walls){ _ssK.walls=null; _ssK.lines=[{desc:'',nos:'',l:'',b:'',d:'',ded:false}]; _ssK.open=0; } }   // V102.78
+    _ssK.boqId=id; _ssK.bq=''; } _ssRender(); }
 function _ssKItemCard(which){
   const st=_ssK; const id=which==='w'?st.wBoq:st.boqId;
   const clear=which==='w'?"_ssK.wBoq='';_ssRender()":"_ssK.boqId='';_ssRender()";
@@ -5719,6 +5726,7 @@ function _ssKMeasHTML(dash){
       <div id="ss-kmq-${j}" style="text-align:right;font-size:17px;font-weight:700;color:${x.ded?'#B42318':'#111827'}">${qtxt}</div></div>`;
   });
   const closed=meas.filter((h,j)=>j!==st.open), opened=st.open>=0&&st.open<st.lines.length?meas[st.open]:'';
+  const _wOn=_wlSsOn(st);   // V102.78: wall item — wall form, no rate or amount shown to the site
   const q=_ssKQty(st);
   const off=_ssKOffice(st), ag=off?null:_ssKAgreed(st);
   const lockR=off||ag;
@@ -5729,27 +5737,47 @@ function _ssKMeasHTML(dash){
   dash.innerHTML=_ssHead(_st('measWork'), _st('kaam')+' · '+p.name, 'kaam')+_ssMsgHTML()+
     `<div style="display:flex;flex-direction:column;gap:12px;padding:0 16px">
       ${_ssKCard(`<div style="font-size:15px;font-weight:600;color:#374151">${_st('whichItem')}</div>${_ssKItemCard('m')}<div style="height:1px;background:#EEF1F5"></div>${_ssKGangPick(true)}${_ssKHint()}`)}
-      ${closed.length?`<div style="background:#FFFFFF;border:1px solid #E3E6EB;border-radius:14px;overflow:hidden">${closed.join('')}</div>`:''}
+      ${_wOn?_wlFormHTML('s',0):`${closed.length?`<div style="background:#FFFFFF;border:1px solid #E3E6EB;border-radius:14px;overflow:hidden">${closed.join('')}</div>`:''}
       ${opened}
-      <button type="button" onclick="_ssKAddMeas()" style="height:46px;border-radius:12px;border:1px dashed #9DB0D3;background:#F7F9FD;color:#1F4E9C;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">${_ssIco('plus','#1F4E9C',20)}${_st('moreMeas')}</button>
+      <button type="button" onclick="_ssKAddMeas()" style="height:46px;border-radius:12px;border:1px dashed #9DB0D3;background:#F7F9FD;color:#1F4E9C;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">${_ssIco('plus','#1F4E9C',20)}${_st('moreMeas')}</button>`}
       ${_ssKCard(`<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;color:#5B6472">${_st('totalNet')}</span><span id="ss-ktot" style="font-size:24px;font-weight:700">${_ssKFmt(q)} ${_esc(u)}</span></div>
-        <div style="height:1px;background:#EEF1F5"></div>${rateBlock}<div id="ss-kamt" style="text-align:right;font-size:16px;font-weight:700;color:#1F4E9C">${(r>0&&q>0)?('= ₹ '+(Math.round(q*r*100)/100).toLocaleString('en-IN')):''}</div>`)}
+        ${_wOn?'':`<div style="height:1px;background:#EEF1F5"></div>${rateBlock}<div id="ss-kamt" style="text-align:right;font-size:16px;font-weight:700;color:#1F4E9C">${(r>0&&q>0)?('= ₹ '+(Math.round(q*r*100)/100).toLocaleString('en-IN')):''}</div>`}`)}
     </div>`+
-    `<div class="ss2-bar">${_ssBigBtn(_ss.msg?_st('saveAgain'):_st('save'),"_ssKSaveMeas()")}</div>`;
+    `<div class="ss2-bar">${_ssBigBtn((_ss.msg||(_wlMsg&&_wlMsg.form===st))?_st('saveAgain'):_st('save'),"_ssKSaveMeas()")}</div>`;
 }
 let _ssKBusy=false;
 async function _ssKSaveMeas(){
   if(!isSiteSup() || _ssKBusy) return;
+  if(_pd) return;
   const st=_ssK; const p=_ssProj(); if(!st||!p||st.pid!==p.id||st.mode!=='meas') return;
   if(!st.boqId){ alert(_st('kNeedItem')); return; }
   if(!st.gangId){ alert(_st('kNeedGang')); return; }
+  const wallOn=_wlSsOn(st); let meas;   // V102.78
+  if(wallOn || (st.editId && _wlEntHas((dailyLabour||[]).find(x=>x&&x.id===st.editId)))){   // V102.79: latest entries first
+    _ssKBusy=true; _wlMsg=null; let got=false; try{ _wlCover(true,'s'); got=await _wlFresh(); } finally { _wlCover(false); _ssKBusy=false; }
+    if(_ssK!==st) return;
+    if(!got){ _ss.msg='net'; _ssRender(); _wlToMsg(); return; }
+    _ss.msg='';
+    if(st.editId && _wlGone.has(st.editId)){ alert(_st('kGone')); _ssK=null; return _ssGo('kaam'); }
+    if(!st.editId && _wlSrv.has(st.recId)) st.recId=uid();   // V102.79: an earlier ordinary line of this form did arrive; the wall is a new entry
+    if(wallOn){ const m=_wlDiff('s',0,st); if(m){ _wlMsg=m; _ssRender(); _wlToMsg(); return; } }
+  }
+  if(wallOn){
+    const bad=_wlCheck(_wlSsCtx(st), st.walls, 's', false, ''); if(bad){ alert(bad); return; }
+    if(!_wlBigOk(_wlSsCtx(st), st.walls, 's')) return;
+    meas=_wlSsMeas(st);
+  }
+  { const kp={}; if(wallOn) st.walls.filter(_wlUsed).forEach(w=>{ kp[st.boqId+'|'+_wlKey(w.wn,w.wp)]=1; });
+    const lost=st.editId?_wlLost((dailyLabour||[]).find(x=>x&&x.id===st.editId),kp,'s'):''; if(lost){ alert(lost); return; } }
+  if(!wallOn){
   const used=st.lines.filter(x=>_ssKHasNum(x)||String(x.desc||'').trim());
   if(!used.length || used.some(x=>!_ssKHasNum(x))){ alert(_st('kNeedMeas')); return; }
   if(used.some(x=>![x.nos,x.l,x.b,x.d].every(_ssKNumOk))){ alert(_st('kBadNum')); return; }
   if(used.some(x=>!String(x.desc||'').trim())){ alert(_st('kNeedRem')); return; }
-  const meas=used.map(_ssKMeas);
+  meas=used.map(_ssKMeas);
+  }
   const qty=_pieceQty({measurements:meas});
-  if(!(qty>0)){ alert(_st('kNegTotal')); return; }
+  if(!(qty>0) && !wallOn){ alert(_st('kNegTotal')); return; }
   const typedRaw=String(st.rate||'').trim(); const typedOk=_ssKNumOk(typedRaw); const typed=(typedRaw&&typedOk)?parseFloat(typedRaw):0;
   if(typedRaw && !typedOk && !(_ssKOffice(st)||_ssKAgreed(st))){ alert(_st('kBadRate')); return; }
   _ssKBusy=true;
@@ -5790,8 +5818,11 @@ async function _ssKSaveMeas(){
         rows:[], pieceRows:[line], totalAmount:line.amount, wageBoqId:'', wageRemark:'', allocations:[],
         enteredBy:me, enteredByName:myName, ts:Date.now(), viaSite:true };
     }
-    const ok=await _fbWrite('dailyLabour/'+rec.id, rec);
-    if(ok===false) return refuse();
+    if(wallOn || _wlEntHas(base)){   // V102.79: a wall that was sent but not confirmed waits in the box, never on the form
+      _wlCover(true,'s'); let r; try{ r=await _pdSend(rec); } finally { _wlCover(false); }
+      if(r!=='ok'){ _ssK=null; _ssGo('kaam'); _pdOpen('s',r==='wait'?[{rec,base:base?_wlStamp(base):''}]:[],r==='wait'?[]:[{rec,why:'refused'}]); return; }
+    } else { const ok=await _fbWrite('dailyLabour/'+rec.id, rec);
+    if(ok===false) return refuse(); }
     dailyLabour=dailyLabour||[]; _clearTombstone('dailyLabour',rec.id); _ssUpsert(dailyLabour, rec);
     _ssK=null; flash(_st('saved'), _ssKItemTxt(line.boqItemId));
     _ssGo('kaam');
@@ -5884,21 +5915,30 @@ function _rpLabRowsHTML(){
         <div style="font-size:13px;margin-top:2px">${_ssKFmt(r.qty)} ${_esc(r.unit||'')}${(r.measurements||[]).length?' · '+(r.measurements||[]).map(m=>_esc(m.desc||'')).filter(Boolean).join(' · '):''}</div></div>
       <button type="button" onclick="_rpLabFill('${_esc(e.id)}',${i})" style="min-height:44px;padding:0 12px;border-radius:10px;border:none;background:var(--amber);color:#1a1205;font-size:12px;font-weight:800">Fill rate</button></div>`; }).join('');
 }
+// V102.79: the agreed rate in the unit of the line. Card per sqft, line in cum, card linked (1 cum = N sqft): rate × N.
+function _rpCardRate(rr, line){
+  const n=u=>String(u||'').trim().toLowerCase(), it=(boqItems||[]).find(x=>x.id===line.boqItemId), bu=n(it&&it.unit), cu=n(rr&&rr.labourUnit)||bu, lu=n(line.unit);
+  if(!rr||!(Number(rr.rate)>0)) return null;
+  if(cu===lu) return {rate:Number(rr.rate), same:true, linked:rr.linked===true&&Number(rr.convPerBoqUnit)>0, conv:Number(rr.convPerBoqUnit)||0};
+  if(lu&&lu===bu&&rr.linked===true&&Number(rr.convPerBoqUnit)>0) return {rate:Math.round(Number(rr.rate)*Number(rr.convPerBoqUnit)*100)/100, same:false, linked:true, conv:1};
+  return null;
+}
 function _rpLabFill(recId, i){
   if(!_rpCan()) return;
   const e=(dailyLabour||[]).find(x=>x&&x.id===recId); const r=e&&(e.pieceRows||[])[i];
   if(!r||r.ratePending!==true){ openRatesPending(); return; }
   const rr=(e.gangId&&e.gangId!=='__own'&&r.boqItemId!==MISC_BOQ)?_gangRateOn(_glEngId(e.gangId,e.projectId), r.boqItemId, e.date):null;
+  const cr=_rpCardRate(rr, r);   // V102.79
   const inp='width:100%;box-sizing:border-box;min-height:46px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--white);font-size:18px;font-weight:800;padding:0 10px';
-  const meas=(r.measurements||[]).map(m=>{ const q=_measLineQty(m); return `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px"><span>${_esc(m.desc||'—')}<span style="color:var(--muted)"> · ${_esc([m.nos,m.l,m.b,m.d].map(v=>String(v||'').trim()||'—').join(' × '))}</span></span><b style="color:${q<0?'var(--red)':'var(--white)'}">${q<0?'− ':''}${_ssKFmt(Math.abs(q))}</b></div>`; }).join('');
+  const meas=(r.measurements||[]).map(m=>{ const q=_measLineQty(m); return `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px"><span>${_esc(m.desc||'—')}<span style="color:var(--muted)"> · ${_esc(m.wk?_wlTxt(m):[m.nos,m.l,m.b,m.d].map(v=>String(v||'').trim()||'—').join(' × '))}</span></span><b style="color:${q<0?'var(--red)':'var(--white)'}">${q<0?'− ':''}${_ssKFmt(Math.abs(q))}</b></div>`; }).join('');
   _rpShell(`<div style="padding:14px 16px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2">
       <button type="button" onclick="openRatesPending()" style="min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--white);font-size:14px">‹ Back</button>
       <div style="flex:1;min-width:0"><div style="font-family:var(--fh);font-size:15px;color:var(--amber)">${_esc(_ssKGangName(e.gangId))}</div><div style="font-size:11px;color:var(--muted)">${_esc(_storeProjName?_storeProjName(e.projectId):'')} · ${fmtD(e.date)}${e.enteredByName?' · entered by '+_esc(e.enteredByName):''}</div></div></div>
     <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:0 12px 4px"><div style="font-size:12px;font-weight:700;color:var(--amber);padding:10px 0 4px">${_esc(_labItemLabel(r.boqItemId))}</div>${meas}
         <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border);font-size:15px;font-weight:800"><span>Total</span><span>${_ssKFmt(r.qty)} ${_esc(r.unit||'')}</span></div></div>
-      ${rr?`<div style="font-size:13px;color:var(--muted)">Agreed rate on this contractor's card: <b style="color:var(--white)">₹${_esc(String(rr.rate))} / ${_esc(rr.labourUnit||r.unit||'')}</b></div>`:''}
-      <div><div style="font-size:11px;color:var(--muted)">Rate ₹ per ${_esc(r.unit||'unit')} *</div><input id="rp-lab-rate" type="number" inputmode="decimal" value="${rr?_esc(String(rr.rate)):''}" style="${inp}"></div>
+      ${rr?`<div style="font-size:13px;color:var(--muted)">Agreed rate on this contractor's card: <b style="color:var(--white)">₹${_esc(String(rr.rate))} / ${_esc(rr.labourUnit||((boqItems||[]).find(x=>x.id===r.boqItemId)||{}).unit||r.unit||'')}</b>${cr&&!cr.same?`<br>Same rate per ${_esc(r.unit||'')}: <b style="color:var(--white)">${_wlRs(cr.rate)}</b>`:''}${cr?'':`<br><b style="color:var(--red)">This line is in ${_esc(r.unit||'another unit')}, not the unit of the agreed rate. Work out the rate per ${_esc(r.unit||'unit')} and type it.</b>`}</div>`:''}
+      <div><div style="font-size:11px;color:var(--muted)">Rate ₹ per ${_esc(r.unit||'unit')} *</div><input id="rp-lab-rate" type="number" inputmode="decimal" value="${cr?_esc(String(cr.rate)):''}" style="${inp}"></div>
       <button type="button" id="rp-lab-save" onclick="_rpLabSave('${_esc(recId)}',${i})" style="min-height:52px;border-radius:10px;border:none;background:var(--amber);color:#1a1205;font-size:16px;font-weight:800">💾 SAVE RATE</button>
     </div>`);
 }
@@ -5923,9 +5963,8 @@ async function _rpLabSave(recId, i){
   const nl=Object.assign({}, line, {rate, amount:Math.round(qty*rate*100)/100, ratePending:false, rateFilledBy:who.by, rateFilledByName:who.name, rateFilledTs:Date.now()});
   // counts in BOQ progress only when it is exactly this contractor's linked card rate and unit (V102.9 rule)
   const rr=(srv.gangId&&srv.gangId!=='__own'&&line.boqItemId!==MISC_BOQ)?_gangRateOn(_glEngId(srv.gangId,srv.projectId), line.boqItemId, srv.date):null;
-  const it=(boqItems||[]).find(x=>x.id===line.boqItemId);
-  if(rr && rr.linked===true && Number(rr.convPerBoqUnit)>0 && Math.abs(rate-(Number(rr.rate)||0))<0.005
-     && String(line.unit||'').trim().toLowerCase()===String(rr.labourUnit||(it?it.unit:'')||'').trim().toLowerCase()){ nl.linked=true; nl.convPerBoqUnit=Number(rr.convPerBoqUnit); }
+  const cr=_rpCardRate(rr, line);   // V102.79: also when the agreed rate was converted to the unit of the line
+  if(cr && cr.linked && Math.abs(rate-cr.rate)<0.005){ nl.linked=true; nl.convPerBoqUnit=cr.conv; }
   const pr=(srv.pieceRows||[]).map((x,k)=>k===i?nl:x);
   const total=Math.round(((srv.rows||[]).reduce((a,w)=>a+(Number(w.count)||0)*(Number(w.rate)||0),0)+pr.reduce((a,x)=>a+(Number(x&&x.amount)||0),0))*100)/100;
   const rec=Object.assign({}, srv, {id:recId, pieceRows:pr, totalAmount:total});
@@ -6466,8 +6505,8 @@ function renderMoreTab(el){
     <div class="act" onclick="showFbDiagnostics()">
       <div class="act-ico">🔬</div><div class="act-txt"><div class="act-title">FIREBASE DIAGNOSTICS</div><div class="act-desc">Debug trips data · Last sync counts · Storage check</div></div><div class="act-arr">›</div>
     </div>
-    <div class="act" onclick="restoreBackup()">
-      <div class="act-ico">📂</div><div class="act-txt"><div class="act-title">RESTORE FROM BACKUP</div><div class="act-desc">Import JSON backup file to restore data</div></div><div class="act-arr">›</div>
+    <div class="act" onclick="restoreLocked()" style="background:var(--bg3);border-style:dashed">
+      <div class="act-ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="16" height="11" rx="2"></rect><path d="M8.5 11V8a4.5 4.5 0 0 1 9 0v3"></path></svg></div><div class="act-txt"><div class="act-title">RESTORE FROM BACKUP</div><div class="act-desc">Locked until it is rebuilt and tested</div></div>
     </div>
     <div class="act" onclick="publishAppVersion()">
       <div class="act-ico">📡</div><div class="act-txt"><div class="act-title">PUBLISH THIS VERSION</div><div class="act-desc">Push ${APP_VERSION} live — all staff phones will auto-update within 30 sec</div></div><div class="act-arr">›</div>
@@ -16249,7 +16288,7 @@ function _itemLabourDone(boqItemId, from, to){
       const conv=Number(r.convPerBoqUnit)||0;
       if(!(conv>0)) return;                          // no factor = cannot convert; never /0
       const qty=Number(r.qty)||0;
-      if(!(qty>0)) return;
+      if(!(qty>0) && !(qty<0 && _wlHas(r.measurements))) return;   // V102.78: a window deducted on its own day is a minus wall line
       total += qty/conv;
     });
   });
@@ -16402,7 +16441,7 @@ function _plLabour(projectId, from, to, boqItemId){
   let own=0; const byGang={};
   _appr(dailyLabour).filter(e=>e.projectId===projectId && _plIn(e.date, from, to)).forEach(e=>{
     if(boqItemId) return;                                   // gang pay is not per BOQ item in v1
-    const amt=Number(e.totalAmount)||0; if(!(amt>0)) return;
+    const amt=Number(e.totalAmount)||0; if(!amt || (amt<0 && !_wlEntHas(e))) return;   // V102.79: a window deducted on its own day is a minus wall entry
     own+=amt;
     const g=gangs.find(x=>x.id===e.gangId);
     const k=e.gangId||'?';
@@ -16519,6 +16558,7 @@ function _plItemLabel(id){
 }
 // Human-readable measurement string, exactly as it was entered: 4 \u00d7 3 \u00d7 0.15
 function _plMeasStr(m){
+  if(m&&m.wk) return _wlTxt(m);   // V102.78
   const p=[m.nos,m.l,m.b,m.d].map(v=>String(v==null?'':v).trim().replace(/^-\s*/,'')).filter(s=>s!=='');
   if(!p.length) return '';
   // V100.11: a deduction reads as "less 1 × 2.4 × 1.1" rather than hiding a stray minus
@@ -17231,7 +17271,7 @@ function renderProjectDetail(){
     return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin:0 12px 8px">
       <div style="display:flex;justify-content:space-between;gap:8px">
         <div style="flex:1;min-width:0">
-          <div style="font-size:12px;color:var(--amber);font-weight:700">Item ${_esc(b.itemNo||(idx+1))}${_isRoadFmt(b)?' <span style="font-size:10px;color:var(--blue);border:1px solid var(--blue);border-radius:5px;padding:0 5px;margin-left:4px">🛣 Road</span>':''}</div>
+          <div style="font-size:12px;color:var(--amber);font-weight:700">Item ${_esc(b.itemNo||(idx+1))}${_isRoadFmt(b)?' <span style="font-size:10px;color:var(--blue);border:1px solid var(--blue);border-radius:5px;padding:0 5px;margin-left:4px">🛣 Road</span>':''}${_wallT(b)?` <span style="font-size:10px;color:var(--blue);border:1px solid var(--blue);border-radius:5px;padding:0 5px;margin-left:4px">🧱 Wall ${b.measFormat==='wall9'?'9″':'4″'}</span>`:''}</div>
           <div style="font-size:13px;margin:2px 0;line-height:1.35">${_esc(b.description||'')}</div>
           <div style="font-size:12px;color:var(--muted)">${(Number(b.qty)||0).toLocaleString('en-IN')} ${_esc(b.unit||'')} × ${_inr(b.rate)} = <span style="color:var(--txt);font-weight:700">${_inr(b.amount)}</span></div>
         </div>
@@ -17246,12 +17286,12 @@ function renderProjectDetail(){
           <div style="height:6px;background:var(--bg3);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:${pctColor}"></div></div>
           <div onclick="_toggleItemEntries('${b.id}')" style="font-size:11px;color:${pctColor};font-weight:700;margin-top:3px;cursor:pointer">${done.toLocaleString('en-IN')} ${_esc(b.unit||'')} done · ${pct.toFixed(1)}%${over?' ⚠ over qty':''}${(()=>{const n=_itemWork(b.id).length;return n?` <span style="text-decoration:underline">${_itemEntriesOpen===b.id?'▴':'▾'} ${n} entr${n===1?'y':'ies'}</span>`:'';})()}</div>
           ${_doneSplitHTML(b.id, b.unit)}
-          ${_lenBtnHTML(b)}
+          ${_lenBtnHTML(b)}${_wlBtnHTML(b)}
         </div>
         <button onclick="openWorkEntry('${b.id}')" style="background:var(--bg3);border:1px solid var(--green);color:var(--green);font-size:12px;font-weight:700;padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap">+ Work</button>
       </div>
       ${_itemEntriesOpen===b.id?_itemEntriesHTML(b):''}
-      ${_lenRegOpen===b.id?_lenRegHTML(b):''}
+      ${_lenRegOpen===b.id?_lenRegHTML(b):''}${_wlRegOpen===b.id?_wlRegHTML(b):''}
     </div>`;
   }).join('');
 }
@@ -17418,29 +17458,30 @@ function exportDPRPDF(){
 
   // ---- 2. WORK DONE (dailyLabour by dprId, one record per gang) ----
   const labs=(dailyLabour||[]).filter(r=>r.dprId===dpr.id);
-  let workBlock='', grandLab=0;
+  let workBlock='', grandLab=0, _hid=false;   // V102.79: the site supervisor's copy never shows wall money
   if(labs.length){
     const parts=labs.map(rec=>{
       const g=(rec.gangId==='__own')?{name:'Own labour (no contractor)'}:_gang(rec.gangId);
       const gName=g?g.name:(rec.gangId||'\u2014');
+      const hide=isSiteSup()&&(rec.pieceRows||[]).some(_wlRowIs); if(hide) _hid=true;
       const pr=(rec.pieceRows||[]).map(r=>{
         const it=(boqItems||[]).find(x=>x.id===r.boqItemId);
         const what=(r.boqItemId===MISC_BOQ)?'Misc':(it?('Item '+(it.itemNo||'')+' \u2014 '+String(it.description||'').slice(0,70)):esc(r.boqItemId||''));
-        const meas=(r.measurements||[]).map(m=>[m.desc,m.nos,m.l,m.b,m.d].filter(Boolean).join(' \u00d7 ')).filter(Boolean).join('; ');
+        const meas=(r.measurements||[]).map(m=>(m&&m.wk)?(String(m.desc||'')+': '+_wlTxt(m)):[m.desc,m.nos,m.l,m.b,m.d].filter(Boolean).join(' \u00d7 ')).filter(Boolean).join('; ');
         return `<tr><td>${esc(what)}${meas?`<div class="sub">${esc(meas)}</div>`:''}</td>
           <td class="r">${(Number(r.qty)||0).toLocaleString('en-IN')} ${esc(r.unit||'')}</td>
-          <td class="r">${fmtINR(r.rate)}</td><td class="r"><b>${fmtINR(r.amount)}</b></td></tr>`;
+          ${hide?'':`<td class="r">${fmtINR(r.rate)}</td><td class="r"><b>${fmtINR(r.amount)}</b></td>`}</tr>`;
       }).join('');
       const wr=(rec.rows||[]).map(r=>`<tr><td>${esc(r.label||'')} <span class="sub">(daily wage)</span></td>
-          <td class="r">${r.count} \u00d7</td><td class="r">${fmtINR(r.rate)}</td>
-          <td class="r"><b>${fmtINR((Number(r.count)||0)*(Number(r.rate)||0))}</b></td></tr>`).join('');
+          <td class="r">${r.count} \u00d7</td>${hide?'':`<td class="r">${fmtINR(r.rate)}</td>
+          <td class="r"><b>${fmtINR((Number(r.count)||0)*(Number(r.rate)||0))}</b></td>`}</tr>`).join('');
       grandLab+=Number(rec.totalAmount)||0;
       return `<div class="gang"><div class="gname">\ud83d\udc77 ${esc(gName)}</div>
-        <table><thead><tr><th>What was done</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+        <table><thead><tr><th>What was done</th><th class="r">Qty</th>${hide?'':'<th class="r">Rate</th><th class="r">Amount</th>'}</tr></thead>
         <tbody>${pr}${wr}${(!pr&&!wr)?'<tr><td colspan="4" class="mut">No lines</td></tr>':''}</tbody>
-        <tfoot><tr><td colspan="3" class="r"><b>Gang total</b></td><td class="r"><b>${fmtINR(rec.totalAmount)}</b></td></tr></tfoot></table></div>`;
+        ${hide?'':`<tfoot><tr><td colspan="3" class="r"><b>Gang total</b></td><td class="r"><b>${fmtINR(rec.totalAmount)}</b></td></tr></tfoot>`}</table></div>`;
     }).join('');
-    workBlock=parts+`<div class="grand"><span>Total labour for the day</span><span>${fmtINR(grandLab)}</span></div>`;
+    workBlock=parts+(_hid?'<div class="sub">Rates and amounts are in the office copy.</div>':`<div class="grand"><span>Total labour for the day</span><span>${fmtINR(grandLab)}</span></div>`);
   } else { workBlock='<div class="empty">No work recorded.</div>'; }
 
   // ---- 3. MATERIAL (derived: store movements for this project on this date) ----
@@ -17662,20 +17703,21 @@ function _itemEntriesHTML(b){
 // V102.59: MEASUREMENT FORMAT per BOQ item (owner only). Fixed list inside the app — users do
 // not design formats. Saved as measFormat on that ONE item; missing = Standard. Later formats
 // (e.g. Wall) are added to _BOQ_FMTS. The labour-payment format is a separate, later step.
-const _BOQ_FMTS=[{k:'std',n:'Standard'},{k:'road',n:'🛣 Road (side-wise)'}];
+const _BOQ_FMTS=[{k:'std',n:'Standard'},{k:'road',n:'🛣 Road (side-wise)'},{k:'wall9',n:'🧱 Wall 9″ (230 mm)'},{k:'wall4',n:'🧱 Wall 4″ (115 mm)'}];
+function _fmtCur(b){ return (b&&!_lenIsWeight(b.unit)&&_BOQ_FMTS.some(o=>o.k===b.measFormat))?b.measFormat:'std'; }
 function _isRoadFmt(b){ return !!b && b.measFormat==='road' && !_lenIsWeight(b.unit); }
 let _fmtMenuOpen=null, _fmtSaving=false;
 function _toggleFmtMenu(bid){ _fmtMenuOpen=(_fmtMenuOpen===bid)?null:bid; renderProjectDetail(); }
 function _fmtBtnHTML(b){
   if(!isOwner()) return '';
-  const cur=(b.measFormat==='road'&&!_lenIsWeight(b.unit))?'road':'std';
-  const opts=_lenIsWeight(b.unit)?_BOQ_FMTS.filter(o=>o.k==='std'):_BOQ_FMTS;
+  const cur=_fmtCur(b);
+  const opts=_lenIsWeight(b.unit)?_BOQ_FMTS.filter(o=>o.k==='std'):_BOQ_FMTS.filter(o=>!_WL_T[o.k]||_wlFactor(b.unit,1)!=null);
   const menu=_fmtMenuOpen!==b.id?'':`<div style="position:absolute;right:0;top:34px;z-index:20;background:var(--bg2);border:1px solid var(--border);border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.18);width:210px;overflow:hidden;text-align:left">
       <div style="padding:7px 10px;font-size:10.5px;color:var(--muted);border-bottom:1px solid var(--border)">Measurement format — ${_esc(b.itemNo||'')}</div>
       ${opts.map(o=>`<div onclick="event.stopPropagation();_setBoqFormat('${b.id}','${o.k}')" style="padding:10px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);${o.k===cur?'font-weight:700;color:var(--blue)':''}">${o.n}${o.k===cur?' ✓':''}</div>`).join('')}
       ${_lenIsWeight(b.unit)?'<div style="padding:7px 10px;font-size:10.5px;color:var(--muted)">Weight item — Standard only</div>':''}
     </div>`;
-  return `<div style="position:relative"><button onclick="_toggleFmtMenu('${b.id}')" title="Measurement format" style="width:100%;background:${cur==='road'?'rgba(90,169,255,.18)':'var(--bg3)'};border:1px solid var(--blue);color:var(--blue);font-size:11px;font-weight:700;padding:5px 9px;border-radius:6px;cursor:pointer">📐</button>${menu}</div>`;
+  return `<div style="position:relative"><button onclick="_toggleFmtMenu('${b.id}')" title="Measurement format" style="width:100%;background:${cur!=='std'?'rgba(90,169,255,.18)':'var(--bg3)'};border:1px solid var(--blue);color:var(--blue);font-size:11px;font-weight:700;padding:5px 9px;border-radius:6px;cursor:pointer">📐</button>${menu}</div>`;
 }
 // SAVE (the only write in V102.59). Never the whole list: read the latest boqItems from the
 // server, find THIS item by id, write ONLY that one element with measFormat set, read it back and
@@ -17685,9 +17727,10 @@ async function _setBoqFormat(id, fmt){
   if(_fmtSaving) return;
   if(!_BOQ_FMTS.some(o=>o.k===fmt)) return;
   const loc=(boqItems||[]).find(x=>x&&x.id===id); if(!loc) return;
-  if(fmt==='road' && _lenIsWeight(loc.unit)){ alert('Weight items (MT, kg) can only be Standard.'); return; }
-  const curFmt=loc.measFormat==='road'?'road':'std';
+  if(fmt!=='std' && _lenIsWeight(loc.unit)){ alert('Weight items (MT, kg) can only be Standard.'); return; }
+  const curFmt=_fmtCur(loc);
   if(curFmt===fmt){ _fmtMenuOpen=null; renderProjectDetail(); return; }
+  if(_WL_T[curFmt] && _wlHist(loc.projectId,id).length){ alert('This item already has walls recorded in the wall format, so its format cannot be changed.'); return; }   // V102.78
   if(!navigator.onLine){ alert('No internet — format not saved. Try again when online.'); return; }
   _fmtSaving=true;
   try{
@@ -17705,7 +17748,7 @@ async function _setBoqFormat(id, fmt){
       try{ if(!LS_NO_CACHE.has('boqItems')) localStorage.setItem(SK.boqItems, JSON.stringify(boqItems)); }catch(e){} }
     _fmtMenuOpen=null;
     if(fmt!=='road' && _lenRegOpen===id) _lenRegOpen=null;
-    flash('FORMAT SAVED', (loc.itemNo?('Item '+loc.itemNo+' · '):'')+(fmt==='road'?'Road (side-wise)':'Standard'));
+    flash('FORMAT SAVED', (loc.itemNo?('Item '+loc.itemNo+' · '):'')+((_BOQ_FMTS.find(o=>o.k===fmt)||{}).n||'Standard'));
   } finally {
     _fmtSaving=false;
     if(_curProjectId) renderProjectDetail();
@@ -17819,6 +17862,519 @@ function _lenRegHTML(b){
     <div style="padding:7px 10px;font-size:11px;color:var(--muted)">Side is read from the line's description (LHS/Left/डावी, RHS/Right/उजवी); anything else is "Other". Qty total matches "done" above. Tap a row to open that entry; DPR rows are corrected from their DPR. Lengths in feet are shown in metres.</div>
   </div>`;
 }
+// ═══════════ V102.78: WALL FORMAT (brickwork) ═══════════
+// A BOQ item set to Wall 9" / Wall 4" shows a wall form in Work Done (DPR and site supervisor)
+// instead of nos × L × B × D. The site types metres only: wall no., full length, HEIGHT REACHED
+// FROM THE FLOOR, RCC column width, and each door/window once.
+// STORAGE: no new Firebase folder and no new record type. Every wall becomes ordinary measurement
+// lines inside the same dailyLabour.pieceRows[].measurements, so qty = nos × l × b × d with a
+// leading "-" for a deduction still holds and payment, BOQ, P&L and PDFs use the same maths:
+//   wall    nos 1   · l = length       · b = height built THAT day · d = unit factor · wk:'wall', hr, hp
+//   column  nos -1  · l = column width · b = height built that day · d               · wk:'col'
+//   opening nos -n  · l = width        · b = height                · d               · wk:'open', on
+//   (wn = wall no., wp = part, hr = height reached, hp = height before this entry)
+// d turns sq metres into the unit the gang is paid in: 10.764 for sqft, 1 for sqm, thickness for cum.
+// The final wall record is always worked out from these lines; it is never stored separately.
+const _WL_T={wall9:0.23, wall4:0.115};
+function _wallT(b){ const t=b&&Object.prototype.hasOwnProperty.call(_WL_T,b.measFormat)?_WL_T[b.measFormat]:0; return (t&&!_lenIsWeight(b.unit))?t:0; }
+function _wlFactor(unit,t){
+  const u=String(unit||'').toLowerCase().replace(/²/g,'2').replace(/³/g,'3').replace(/[^a-z0-9]/g,'');
+  if(/^(sqft|sft|sqfeet|squarefeet|squarefoot|ft2)$/.test(u)) return 10.764;
+  if(/^(sqm|sqmt|sqmtr|sqmeter|sqmetre|squaremeter|squaremetre|m2)$/.test(u)) return 1;
+  if(/^(cum|cumt|cumtr|cubicmeter|cubicmetre|m3)$/.test(u)) return t;
+  if(/^(cft|cuft|cubicfeet|ft3)$/.test(u)) return Math.round(t*35.3147*10000)/10000;
+  if(/^brass$/.test(u)) return Math.round(t*0.353147*1000000)/1000000;
+  return null;
+}
+function _wlNum(v){ const s=_wlAsc(v).trim(); return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN; }
+const _wlR=n=>Math.round((Number(n)||0)*1000)/1000;
+const _wlF2=n=>(Number(n)||0).toFixed(2);
+const _wlAsc=s=>String(s==null?'':s).replace(/[०-९]/g,c=>String(c.charCodeAt(0)-0x966));
+// L 12 = L12 = l-12, but 1-2 and 1/2 stay different from 12
+const _wlC=s=>_wlAsc(s).toUpperCase().trim().replace(/(\p{N})[^\p{L}\p{N}\p{M}]+(?=\p{N})/gu,'$1~').replace(/[^\p{L}\p{N}\p{M}~]/gu,'').replace(/~/g,'-');
+// V102.79: "Wall 1A", "भिंत नं. 1A" and "1A" are the same wall
+const _wlW=v=>{ const t=_wlAsc(v).trim(), u=t.replace(/^(?:dress\s+)?(?:wall|भिंत)\s*(?:(?:no|number|नं|नंबर|क्र)(?![A-Za-z\u0900-\u097F])\.?)?[\s.:#-]*/i,''); return u.trim()?u:t; };
+const _wlKey=(wn,wp)=>_wlC(_wlName(_wlW(wn),wp));   // wall L13 part A = wall L13A
+const _wlName=(wn,wp)=>String(wn||'').trim()+(String(wp||'').trim()?(' '+String(wp).trim()):'');
+const _wlBlank=()=>({wn:'',wp:'',L:'',hr:'',C:'',ops:[]});
+const _wlHas=ms=>Array.isArray(ms)&&ms.some(m=>m&&m.wk);
+const _wlKeep=m=>m&&m.wk?Object.assign({wk:m.wk,wn:m.wn||'',wp:m.wp||''},m.wk==='wall'?{hr:Number(m.hr)||0,hp:Number(m.hp)||0}:{},m.wk==='open'?{on:m.on||''}:{}):{};
+const _wlAbs=v=>String(v==null?'':v).trim().replace(/^-\s*/,'');
+// words: [Marathi, English]
+const _WL_S={
+  note:['उंची नेहमी फ्लोअरपासून मोजा. फक्त आजची उंची लिहू नका.','Always measure height from the floor. Do not enter only today\'s height.'],
+  wn:['भिंत नं.','Wall no.'], wp:['भाग (असल्यास)','Part (if any)'], L:['पूर्ण लांबी (मी)','Full length (m)'], hr:['फ्लोअरपासून उंची (मी)','Height from floor (m)'],
+  C:['RCC कॉलम रुंदी (मी)','RCC column width (m)'], ops:['दरवाजे / खिडक्या वजा','Less doors / windows'], on:['नाव','Name'], nos:['नग','Nos'], w:['रुंदी','Width'], h:['उंची','Height'],
+  addOp:['+ दरवाजा / खिडकी','+ Door / window'], addWall:['+ आणखी एक भिंत','+ Add another wall'], remove:['काढा','Remove'], lenHint:['लांबीत दरवाजे व खिडक्या धरा','Length includes doors and windows'],
+  last:['आधीची','Last'], now:['आता','Now'], today:['आजचे काम','Today'], before:['आधी वजा','Already deducted'], plan:['प्लॅन','Plan'], over:['प्लॅनपेक्षा जास्त','more than the plan'],
+  noWall:['भिंत नंबर लिहा.','Enter the wall number.'],
+  noLen:['भिंत {w}: पूर्ण लांबी लिहा.','Wall {w}: enter the full length.'],
+  badNum:['भिंत {w}: फक्त आकडे टाका.','Wall {w}: use numbers only.'],
+  noH:['भिंत {w}: फ्लोअरपासून उंची लिहा.','Wall {w}: enter the height from the floor.'],
+  low:['भिंत {w}: आधीची उंची {a} मी होती. उंची फ्लोअरपासून मोजा — ती कमी होऊ शकत नाही.','Wall {w}: the last height was {a} m. Measure from the floor — it cannot be less.'],
+  same:['भिंत {w}: उंची आधीइतकीच आहे, नवीन काम नाही.','Wall {w}: the height is the same as last time, so there is no new work.'],
+  len:['भिंत {w}: आधी लांबी {a} मी आणि कॉलम {b} मी होता. वेगळा तुकडा असेल तर "भाग" लिहा.','Wall {w}: length was {a} m and column {b} m before. For a separate piece, fill in "Part".'],
+  col:['भिंत {w}: कॉलम रुंदी लांबीपेक्षा कमी हवी.','Wall {w}: the column width must be less than the length.'],
+  later:['भिंत {w}: {a} तारखेची नंतरची नोंद आहे. आधी ती दुरुस्त करा.','Wall {w} already has a later entry on {a}. Correct that one first.'],
+  dup:['भिंत {w} दोनदा लिहिली आहे.','Wall {w} is entered twice here. Save one contractor first, then add the other.'],
+  opMiss:['भिंत {w}: प्रत्येक दरवाजा / खिडकीचे नाव, नग, रुंदी आणि उंची लिहा.','Wall {w}: fill name, nos, width and height for every door / window.'],
+  opDup:['भिंत {w}: {a} आधीच वजा केले आहे.','Wall {w}: {a} is already deducted.'],
+  opTall:['भिंत {w}: {a} ची उंची भिंतीपेक्षा जास्त आहे. भिंत तिथपर्यंत झाल्यावर वजा करा.','Wall {w}: {a} is taller than the wall built so far. Deduct it once the wall reaches that height.'],
+  net:['भिंत {w}: वजावट भिंतीपेक्षा जास्त आहे.','Wall {w}: deductions are more than the wall.'],
+  old:['भिंत {w}: {a} च्या जुन्या नोंदीत आहे. ऑफिसला ती नोंद बदलायला सांगा.','Wall {w} is already in an older entry of {a}. Open that entry and tap "Change to wall format" first, so it is not paid twice.'],
+  above:['भिंत {w}: {a} च्या नंतरच्या नोंदीत उंची {b} मी आहे. त्यापेक्षा जास्त टाकता येत नाही.','Wall {w}: the later entry of {a} is only {b} m high, so this one cannot be higher. Correct the later entry first.'],
+  admin:['भिंत {w}: फक्त मालक किंवा अॅडमिन दुरुस्त करू शकतात.','Wall {w}: only the owner or an admin can correct a saved length or height.'],
+  start:['भिंत {w}: सुरुवातीची उंची {a} वरून {b} मी होईल आणि काम बदलेल. पुढे जायचे?','Wall {w}: the starting height changes from {a} to {b} m, so the quantity and amount of this saved entry will change. Continue?'],
+  why:['कारण लिहा.','Wall {w}: you are changing a saved length or height. Write the reason in the Remark box (a new remark).'],
+  dupe:['भिंत {w}: ही उंची दुसऱ्या नोंदीत आधीच आहे. ऑफिसला कळवा.','Wall {w}: this height is already in another entry, so this entry has no work of its own. The owner should delete this entry, or remove this wall from it.'],
+  missed:['भिंत {w}: {a} तारखेच्या नोंदीत ही उंची आधीच मोजली आहे. काही बदलायचे असेल तर ऑफिसला कळवा.','Wall {w}: the later entry of {a} already counts this height, so no work is lost. To split it between two days or two contractors, the owner must first delete the later entry; then enter both, the earlier one first.'],
+  chgH:['अजून जतन झाले नाही','Not saved yet'],
+  chgT:['भिंत {w} ची {a} मी उंची दुसऱ्या फोनवर आधीच नोंदली आहे. खालचे काम तपासा आणि पुन्हा जतन करा.','Wall {w} was already entered up to {a} m on another phone. Check the work below and save again.'],
+  chgG:['भिंत {w} ची नोंद दुसऱ्या फोनवर बदलली आहे. खालचे काम तपासा आणि पुन्हा जतन करा.','Wall {w} was changed on another phone. Check the work below and save again.'],
+  wait:['आधीची नोंद तपासत आहे…','Checking the latest wall entries…'],
+  big:['भिंत {w} आज {a} मी वाढली. हे बरोबर आहे का?','Wall {w} went up by {a} m in this entry. Is this right?']
+};
+function _wlS(k,kind,a){ const v=_WL_S[k]||[k,k]; let s=(kind==='s'&&_ssLang()!=='en')?v[0]:v[1]; if(a) Object.keys(a).forEach(x=>{ s=s.split('{'+x+'}').join(String(a[x])); }); return s; }
+// every saved wall line of one BOQ item, oldest first
+function _wlHist(pid,boq){
+  const out=[];
+  (dailyLabour||[]).forEach(e=>{ if(!e||e.deleted||_wlGone.has(e.id)||e.projectId!==pid) return;
+    (e.pieceRows||[]).forEach(r=>{ if(!r||String(r.boqItemId||'')!==String(boq)||!_wlHas(r.measurements)) return;
+      _wlFromMeas(r.measurements).forEach(w=>out.push({key:_wlKey(w.wn,w.wp),w,e,r,date:String(e.date||''),ts:Number(e.ts)||0})); }); });
+  return out.sort((x,y)=>x.date.localeCompare(y.date)||(x.w._hr-y.w._hr)||(x.w._hp-y.w._hp)||(x.ts-y.ts));   // V102.79: same day = by height, a phone's clock may be wrong
+}
+// stored lines → form rows (numbers kept as typed text)
+function _wlFromMeas(ms){
+  const rows=[]; const by={};
+  (ms||[]).forEach(m=>{ if(!m||!m.wk) return; const k=_wlKey(m.wn,m.wp);
+    const w=by[k]||(by[k]=Object.assign(_wlBlank(),{wn:m.wn||'',wp:m.wp||'',_hp:0,_hr:0,_net:0})); if(!rows.includes(w)) rows.push(w);
+    const n=parseFloat(_wlAbs(m.nos))||1, a=(parseFloat(_wlAbs(m.l))||0)*(parseFloat(_wlAbs(m.b))||0)*n;
+    if(m.wk==='wall'){ w.L=_wlAbs(m.l); w._hr=Number(m.hr)||0; w._hp=Number(m.hp)||0; w.hr=w._hr>0?String(w._hr):''; w._net+=a; }
+    else { w._net-=a; if(m.wk==='col') w.C=_wlAbs(m.l); else w.ops.push({n:m.on||'',nos:_wlAbs(m.nos)||'1',w:_wlAbs(m.l),h:_wlAbs(m.b)}); }
+  });
+  return rows;
+}
+// wall number inside an older free-text line: "Dress wall L13A" → L13A
+function _wlOldName(d){ const s=_wlAsc(d), f=(s.match(/\b[A-Z]{1,2}\s*\d+\s*[A-Z]?\b/gi)||[]).filter(x=>!/^(CM|M\s*\d\d)/i.test(x)); if(f.length) return f[f.length-1].replace(/\s+/g,'').toUpperCase();
+  const a=s.match(/(?:wall|भिंत)\s*(?:(?:no|number|नं|नंबर|क्र)\.?)?[\s.:#-]*(\d+\s*[A-Z]?)(?![A-Z0-9."″])(?!\s*(?:inch|in\b|mm|cm|m\b|ft|इंच|मी))/i)||s.match(/(?:^|[^\w.])(\d+\s*[A-Z])\s*(?:wall|भिंत)(?!s)/i)||s.match(/^\s*(\d+)\s*(?:wall|भिंत)(?!s)/i);   // V102.79: "Dress wall 1A", "भिंत 1A"
+  return a?a[1].replace(/\s+/g,'').toUpperCase():s.trim(); }
+// an older standard-form line (or one re-saved on a phone with the previous version) for this same wall
+function _wlOldLine(ctx,w){
+  const nm=_wlKey(w.wn,''), full=_wlKey(w.wn,w.wp); if(!nm) return null;
+  const hit=m=>{ if(!m||!m.desc||_measIsDed(m)) return false; const d=_wlKey(m.desc,''), o=_wlKey(_wlOldName(m.desc),''); return o===nm||o===full||d===nm||d===full; };
+  const mine=ctx.excl?(dailyLabour||[]).find(e=>e&&e.id===ctx.excl):null;   // was this wall already in the entry being changed?
+  const own=!!mine&&(mine.pieceRows||[]).some(r=>r&&String(r.boqItemId||'')===String(ctx.boq)&&(r.measurements||[]).some(m=>m&&(m.wk?_wlKey(m.wn,m.wp)===full:hit(m))));
+  for(const e of dailyLabour||[]){ if(!e||e.deleted||_wlGone.has(e.id)||e.id===ctx.excl||e.projectId!==ctx.pid) continue;
+    for(const r of e.pieceRows||[]){ if(!r||String(r.boqItemId||'')!==String(ctx.boq)||_wlHas(r.measurements)) continue;
+      if(own && !(String(e.date||'')<ctx.date||(String(e.date||'')===ctx.date&&(Number(e.ts)||0)<ctx.ts))) continue;   // changing a saved entry: only earlier ones matter, so old entries can be converted oldest first
+      if((r.measurements||[]).some(hit)) return e; } }
+  return null;
+}
+// what was saved for this wall before / after the entry being typed
+function _wlAround(ctx,w){
+  const k=_wlKey(w.wn,w.wp); if(!_wlC(w.wn)) return {prev:null,after:[],ops:[],saved:null};
+  const all=_wlHist(ctx.pid,ctx.boq).filter(x=>x.key===k), oth=all.filter(x=>x.e.id!==ctx.excl);
+  const at=all.findIndex(x=>x.e.id===ctx.excl);   // V102.79: an entry being changed keeps its place in the day
+  const isB=x=>at>=0?all.indexOf(x)<at:(x.date<ctx.date||(x.date===ctx.date&&x.ts<ctx.ts));
+  const bef=oth.filter(isB);
+  return {prev:bef.length?bef[bef.length-1].w:null, after:oth.filter(x=>!isB(x)), ops:[].concat(...oth.map(x=>x.w.ops)), saved:(all.find(x=>x.e.id===ctx.excl)||{}).w||null};
+}
+function _wlCalc(ctx,w){
+  const ar=_wlAround(ctx,w), hp=ar.prev?ar.prev._hr:0, typed=_wlNum(w.hr);
+  const L=_wlNum(w.L)||0, C=_wlNum(w.C)||0, h=isNaN(typed)?hp:typed, dh=_wlR(h-hp);
+  const ded=(w.ops||[]).reduce((s,o)=>s+(_wlNum(o.nos)||0)*(_wlNum(o.w)||0)*(_wlNum(o.h)||0),0);
+  return {ar,hp,h,dh,L,C,ded,net:(L-C)*dh-ded};
+}
+const _wlUsed=w=>!!(String(w.wn||'').trim()||String(w.L||'').trim()||String(w.hr||'').trim()||String(w.C||'').trim()||(w.ops||[]).some(_wlOpUsed));
+const _wlOpUsed=o=>!!(String(o.n||'').trim()||String(o.w||'').trim()||String(o.h||'').trim());
+function _wlToMeas(ctx,walls,f){
+  const out=[];
+  (walls||[]).filter(_wlUsed).forEach(w=>{
+    const c=_wlCalc(ctx,w), nm=_wlName(w.wn,w.wp), b={wn:String(w.wn||'').trim(),wp:String(w.wp||'').trim()}, d=String(f);
+    out.push(Object.assign({desc:nm,nos:'1',l:String(_wlR(c.L)),b:String(Math.max(0,c.dh)),d,wk:'wall'},b,{hr:_wlR(c.h),hp:_wlR(c.hp)}));
+    if(c.C>0) out.push(Object.assign({desc:nm+' · RCC column',nos:'-1',l:String(_wlR(c.C)),b:String(Math.max(0,c.dh)),d,wk:'col'},b));
+    (w.ops||[]).filter(_wlOpUsed).forEach(o=>{ const on=String(o.n||'').trim();
+      out.push(Object.assign({desc:nm+' · '+on,nos:'-'+(_wlNum(o.nos)||0),l:String(_wlR(_wlNum(o.w))),b:String(_wlR(_wlNum(o.h))),d,wk:'open'},b,{on})); });
+  });
+  return out;
+}
+// first problem found, or null. office=true lets owner/admin correct a saved length/height with a reason.
+function _wlCheck(ctx,walls,kind,office,reason,seen){
+  const used=(walls||[]).filter(_wlUsed); seen=seen||{};
+  if(!used.length) return _wlS('noWall',kind);
+  for(const w of used){
+    const nm=_wlName(_wlW(w.wn),w.wp), S=(k,a)=>_wlS(k,kind,Object.assign({w:nm||'?'},a||{}));
+    if(!_wlC(w.wn)) return S('noWall');
+    const k=ctx.boq+'|'+_wlKey(w.wn,w.wp); if(seen[k]) return S('dup'); seen[k]=1;
+    const bad=v=>String(v||'').trim()!==''&&isNaN(_wlNum(v));
+    if(bad(w.L)||bad(w.hr)||bad(w.C)) return S('badNum');
+    const ol=_wlOldLine(ctx,w); if(ol) return S('old',{a:fmtD(ol.date)});
+    const c=_wlCalc(ctx,w), ar=c.ar, ops=(w.ops||[]).filter(_wlOpUsed), sv=ar.saved, hTyped=!isNaN(_wlNum(w.hr));
+    if(!(c.L>0)) return S('noLen');
+    if(c.C>=c.L) return S('col');
+    if(!(c.h>0)) return S('noH');
+    if(c.dh<0) return S('low',{a:_wlF2(c.hp)});
+    if(!ops.length && c.dh===0) return hTyped?(sv&&!(Math.abs(sv._hr-sv._hp)<0.0005&&!sv.ops.length)?S('dupe'):S('same')):S('noH');
+    if(ar.prev && (Math.abs(_wlNum(ar.prev.L)-c.L)>0.0005||Math.abs((_wlNum(ar.prev.C)||0)-c.C)>0.0005)) return S('len',{a:_wlF2(_wlNum(ar.prev.L)),b:_wlF2(_wlNum(ar.prev.C)||0)});
+    const chg=sv&&(Math.abs(sv._hr-c.h)>0.0005||Math.abs(_wlNum(sv.L)-c.L)>0.0005||Math.abs((_wlNum(sv.C)||0)-c.C)>0.0005);
+    if(chg && !office && kind==='d') return S('admin');
+    if(ar.after.length && ((!sv&&c.dh>0&&Math.abs(ar.after[0].w._hp-c.h)>0.0005)||(chg&&!office))) return S(sv?'later':'missed',{a:fmtD(ar.after[0].date)});
+    if(chg && ar.after.length && c.h>ar.after[0].w._hr+0.0005) return S('above',{a:fmtD(ar.after[0].date),b:_wlF2(ar.after[0].w._hr)});
+    if(chg && office && !String(reason||'').trim()) return S('why');
+    for(const o of ops) if(!String(o.n||'').trim()||!(_wlNum(o.nos)>0)||!Number.isInteger(_wlNum(o.nos))||!(_wlNum(o.w)>0)||!(_wlNum(o.h)>0)) return S('opMiss');
+    const names=ar.ops.map(o=>_wlC(o.n));
+    for(const o of ops){ const q=_wlC(o.n); if(names.includes(q)) return S('opDup',{a:o.n}); names.push(q); if(_wlNum(o.h)>c.h+0.0005) return S('opTall',{a:o.n}); }
+    const old=ar.ops.reduce((s,o)=>s+(_wlNum(o.nos)||0)*(_wlNum(o.w)||0)*(_wlNum(o.h)||0),0);
+    if((c.L-c.C)*c.h-old-c.ded<-0.0005) return S('net');
+  }
+  return null;
+}
+// a saved wall may not leave its entry (line removed, item or wall changed) while a later height stands on it
+function _wlLost(e,keep,kind){ for(const r of (e&&e.pieceRows)||[]){ if(!_wlHas(r&&r.measurements)) continue; const boq=String(r.boqItemId||'');
+    const ctx={pid:e.projectId,boq,date:String(e.date||''),ts:Number(e.ts)||0,excl:e.id};
+    for(const w of _wlFromMeas(r.measurements)){ if(keep[boq+'|'+_wlKey(w.wn,w.wp)]) continue; const ar=_wlAround(ctx,w); if(ar.after.length && Math.abs(ar.after[0].w._hp-(ar.prev?ar.prev._hr:0))>0.0005) return _wlS('later',kind,{w:_wlName(w.wn,w.wp),a:fmtD(ar.after[0].date)}); } } return ''; }
+function _wlBigOk(ctx,walls,kind){ for(const w of (walls||[]).filter(_wlUsed)){ const c=_wlCalc(ctx,w), sv=c.ar.saved; if(sv && Math.abs(sv._hp-c.hp)>0.0005 && !confirm(_wlS('start',kind,{w:_wlName(w.wn,w.wp),a:_wlF2(sv._hp),b:_wlF2(c.hp)}))) return false; if(c.dh>3.6 && !confirm(_wlS('big',kind,{w:_wlName(w.wn,w.wp),a:_wlF2(c.dh)}))) return false; } return true; }
+function _wlTxt(m){ const x=_wlAbs;
+  if(m.wk==='wall') return x(m.l)+' m long, height '+_wlF2(m.hp)+' to '+_wlF2(m.hr)+' m';
+  if(m.wk==='col') return 'less RCC column '+x(m.l)+' \u00d7 '+x(m.b)+' m';
+  return 'less '+x(m.nos)+' \u00d7 '+x(m.l)+' \u00d7 '+x(m.b)+' m'; }
+function _wlPlanOf(b,w){ return ((b&&b.wallPlan)||[]).find(p=>p&&_wlKey(p.w,'')===_wlKey(w.wn,w.wp))||((b&&b.wallPlan)||[]).find(p=>p&&!_wlC(w.wp)&&_wlKey(p.w,'')===_wlKey(w.wn,''))||null; }
+// ---- one form, two screens: kind 'd' = DPR Work Done (line i), 's' = site supervisor ----
+function _wlDprCtx(r){ const dpr=_curDPR(), e=_labEditId?(dailyLabour||[]).find(x=>x&&x.id===_labEditId):null;
+  return {pid:dpr?dpr.projectId:'', boq:String(r.boqItemId||''), date:String((dpr&&dpr.date)||''), ts:e?(Number(e.ts)||0):Infinity, excl:_labEditId||''}; }
+function _wlDprOn(r){
+  if(!r||r._std||!r.boqItemId||r.boqItemId===MISC_BOQ) return false;   // _std: an older standard entry stays as it was saved
+  const t=_wallT((boqItems||[]).find(x=>x.id===r.boqItemId)); if(!t||_wlFactor(r.unit,t)==null) return false;
+  if(r.walls) return true;
+  if(_wlHas(r.measurements)){ r.walls=_wlFromMeas(r.measurements); return true; }
+  r.walls=[_wlBlank()]; return true;
+}
+function _wlDprSync(r){ if(_wlDprOn(r)) r.measurements=_wlToMeas(_wlDprCtx(r),r.walls,_wlFactor(r.unit,_wallT((boqItems||[]).find(x=>x.id===r.boqItemId)))); }
+function _wlSsCtx(st){ const e=st.editId?(dailyLabour||[]).find(x=>x&&x.id===st.editId):null;
+  return {pid:st.pid, boq:String(st.boqId||''), date:String(st.date||today()), ts:e?(Number(e.ts)||0):Infinity, excl:st.editId||''}; }
+function _wlSsOn(st){
+  if(!st||st.std||st.mode!=='meas'||!st.boqId||st.boqId===MISC_BOQ) return false;
+  const t=_wallT(_ssKItem(st.boqId)); if(!t||_wlFactor(_ssKUnit(st),t)==null) return false;
+  if(st.walls) return true;
+  st.walls=[_wlBlank()]; return true;
+}
+function _wlSsMeas(st){ return _wlToMeas(_wlSsCtx(st),st.walls,_wlFactor(_ssKUnit(st),_wallT(_ssKItem(st.boqId)))); }
+function _wlRef(kind,i){
+  if(kind==='s'){ const st=_ssK; return st&&st.walls?{walls:st.walls,ctx:_wlSsCtx(st),b:_ssKItem(st.boqId)}:null; }
+  const r=_labPieceRows[i]; return r&&r.walls?{walls:r.walls,ctx:_wlDprCtx(r),b:(boqItems||[]).find(x=>x.id===r.boqItemId)}:null;
+}
+function _wlRedraw(kind){ if(kind==='s') _ssRender(); else { _readLabInputs(); _dprStep=2; renderDPRStep(); } }
+function _wlLive(kind,i){ const R=_wlRef(kind,i); if(!R) return; _wlShown[kind+i]=_wlSig(R);
+  R.walls.forEach((w,k)=>{ const el=document.getElementById('wl-live-'+kind+i+'-'+k); if(el) el.innerHTML=_wlLiveHTML(kind,R,w); });
+  if(kind==='s') _ssKLive(); else _labLive(); }
+function _wlSet(kind,i,k,f,v){ const R=_wlRef(kind,i); if(!R||!R.walls[k]) return; R.walls[k][f]=v;
+  if(f==='wn'||f==='wp'){ const ar=_wlAround(R.ctx,R.walls[k]);   // a wall already started: its length and column come from its earlier entry
+    const wl=R.walls[k], au=wl._auto||(wl._auto={});   // only a blank box, or one the app itself filled, is ever changed
+    ['L','C'].forEach(x=>{ if(String(wl[x]||'')!=='' && wl[x]!==au[x]) return; const nv=ar.prev?ar.prev[x]:''; au[x]=nv; wl[x]=nv; const el=document.getElementById('wl-'+x+'-'+kind+i+'-'+k); if(el) el.value=nv; }); }
+  _wlLive(kind,i); }
+function _wlOp(kind,i,k,o,f,v){ const R=_wlRef(kind,i); if(!R||!R.walls[k]||!R.walls[k].ops[o]) return; R.walls[k].ops[o][f]=v; _wlLive(kind,i); }
+function _wlAdd(kind,i){ const R=_wlRef(kind,i); if(R){ R.walls.push(_wlBlank()); _wlRedraw(kind); } }
+function _wlDel(kind,i,k){ const R=_wlRef(kind,i); if(R){ R.walls.splice(k,1); if(!R.walls.length) R.walls.push(_wlBlank()); _wlRedraw(kind); } }
+function _wlAddOp(kind,i,k){ const R=_wlRef(kind,i); if(R&&R.walls[k]){ R.walls[k].ops.push({n:'',nos:'1',w:'',h:''}); _wlRedraw(kind); } }
+function _wlDelOp(kind,i,k,o){ const R=_wlRef(kind,i); if(R&&R.walls[k]){ R.walls[k].ops.splice(o,1); _wlRedraw(kind); } }
+function _wlLiveHTML(kind,R,w){
+  if(!_wlC(w.wn)) return ''; const s=k=>_wlS(k,kind), c=_wlCalc(R.ctx,w), p=_wlPlanOf(R.b,w), red=kind==='s'?'#B42318':'var(--red)';
+  const a=[`<b>${s('last')} ${_wlF2(c.hp)} m → ${s('now')} ${_wlF2(c.h)} m → ${s('today')} <span style="${c.dh<0?'color:'+red:''}">${_wlF2(c.dh)} m = ${_wlF2(c.net)} sqm</span></b>`];
+  if(c.ar.ops.length) a.push(s('before')+': '+c.ar.ops.map(o=>_esc(o.n)+' '+_esc(o.nos)+' × '+_esc(o.w)+' × '+_esc(o.h)).join(', '));
+  if(p){ const ov=(Number(p.l)>0&&c.L>Number(p.l)+0.02)||(Number(p.h)>0&&c.h>Number(p.h)+0.02);
+    a.push(`<span style="${ov?'color:'+red+';font-weight:700':''}">${s('plan')} ${_wlF2(p.l)} × ${_wlF2(p.h)} m${ov?' · '+s('over'):''}</span>`); }
+  return a.join('<br>');
+}
+function _wlFormHTML(kind,i){
+  const R=_wlRef(kind,i); if(!R) return ''; _wlShown[kind+i]=_wlSig(R); const ss=kind==='s', s=k=>_esc(_wlS(k,kind)), id=kind+i;
+  const mu=ss?'#5B6472':'var(--muted)', bd=ss?'#C9D2E3':'var(--border)', bg=ss?'#FFFFFF':'var(--bg3)', bl=ss?'#1F4E9C':'var(--amber)';
+  const ist=ss?_SSK_INP:'width:100%;min-width:0;height:40px;box-sizing:border-box;margin:0;text-align:center;padding:0 4px;font-size:15px;border-width:1px', cls=ss?'':'class="f-inp"';
+  const names=[...new Set([].concat(((R.b&&R.b.wallPlan)||[]).map(p=>p&&p.w), _wlHist(R.ctx.pid,R.ctx.boq).map(x=>x.w.wn)).filter(Boolean))];
+  const fld=(k,f,v,num)=>`<div style="min-width:0"><label for="wl-${f}-${id}-${k}" style="display:block;font-size:12px;font-weight:600;color:${mu};padding-bottom:3px">${s(f)}</label><input ${cls} id="wl-${f}-${id}-${k}" type="text" ${num?'inputmode="decimal"':''} ${f==='wn'?`list="wl-list-${id}"`:''} value="${_esc(v)}" autocomplete="off" oninput="_wlSet('${kind}',${i},${k},'${f}',this.value)" style="${ist}"></div>`;
+  const btn=(txt,fn,c)=>`<button type="button" onclick="${fn}" style="min-height:${ss?46:36}px;padding:0 12px;border-radius:9px;border:1px dashed ${c};background:transparent;color:${c};font-size:${ss?15:12}px;font-weight:700;cursor:pointer">${txt}</button>`;
+  const note=ss?s('note'):_esc(_WL_S.note[0])+'<br>'+_esc(_WL_S.note[1]);
+  return `${_wlMsgHTML(kind,i)}<datalist id="wl-list-${id}">${names.map(n=>`<option value="${_esc(n)}">`).join('')}</datalist>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:8px">${R.walls.map((w,k)=>`<div style="border:${ss?2:1}px solid ${bl};border-radius:12px;padding:12px;background:${bg}">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        ${fld(k,'wn',w.wn)}${fld(k,'wp',w.wp)}${fld(k,'L',w.L,1)}${fld(k,'hr',w.hr,1)}</div>
+      <div class="wl-note" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#FFF4D6;color:#6B4700;font-size:${ss?15:12}px;font-weight:700;line-height:1.4">⚠ ${note}</div>${w._cv?`<div style="margin-top:8px;font-size:12.5px;line-height:1.5;color:${mu}">Old line: ${_esc(w._cv.L)} m long, ${_wlF2(w._cv.b)} m high. ${w._cv.hp>0?`This wall was already ${_wlF2(w._cv.hp)} m high, so the height from the floor is ${_wlF2(w._cv.hp)} + ${_wlF2(w._cv.b)} = <b>${_wlF2(w._cv.hp+w._cv.b)} m</b>. `:''}Please check it.</div>`:''}
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;align-items:end">${fld(k,'C',w.C,1)}<div style="font-size:12px;color:${mu};padding-bottom:6px">${s('lenHint')}</div></div>
+      <div style="font-size:12px;font-weight:700;color:${mu};margin:10px 0 4px">${s('ops')}</div>
+      ${w.ops.length?`<div style="display:grid;grid-template-columns:1.3fr .8fr 1fr 1fr 34px;gap:5px;font-size:11px;color:${mu};text-align:center"><span>${s('on')}</span><span>${s('nos')}</span><span>${s('w')} m</span><span>${s('h')} m</span><span></span></div>`:''}
+      ${w.ops.map((o,x)=>`<div style="display:grid;grid-template-columns:1.3fr .8fr 1fr 1fr 34px;gap:5px;margin-bottom:5px">${[['n','on'],['nos','nos'],['w','w'],['h','h']].map(([f,l])=>`<input ${cls} type="text" ${f==='n'?'':'inputmode="decimal"'} aria-label="${s(l)}" value="${_esc(o[f])}" autocomplete="off" oninput="_wlOp('${kind}',${i},${k},${x},'${f}',this.value)" style="${ist};font-size:15px">`).join('')}<button type="button" onclick="_wlDelOp('${kind}',${i},${k},${x})" aria-label="${s('remove')}" style="border:1px solid ${bd};background:none;color:${mu};border-radius:7px;cursor:pointer">✕</button></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">${btn(s('addOp'),`_wlAddOp('${kind}',${i},${k})`,bl)}${R.walls.length>1?`<button type="button" onclick="_wlDel('${kind}',${i},${k})" style="background:none;border:none;color:${mu};font-size:13px;min-height:36px;cursor:pointer">${s('remove')}</button>`:''}</div>
+      <div id="wl-live-${id}-${k}" style="margin-top:9px;font-size:${ss?15:12.5}px;line-height:1.5">${_wlLiveHTML(kind,R,w)}</div>
+    </div>`).join('')}${btn(s('addWall'),`_wlAdd('${kind}',${i})`,bl)}</div>`;
+}
+// owner/admin: turn an older nos × L × B × D line into the wall form (nothing is saved until UPDATE)
+function _wlConvert(i){ _readLabInputs(); const r=_labPieceRows[i]; if(!r||!isAdmin()) return;
+  const std=(r.measurements||[]).filter(m=>m&&!_measIsDed(m)&&(m.desc||m.l)); if(!std.length) return;
+  // V102.79: an old line holds the height built THAT day, so the height from the floor = what stood before + this line
+  const ctx=_wlDprCtx(r), rows=[];
+  std.forEach(m=>{ const wn=_wlOldName(m.desc), b=_wlNum(m.b), L=String(m.l||'').trim(), k=_wlKey(wn,'');
+    const x=rows.find(q=>q.k===k&&_wlNum(q.L)===_wlNum(L)&&!isNaN(b)&&!isNaN(q.b)); if(x) x.b=_wlR(x.b+b); else rows.push({k,wn,L,b}); });
+  for(const x of rows){ const ol=_wlOldLine(ctx,{wn:x.wn,wp:''}); if(ol){ alert(_wlS('old','d',{w:x.wn,a:fmtD(ol.date)})); return; } }
+  if(!confirm('Change this line to the wall format?\n\nWall number and length are carried over. The height is worked out from the floor. Then set the FULL length and add the RCC columns, doors and windows.'+((r.measurements||[]).some(m=>m&&(_measIsDed(m)||!['','1'].includes(String(m.nos||'').trim())))?'\n\n⚠ This line has a deduction or a Nos other than 1. That part is NOT carried over — enter it again.':'')+'\n\nNothing is saved until you tap UPDATE LABOUR. If the amount changes, you will see the old and new amounts first.')) return;
+  r.walls=rows.map(x=>{ const ar=_wlAround(ctx,{wn:x.wn,wp:''}), hp=ar.prev?ar.prev._hr:0;
+    return Object.assign(_wlBlank(),{wn:x.wn, L:x.L, C:ar.prev?ar.prev.C:'', hr:isNaN(x.b)?'':String(_wlR(hp+x.b))}, isNaN(x.b)?{}:{_cv:{L:x.L,b:x.b,hp}}); });
+  r._std=false; r._wlCv=true;
+  _dprStep=2; renderDPRStep(); }
+// ═══ V102.79: LATEST ENTRIES FIRST ═══
+// A wall's work = height now − height before, so the height before must be the server's, not this phone's
+// older copy. Every save, change or delete of a wall reads the labour list first (read only); if it cannot
+// be read nothing is saved; if the wall has changed, the screen stops once and shows the correct work.
+let _wlSrv=new Map();         // the server's labour list as last read
+let _wlGone=new Set();        // entries on this phone that the server does not have: never counted as wall height
+let _labUnsent=new Set();     // ordinary labour entries whose save the server has not confirmed: this phone's copy is kept
+let _wlShown={}, _wlMsg=null, _wlBusy=false, _wlGo=false, _wlWrites=null, _labEditStamp='';
+const _wlEntHas=e=>!!e&&(e.pieceRows||[]).some(r=>r&&_wlHas(r.measurements));
+const _wlStamp=e=>e?JSON.stringify([e.gangId||'',e.date||'',(e.rows||[]).map(r=>[r.label,Number(r.count),Number(r.rate)]),(e.pieceRows||[]).map(r=>[r.boqItemId,Number(r.qty),Number(r.rate),r.unit,r.remark||'',(r.measurements||[]).map(m=>[m.desc,m.nos,m.l,m.b,m.d,m.hr,m.hp])]),e.wageBoqId||'',e.wageRemark||'']):'';   // V102.80: with the wage item and remark
+async function _wlFresh(){
+  const v=await _pdLim(_ssGet('dailyLabour',25000),30000); if(!v) return false;
+  const srv=(Array.isArray(v)?v:Object.values(v)).filter(e=>e&&e.id); if(!srv.length) return false;
+  const ids=new Set(srv.map(e=>e.id)), tomb=_getTombstones('dailyLabour'), at=new Map(); dailyLabour=dailyLabour||[];
+  dailyLabour.forEach((e,i)=>{ if(e&&e.id) at.set(e.id,i); });
+  srv.forEach(e=>{ if(tomb.has(e.id)){ if(!_wlEntHas(e)) return; _clearTombstone('dailyLabour',e.id); }   // a wall entry still on the server was not deleted, so it still counts
+    const i=at.get(e.id); if(i===undefined){ at.set(e.id,dailyLabour.length); dailyLabour.push(e); }
+    else if(!_labUnsent.has(e.id)||_wlStamp(dailyLabour[i])===_wlStamp(e)){ _labUnsent.delete(e.id); dailyLabour[i]=e; } });   // never by the phones' clocks
+  _wlGone=new Set(dailyLabour.filter(e=>e&&e.id&&!ids.has(e.id)).map(e=>e.id)); _wlSrv=new Map(srv.map(e=>[e.id,e]));
+  return true;
+}
+// what the screen has been showing for each wall: before, after, and the saved entry itself
+function _wlSig(R){ const o={}; (R.walls||[]).forEach(w=>{ if(!_wlC(w.wn)) return; const a=_wlAround(R.ctx,w), t=x=>x?[_wlR(x._hr),_wlR(_wlNum(x.L)||0),_wlR(_wlNum(x.C)||0)]:null;
+  o[_wlKey(w.wn,w.wp)]={w:_wlName(_wlW(w.wn),w.wp),h:a.prev?a.prev._hr:0,s:JSON.stringify([t(a.prev),a.after.map(x=>[_wlR(x.w._hp),t(x.w)]),a.ops.map(p=>[_wlC(p.n),p.nos,p.w,p.h]),t(a.saved)])}; }); return o; }
+function _wlDiff(kind,i,form){ const was=_wlShown[kind+i]||{}, now=_wlSig(_wlRef(kind,i)||{walls:[]});
+  for(const k in now){ const a=was[k], b=now[k]; if(a&&a.s===b.s) continue; if(!a&&b.s===JSON.stringify([null,[],[],null])) continue;
+    return {form,i,t:(!a||Math.abs(a.h-b.h)>0.0005)&&b.h>0?_wlS('chgT',kind,{w:b.w,a:_wlF2(b.h)}):_wlS('chgG',kind,{w:b.w}),h:_wlS('chgH',kind)}; }
+  return null; }
+function _wlMsgHTML(kind,i){ const m=_wlMsg; if(!m||m.i!==i||m.form!==(kind==='s'?_ssK:_labPieceRows)) return '';
+  return `<div id="wl-msg" role="alert" style="margin-bottom:10px;padding:13px 15px;border-radius:12px;border:2px solid #B7791F;background:#FFF4D6;color:#5A3B00"><div style="font-size:${kind==='s'?18:15}px;font-weight:700;line-height:1.4">${_esc(m.h)}</div><div style="font-size:${kind==='s'?16:13.5}px;line-height:1.5;font-weight:600">${_esc(m.t)}</div></div>`; }
+function _wlToMsg(){ const el=document.getElementById('wl-msg')||document.getElementById('ss-netmsg'); if(el) try{ el.scrollIntoView({block:'center'}); }catch(e){} }
+function _wlCover(on,kind){ const o=document.getElementById('wl-cover'); if(o) o.remove(); if(!on) return; const d=document.createElement('div'); d.id='wl-cover'; d.setAttribute('role','status');
+  d.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px'; d.innerHTML=`<div style="background:#fff;color:#111827;border-radius:12px;padding:18px 22px;font-size:17px;font-weight:700;text-align:center">${_esc(_wlS('wait',kind))}</div>`; document.body.appendChild(d); }
+// a message box with up to two buttons; resolves true for the first button
+function _wlBox(h,html,yes,no){ return new Promise(ok=>{ const o=document.createElement('div'); o.id='wl-box'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',h);
+  o.style.cssText='position:fixed;inset:0;z-index:9001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  o.innerHTML=`<div style="background:var(--bg2);color:var(--white);border:2px solid var(--amber);border-radius:14px;padding:18px;width:100%;max-width:380px;box-sizing:border-box"><div style="font-size:18px;font-weight:700;margin-bottom:8px">${_esc(h)}</div>${html}<button type="button" data-y style="width:100%;min-height:50px;margin-top:14px;border:none;border-radius:11px;background:var(--amber);color:#1a1205;font-size:15px;font-weight:800;cursor:pointer">${_esc(yes)}</button><button type="button" data-n style="width:100%;min-height:46px;margin-top:9px;border:1px solid var(--border);border-radius:11px;background:var(--bg3);color:var(--white);font-size:14px;font-weight:700;cursor:pointer">${_esc(no)}</button></div>`;
+  o.querySelector('[data-y]').onclick=()=>{ o.remove(); ok(true); }; o.querySelector('[data-n]').onclick=()=>{ o.remove(); ok(false); }; document.body.appendChild(o); }); }
+const _wlRow=(a,b,c)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:14.5px"><span style="color:var(--muted)">${a}</span><b style="white-space:nowrap;${c?'color:'+c:''}">${b}</b></div>`;
+const _wlRs=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+// ---- DPR: does this save touch a wall? ----
+function _wlTouches(){ return _labPieceRows.some(r=>r&&(_wlDprOn(r)||(r.walls&&r.walls.some(_wlUsed)))) || (!!_labEditId&&_wlEntHas((dailyLabour||[]).find(x=>x&&x.id===_labEditId))); }
+// V102.78: wall lines are checked first; nothing is saved while any wall has a problem
+function _wlPre(){ const seen={};
+    _labPieceRows.forEach(r=>{ if(r&&r._std&&_wallT((boqItems||[]).find(x=>x.id===r.boqItemId))) (r.measurements||[]).forEach(m=>{ if(m&&m.desc&&!_measIsDed(m)) seen[r.boqItemId+'|'+_wlKey(_wlOldName(m.desc),'')]=1; }); });   // an old line of the same wall in this entry
+    for(const r of _labPieceRows){
+      if(!_wlDprOn(r)){ if(r.walls && r.walls.some(_wlUsed)){ alert('The wall format needs a rate per sqft, sqm or cum. Check the unit on this line.'); return false; } continue; }
+      const rem=String(r.remark||'').trim(); const bad=_wlCheck(_wlDprCtx(r), r.walls, 'd', isAdmin(), rem!==String(r._remWas||'').trim()?rem:'', seen); if(bad){ alert(bad); return false; }
+      if(!r.gangId){ alert('Pick who did the work on every work line.'); return false; }
+      if(!(Number(r.rate)>0) && !r._pend){ alert('Enter the rate for the wall line \u2014 there is no agreed rate for this contractor on this item.'); return false; }
+      if(!_wlBigOk(_wlDprCtx(r), r.walls, 'd')) return false;
+    }
+    const was=_labEditId?(dailyLabour||[]).find(x=>x.id===_labEditId):null, lost=was?_wlLost(was,seen,'d'):''; if(lost){ alert(lost); return false; }
+    return true; }
+async function _wlSaveDpr(){
+  if(_wlBusy||_pd) return; _wlBusy=true; _wlMsg=null;
+  const form=_labPieceRows, dprId=_curDPRId, editId=_labEditId, same=()=>form===_labPieceRows&&dprId===_curDPRId&&editId===_labEditId;
+  try{
+    for(let round=0; round<3; round++){
+      _wlCover(true,'d'); const got=await _wlFresh(); _wlCover(false);
+      if(!same()){ alert('Not saved. The screen was changed while FuelLog was checking the latest entries.'); return; }
+      const at=Date.now(); _readLabInputs();
+      const stop=m=>{ _wlMsg=m; _dprStep=2; renderDPRStep(); _wlToMsg(); };
+      const first=Math.max(0,form.findIndex(r=>r&&r.walls)), nm=((form[first]||{}).walls||[]).filter(_wlUsed).map(w=>_wlName(_wlW(w.wn),w.wp)).filter(Boolean).join(', ');
+      if(!got){ stop({form,i:first,h:nm?('Wall '+nm+' is not saved'):'Not saved',t:'FuelLog could not read the latest wall entries, so it cannot be sure of the last height. What you typed is still here. When the network is back, tap Save again.'}); if(!document.getElementById('wl-msg')) alert('Not saved. FuelLog could not read the latest entries. Try again when the network is back.'); return; }
+      const was=editId?(dailyLabour||[]).find(x=>x&&x.id===editId&&!_wlGone.has(x.id)):null;
+      if(editId && (!was || _wlStamp(was)!==_labEditStamp)){ alert(was?'This entry was changed on another phone. Nothing was saved. Open it again to see the latest figures.':'This entry is no longer on the server. Nothing was saved.'); _labResetForm(); _dprStep=2; renderDPRStep(); return; }
+      for(let i=0;i<form.length;i++){ if(!_wlDprOn(form[i])) continue; const m=_wlDiff('d',i,form); if(m){ stop(m); return; } }
+      if(!_wlPre()) return;
+      if(was && form.some(r=>r&&r._wlCv)){
+        const nw=Math.round((_labRowTotal()+form.reduce((s,r)=>s+(r.boqItemId?Math.round(_pieceQty(r)*(Number(r.rate)||0)*100)/100:0),0))*100)/100, od=Number(was.totalAmount)||0, d=Math.round((nw-od)*100)/100;
+        if(Math.abs(d)>=0.01 && !await _wlBox('The amount will change','<div style="font-size:14px;line-height:1.5;color:var(--muted);margin-bottom:8px">Check the contractor’s amount before you save.</div>'+_wlRow('Old amount',_wlRs(od))+_wlRow('New amount',_wlRs(nw))+_wlRow('Difference',_wlRs(Math.abs(d))+(d<0?' less':' more'),d<0?'var(--red)':'var(--green)'),'SAVE THE NEW AMOUNT','Go back, nothing is saved')) return;
+        if(!same()) return;
+      }
+      if(Date.now()-at>20000 && round<2) continue;      // the question stayed open a while: read the latest entries again
+      // build the entries, then send them and wait for the server's answer
+      const list=dailyLabour.slice();
+      _wlGo=true; _wlWrites=null; try{ saveLabEntry(); } finally { _wlGo=false; }
+      dailyLabour=list;                                  // an entry joins the list only when the server has it
+      const recs=_wlWrites; _wlWrites=null; if(!recs) return;   // one of the ordinary checks refused it, with its own message
+      _wlCover(true,'d'); const res=await Promise.all(recs.map(async rec=>({rec,base:was?_wlStamp(was):'',st:await _pdSend(rec)}))); _wlCover(false);
+      const okd=res.filter(x=>x.st==='ok'); okd.forEach(x=>_ssUpsert(dailyLabour,x.rec));
+      _dprStep=2; if(document.getElementById('scr-dpr-wizard').classList.contains('show')) renderDPRStep();
+      if(okd.length) flash(editId?'LABOUR UPDATED!':'LABOUR LOGGED!',_wlRs(okd.reduce((t,x)=>t+(Number(x.rec.totalAmount)||0),0)));
+      if(okd.length===res.length){ if(editId) _wlNextFix(res[0].rec); return; }
+      _pdOpen('d',res.filter(x=>x.st==='wait'),res.filter(x=>x.st==='refused').map(x=>({rec:x.rec,why:'refused'})));
+      return;
+    }
+  } finally { _wlBusy=false; _wlCover(false); }
+}
+// ═══ V102.79: A SAVE THE SERVER DID NOT CONFIRM ═══
+// It may or may not have arrived. The form is already empty; the entry waits here exactly as sent (own id, date,
+// project) and cannot be edited. One box covers the app until it is settled:
+//   on the server in any form -> finished, never written over (an owner's correction stays)
+//   not there, wall unchanged -> the same entry is sent again under the same id
+//   not there, wall changed / refused -> 'This entry was not saved'
+//   server cannot be read     -> keep waiting
+let _pd=null, _pdQuiet=0, _pdTick=null;
+const _pdLim=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>undefined), new Promise(r=>setTimeout(()=>r(undefined),ms))]);
+async function _pdSend(rec){   // 'ok' | 'refused' | 'wait'
+  const key='dailyLabour/'+rec.id; window._fbLastFail=null; _pdQuiet++; let ok; try{ ok=await _pdLim(_fbWrite(key,rec),20000); } finally { _pdQuiet--; }
+  if(ok===true) return 'ok'; const f=window._fbLastFail; return (f&&f.key===key&&/^HTTP 4(00|01|03)/.test(f.why))?'refused':'wait';
+}
+const _pdWalls=rec=>(rec.pieceRows||[]).flatMap(r=>(r&&_wlHas(r.measurements))?_wlFromMeas(r.measurements).map(w=>({w,r})):[]);
+// does every wall of this entry still stand where it stood when the entry was made?
+function _pdFits(it){ const rec=it.rec;
+  for(const {w,r} of _pdWalls(rec)){ const ctx={pid:rec.projectId,boq:String(r.boqItemId||''),date:String(rec.date||''),ts:it.base?(Number(rec.ts)||0):Infinity,excl:rec.id}, a=_wlAround(ctx,w), p=a.prev;
+    if(Math.abs((p?p._hr:0)-w._hp)>0.0005) return false;
+    if(p&&(Math.abs((_wlNum(p.L)||0)-(_wlNum(w.L)||0))>0.0005||Math.abs((_wlNum(p.C)||0)-(_wlNum(w.C)||0))>0.0005)) return false;
+    if(!it.base&&a.after.length&&Math.abs(a.after[0].w._hp-w._hr)>0.0005) return false;
+    if(it.base&&a.after.length&&a.after[0].w._hr<w._hr-0.0005) return false;
+    const n=new Set(a.ops.map(o=>_wlC(o.n))); if(w.ops.some(o=>n.has(_wlC(o.n)))) return false;
+    if(!it.base&&_wlOldLine(ctx,w)) return false; }
+  return true; }
+function _pdOpen(kind,items,fails){ _pd={kind,items,fails:fails||[],done:[],busy:false,at:Date.now()+10000}; clearInterval(_pdTick);
+  _pdPaint(); if(!items.length) return _pdEnd();
+  _pdTick=setInterval(()=>{ if(!_pd){ clearInterval(_pdTick); return; } if(!document.getElementById('pd-box')) _pdPaint(); if(_pd.busy) return; if(Date.now()>=_pd.at) _pdTry(); else _pdStrip(); },1000); }
+window.addEventListener('online',()=>{ if(_pd) _pdTry(); });
+// V102.80: was this entry deleted by someone? 'yes' | 'no' | 'refused' (this phone may not look) | '?' (could not be read)
+async function _pdDeleted(id){ const c=new AbortController(), t=setTimeout(()=>c.abort(),10000);
+  try{ const k=encodeURIComponent(('dailyLabour__'+id).replace(/[.$#\[\]\/]/g,'_')), r=await fetch(FB_URL+'/fuellog/deletedLog/'+k+'.json?auth='+((await _pdLim(fbGetAuth(),10000))||FB_KEY),{signal:c.signal});
+    if(!r.ok) return (r.status===401||r.status===403)?'refused':'?'; return (await r.json())?'yes':'no'; }
+  catch(e){ return '?'; } finally { clearTimeout(t); } }
+async function _pdTry(){
+  const P=_pd; if(!P||P.busy||!P.items.length) return; P.busy=true; _pdStrip();
+  try{
+    if(await _wlFresh()){
+      const left=[];
+      for(const it of P.items){ const e=_wlSrv.get(it.rec.id), st=e&&!e.deleted?_wlStamp(e):'';
+        if(!it.base && e){ P.done.push(it); continue; }                                  // it did arrive: left as it is there
+        if(it.base && e && st===_wlStamp(it.rec)){ P.done.push(it); continue; }
+        if(it.base && st!==it.base){ P.fails.push({rec:it.rec,why:'changed'}); continue; }
+        if(!it.base){ const d=await _pdDeleted(it.rec.id);   // V102.80
+          if(d==='yes'){ P.done.push(it); continue; }                                    // it arrived and someone has deleted it since
+          if(d==='?'){ left.push(it); continue; }                                        // cannot tell: never send, keep waiting
+          if(d==='refused'){ P.fails.push({rec:it.rec,why:'refused'}); continue; } }
+        if(!_pdFits(it)){ P.fails.push({rec:it.rec,why:it.base?'changed':'wall'}); continue; }
+        const r=await _pdSend(it.rec);
+        if(r==='ok'){ _ssUpsert(dailyLabour,it.rec); _wlGone.delete(it.rec.id); P.done.push(it); } else if(r==='refused') P.fails.push({rec:it.rec,why:'refused'}); else left.push(it); }
+      P.items=left;
+    }
+  } finally { P.busy=false; P.at=Date.now()+10000; }
+  if(_pd!==P) return; if(P.items.length) _pdPaint(); else _pdEnd();
+}
+function _pdEnd(){ const P=_pd; clearInterval(_pdTick); _pd=null; const o=document.getElementById('pd-box'); if(o) o.remove();
+  const redraw=()=>{ if(P.kind==='s'){ if(isSiteSup()) _ssRender(); } else if(document.getElementById('scr-dpr-wizard').classList.contains('show')){ if(_dprStep===2) renderDPRStep(); } };
+  redraw(); const ok=P.done.length; if(ok) flash(P.kind==='s'?_st('saved'):'SAVED',P.kind==='s'?'':_wlRs(P.done.reduce((t,x)=>t+(Number(x.rec.totalAmount)||0),0)));
+  if(P.fails.length) _pdPaintNo(P,redraw); else if(P.kind==='d') P.done.filter(x=>x.base).forEach(x=>_wlNextFix((dailyLabour||[]).find(e=>e&&e.id===x.rec.id)||x.rec)); }
+const _PD={ h:['नोंद तपासत आहे','Checking your entry'], p:['जतन करताना नेटवर्क गेले. ही नोंद जतन झाली का, ते FuelLog तपासत आहे.','The network dropped while saving. FuelLog is checking whether this entry reached the server.'],
+  next:['{n} सेकंदांनी पुन्हा तपासेल','Next check in {n} seconds'], now:['तपासत आहे…','Checking…'], keep:['ॲप बंद करू नका. नेटवर्क आले की हे आपोआप पूर्ण होईल.','Keep the app open. Nothing else can be entered until this is settled.'],
+  b1:['आता तपासा','CHECK NOW'], b2:['FuelLog पुन्हा उघडा','Open FuelLog again'], again:['ही नोंद यादीत नसेल, तर ती पुन्हा नोंदवा.','If this entry is not in the list, enter it again.'], nh:['ही नोंद जतन झाली नाही','This entry was not saved'],
+  wall:['नेटवर्क नसताना भिंत {w} दुसऱ्या फोनवर बदलली. तुमचे काम पुन्हा नोंदवा.','While the network was down, wall {w} was changed on another phone. Please enter your work again.'],
+  changed:['नेटवर्क नसताना ही नोंद दुसऱ्या फोनवर बदलली. ती पुन्हा उघडून तपासा.','While the network was down, this entry was changed on another phone. Open it again and check it.'],
+  refused:['सर्व्हरने ही नोंद घेतली नाही. ऑफिसला कळवा.','The server refused this entry. Tell the office, then enter it again.'],
+  who:['ठेकेदार','Contractor'], date:['तारीख','Date'], wl:['भिंत {w}','Wall {w}'], wn:['भिंत नं.','Wall no.'], L:['पूर्ण लांबी','Full length'], h2:['फ्लोअरपासून उंची','Height from floor'], amt:['रक्कम','Amount'], other:['इतर काम','Other work'], you:['तुमची नोंद','Your entry'], upto:['{a} मी पर्यंत','up to {a} m'], wnow:['भिंत {w} आता','Wall {w} now'], ok:['ठीक आहे','OK'] };
+function _pdS(k,kind,a){ let t=_PD[k][(kind==='s'&&_ssLang()!=='en')?0:1]; if(a) for(const x in a) t=t.split('{'+x+'}').join(String(a[x])); return _esc(t); }
+function _pdBox(kind,h,p,rows,rest){ const old=document.getElementById('pd-box'); if(old) old.remove(); const s=kind==='s', c=s?{b:'#FFFFFF',l:'#1F4E9C',t:'#111827',m:'#4B5360',n:'#E3E6EB'}:{b:'var(--bg2)',l:'var(--amber)',t:'var(--white)',m:'var(--muted)',n:'var(--border)'};
+  const o=document.createElement('div'); o.id='pd-box'; o.setAttribute('role','alertdialog'); o.setAttribute('aria-modal','true'); o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.8);overflow:auto;display:flex;padding:16px;box-sizing:border-box';
+  o.innerHTML=`<div style="background:${c.b};color:${c.t};border:2px solid ${c.l};border-radius:16px;padding:20px 18px;width:100%;max-width:400px;box-sizing:border-box;margin:auto;display:flex;flex-direction:column;gap:13px"><div style="font-size:21px;line-height:1.35;font-weight:700">${h}</div>${p?`<div style="font-size:16px;line-height:1.5">${p}</div>`:''}<div>${rows.map(r=>r.p?`<div style="font-size:16px;line-height:1.5;padding:8px 0">${r.p}</div>`:`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid ${c.n};font-size:15.5px;line-height:1.4"><span style="color:${c.m}">${r[0]}</span><b style="text-align:right">${r[1]}</b></div>`).join('')}</div>${rest(c)}</div>`;
+  document.body.appendChild(o); }
+const _pdBtn=(t,fn,main,s)=>`<button type="button" onclick="${fn}" style="width:100%;min-height:${main?54:48}px;border-radius:12px;border:${main?'none':'1px solid '+(s?'#9AA5B5':'var(--border)')};background:${main?(s?'#1F4E9C':'var(--amber)'):(s?'#FFFFFF':'var(--bg3)')};color:${main?(s?'#FFFFFF':'#1a1205'):(s?'#111827':'var(--white)')};font-family:inherit;font-size:${main?17:15}px;font-weight:700;cursor:pointer">${t}</button>`;
+function _pdStripTxt(){ return _pd.busy?_pdS('now',_pd.kind):_pdS('next',_pd.kind,{n:Math.max(1,Math.ceil((_pd.at-Date.now())/1000))}); }
+function _pdStrip(){ const e=document.getElementById('pd-strip'); if(e&&_pd) e.innerHTML=_pdStripTxt(); }
+function _pdPaint(){ const P=_pd, k=P.kind, s=k==='s', m=s&&_ssLang()!=='en'?' मी':' m', rows=[];
+  P.items.forEach(({rec})=>{ if(!s) rows.push([_pdS('who',k),_esc(_ssKGangName(rec.gangId))],[_pdS('date',k),fmtD(rec.date)]); const ws=_pdWalls(rec);
+    ws.forEach(({w})=>{ const n=_wlName(_wlW(w.wn),w.wp); if(s&&ws.length===1) rows.push([_pdS('wn',k),_esc(n)],[_pdS('L',k),_wlF2(_wlNum(w.L))+m],[_pdS('h2',k),_wlF2(w._hr)+m]); else if(s) rows.push([_pdS('wl',k,{w:n}),_wlF2(_wlNum(w.L))+' × '+_wlF2(w._hr)+m]); else rows.push([_pdS('wl',k,{w:n}),_wlF2(w._hp)+' to '+_wlF2(w._hr)+' m']); });
+    if(!s){ if((rec.rows||[]).length||(rec.pieceRows||[]).some(r=>r&&!_wlHas(r.measurements))) rows.push([_pdS('other',k),((rec.pieceRows||[]).filter(r=>r&&!_wlHas(r.measurements)).length+(rec.rows||[]).length)+' line(s)']); rows.push([_pdS('amt',k),_wlRs(rec.totalAmount)]); } });
+  _pdBox(k,_pdS('h',k),_pdS('p',k),rows,c=>`<div id="pd-strip" role="status" style="background:${s?'#FFF4D6':'#3a2a08'};color:${s?'#5A3B00':'#ffe3a3'};border-radius:10px;padding:11px 14px;font-size:16px;font-weight:700;text-align:center">${_pdStripTxt()}</div><div style="font-size:15px;line-height:1.5;color:${c.m}">${_pdS('keep',k)}</div>${_pdBtn(_pdS('b1',k),'_pdTry()',1,s)}${_pdBtn(_pdS('b2',k),'location.reload()',0,s)}<div style="font-size:14px;line-height:1.45;color:${c.m};text-align:center;margin-top:-4px">${_pdS('again',k)}</div>`); }
+function _pdPaintNo(P,redraw){ const k=P.kind, s=k==='s', rows=[];
+  P.fails.forEach(f=>{ const rec=f.rec, ws=_pdWalls(rec); rows.push({p:_pdS(f.why,k,{w:ws.map(x=>_wlName(_wlW(x.w.wn),x.w.wp)).join(', ')})}); if(!s) rows.push([_pdS('who',k),_esc(_ssKGangName(rec.gangId))+' · '+fmtD(rec.date)],[_pdS('amt',k),_wlRs(rec.totalAmount)]);
+    ws.forEach(({w,r})=>{ const n=_wlName(_wlW(w.wn),w.wp), h=_wlHist(rec.projectId,String(r.boqItemId||'')).filter(x=>x.key===_wlKey(w.wn,w.wp)).pop(); rows.push([_pdS('you',k)+(ws.length>1?' · '+_esc(n):''),_pdS('upto',k,{a:_wlF2(w._hr)})]); if(f.why!=='refused'&&h) rows.push([_pdS('wnow',k,{w:n}),_wlF2(h.w._hr)+(s&&_ssLang()!=='en'?' मी':' m')]); }); });
+  window._pdOk=()=>{ const o=document.getElementById('pd-box'); if(o) o.remove(); redraw(); };
+  _pdBox(k,_pdS('nh',k),'',rows,()=>_pdBtn(_pdS('ok',k),'_pdOk()',1,s)); }
+// after a corrected height or length: which entry has to be updated next
+async function _wlNextFix(rec){
+  const out=[];
+  (rec.pieceRows||[]).forEach(r=>{ if(!r||!_wlHas(r.measurements)) return; const ctx={pid:rec.projectId,boq:String(r.boqItemId||''),date:String(rec.date||''),ts:Number(rec.ts)||0,excl:rec.id};
+    _wlFromMeas(r.measurements).forEach(w=>{ const a=_wlAround(ctx,w).after[0]; if(!a) return; const L=_wlNum(w.L)||0,C=_wlNum(w.C)||0,L2=_wlNum(a.w.L)||0,C2=_wlNum(a.w.C)||0;
+      const len=Math.abs(L-L2)>0.0005||Math.abs(C-C2)>0.0005; if(Math.abs(a.w._hp-w._hr)<=0.0005&&!len) return;
+      const f=_wlFactor(a.r.unit,_wallT((boqItems||[]).find(x=>String(x.id)===ctx.boq)))||0;
+      out.push({w,a,len,L,C,d:Math.round((((L2-C2)*(a.w._hr-a.w._hp))-((L-C)*Math.max(0,a.w._hr-w._hr)))*f*(Number(a.r.rate)||0)*100)/100}); }); });
+  if(!out.length) return; const x=out[0], n=_esc(_wlName(x.w.wn,x.w.wp)), dt=fmtD(x.a.date);
+  const go=await _wlBox('One more entry to update',`<div style="font-size:14.5px;line-height:1.55">The <b>${dt}</b> entry of wall <b>${n}</b> ${Math.abs(x.a.w._hp-x.w._hr)>0.0005?`still starts from ${_wlF2(x.a.w._hp)} m, but the wall now stands at ${_wlF2(x.w._hr)} m before it.`:'still has the earlier length or column.'}${x.len?` Its length and column should be ${_wlF2(x.L)} m and ${_wlF2(x.C)} m.`:''}${Math.abs(x.d)>=0.01?` Until you update it, ${_esc(_ssKGangName(x.a.e.gangId))} is shown <b>${_wlRs(Math.abs(x.d))} too ${x.d>0?'much':'little'}</b>.`:''}</div><div style="font-size:13px;line-height:1.5;color:var(--muted);margin-top:8px">Open it, check the ${x.len?'length and height':'height'} and tap UPDATE LABOUR.${out.length>1?' '+(out.length-1)+' more wall'+(out.length>2?'s':'')+' will also need this.':''}</div>`,'OPEN THE '+dt+' ENTRY','Later');
+  if(go) _wlOpenEntry(x.a.e.id);
+}
+function _wlOpenEntry(id){ const e=(dailyLabour||[]).find(x=>x&&x.id===id); if(!e||!(dailyReports||[]).some(d=>d&&d.id===e.dprId)){ alert('The DPR of this entry was not found. Open it from the project page.'); return; }
+  openDPRForEdit(e.dprId); if(_curDPRId===e.dprId) editLabEntry(id); }
+async function _wlDelFresh(id){ if(_wlBusy) return; _wlBusy=true; let got=false; try{ _wlCover(true,'d'); got=await _wlFresh(); } finally { _wlCover(false); _wlBusy=false; }
+  if(!got){ alert('Not deleted. FuelLog could not read the latest wall entries. Try again when the network is back.'); return; }
+  if(_wlGone.has(id)){ alert('This entry is no longer on the server.'); dailyLabour=(dailyLabour||[]).filter(x=>x.id!==id); _dprStep=2; renderDPRStep(); return; }
+  _wlGo=true; try{ delLabEntry(id); } finally { _wlGo=false; } }
+async function _wlLogDel(id,n){ if(await _fbLogDeletion('dailyLabour',id)||n>=20) return; setTimeout(()=>{ if(!(dailyLabour||[]).some(x=>x&&x.id===id)) _wlLogDel(id,n+1); },15000); }   // V102.80
+async function _wlDelNow(id){ if(_wlBusy||_pd) return; _wlBusy=true; let ok=false, got=false; _pdQuiet++; const l0=window._stampStats.logOk;
+  try{ _wlCover(true,'d'); ok=(await _pdLim(_fbDelete('dailyLabour',id),15000))===true; if(!ok){ got=await _wlFresh(); ok=got&&_wlGone.has(id); }
+    if(ok&&window._stampStats.logOk===l0) await _pdLim(_wlLogDel(id,0),9000);   // V102.80: other phones must learn of the delete
+  } finally { _pdQuiet--; _wlCover(false); _wlBusy=false; }
+  if(!ok){ alert(got?'Not deleted. The entry is still on the server. Try again.':'FuelLog could not confirm the delete. The entry stays in the list for now. Check it when the network is back.'); _dprStep=2; renderDPRStep(); return; }
+  _recordDeletion('dailyLabour',id); dailyLabour=_dedup(dailyLabour||[]).filter(x=>x.id!==id); _dprStep=2; renderDPRStep(); flash('DELETED!','Labour entry removed'); }
+// ---- contractor account: walls this contractor worked on whose heights do not follow each other ----
+function _wlWarn(gangId,pid){ return (boqItems||[]).filter(b=>b&&b.projectId===pid&&_wallT(b)).flatMap(b=>_wlRecords(b).filter(g=>g.bad&&g.rows.some(x=>x.e.gangId===gangId)).map(g=>({b,g}))); }
+function _wlWarnHTML(gangId,pid){ const l=_wlWarn(gangId,pid); if(!l.length) return '';
+  return `<div role="alert" style="margin:10px 0 4px;padding:12px;border-radius:10px;border:2px solid var(--amber);background:var(--bg3)"><div style="font-size:14px;font-weight:700;color:var(--amber)">⚠ Check wall ${l.map(x=>_esc(_wlName(x.g.wn,x.g.wp))).join(', ')} before paying</div>${l.map(x=>`<div style="font-size:12.5px;line-height:1.5;margin-top:4px">Wall ${_esc(_wlName(x.g.wn,x.g.wp))}: the ${fmtD(x.g.bad)} entry does not follow the one before it, so the earned amount may be wrong.</div><button type="button" onclick="_wlOpenRec('${_esc(x.b.id)}','${_esc(x.g.key)}')" style="width:100%;min-height:42px;margin-top:7px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--white);font-size:13px;font-weight:700;cursor:pointer">Open wall ${_esc(_wlName(x.g.wn,x.g.wp))} record</button>`).join('')}</div>`; }
+function _wlOpenRec(bid,key){ const b=(boqItems||[]).find(x=>x&&x.id===bid); if(!b) return; openProject(b.projectId); if(_curProjectId!==b.projectId) return; _wlRegOpen=bid; _wlRegWall=key; _wlPlanOpen=null; _boqSearch=String(b.itemNo||''); renderProjectDetail();
+  setTimeout(()=>{ const el=document.getElementById('wl-reg-'+bid); if(el) try{ el.scrollIntoView({block:'center'}); }catch(e){} },60); }
+// a contractor's work line that is wall work: its money is never shown to the site
+const _wlRowIs=r=>!!r&&(_wlHas(r.measurements)||!!_wallT((boqItems||[]).find(b=>b.id===r.boqItemId)));
+// ---- final wall record per BOQ item (read-only, worked out from the saved lines) ----
+let _wlRegOpen=null,_wlRegWall=null,_wlPlanOpen=null;
+function _wlToggleReg(id){ _wlRegOpen=_wlRegOpen===id?null:id; _wlRegWall=null; _wlPlanOpen=null; renderProjectDetail(); }
+function _wlToggleWall(k){ _wlRegWall=_wlRegWall===k?null:k; renderProjectDetail(); }
+function _wlRecords(b){
+  const by={}, out=[];
+  _wlHist(b.projectId,b.id).forEach(x=>{ let g=by[x.key]; if(!g){ g=by[x.key]={key:x.key,wn:x.w.wn,wp:x.w.wp,rows:[],ops:[],net:0,bad:''}; out.push(g); }
+    const pr=g.rows[g.rows.length-1];
+    if(!g.bad && (Math.abs(x.w._hp-(pr?pr.w._hr:0))>0.0005 || (pr&&(Math.abs(_wlNum(pr.w.L)-_wlNum(x.w.L))>0.0005||Math.abs((_wlNum(pr.w.C)||0)-(_wlNum(x.w.C)||0))>0.0005)))) g.bad=x.date;
+    g.rows.push(x); g.ops=g.ops.concat(x.w.ops); g.net+=x.w._net; });
+  out.forEach(g=>{ const z=g.rows[g.rows.length-1].w; g.L=_wlNum(z.L)||0; g.H=z._hr; g.C=_wlNum(z.C)||0; g.gross=g.L*g.H; g.ded=g.gross-g.net; g.plan=_wlPlanOf(b,g); });
+  return out.sort((x,y)=>x.key.localeCompare(y.key,'en',{numeric:true}));
+}
+function _wlBtnHTML(b){ if(!_wallT(b)) return ''; const n=_wlRecords(b);
+  return `<span onclick="_wlToggleReg('${b.id}')" style="display:inline-block;margin-top:7px;background:var(--bg3);border:1px solid var(--blue);color:var(--blue);font-size:12px;font-weight:700;padding:5px 10px;border-radius:7px;cursor:pointer">🧱 ${n.length} wall${n.length===1?'':'s'}${n.some(g=>g.bad)?' <span style="color:var(--red)">⚠</span>':''}</span>`; }
+function _wlRegHTML(b){
+  if(!_wallT(b)) return ''; const rec=_wlRecords(b), td='padding:7px 6px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top', tdl=td.replace('right','left');
+  const wallQty=_appr(dailyLabour).reduce((s,e)=>s+((e&&e.projectId===b.projectId&&e.pieceRows)||[]).reduce((t,r)=>t+((r&&r.linked===true&&String(r.boqItemId)===String(b.id)&&Number(r.convPerBoqUnit)>0&&_wlHas(r.measurements))?(Number(r.qty)||0)/Number(r.convPerBoqUnit):0),0),0);
+  const done=_itemDone(b.id), rest=done-wallQty;
+  const body=rec.map(g=>{ const p=g.plan, dif=p&&(Math.abs(g.L-Number(p.l))>0.02||g.H>Number(p.h)+0.02);
+    const less=(g.C?['RCC column '+_wlF2(g.C)+' m']:[]).concat(g.ops.map(o=>_esc(o.n)+' '+(o.nos!=='1'?_esc(o.nos)+' × ':'')+_esc(o.w)+' × '+_esc(o.h)));
+    return `<tr onclick="_wlToggleWall('${_esc(g.key)}')" style="cursor:pointer"><td style="${tdl};font-weight:800">${_esc(_wlName(g.wn,g.wp))} ${_wlRegWall===g.key?'▴':'▾'}</td><td style="${td}"><b>${_wlF2(g.L)} × ${_wlF2(g.H)}</b>${p?`<div style="font-size:10.5px;color:${dif?'var(--red)':'var(--muted)'}">plan ${_wlF2(p.l)} × ${_wlF2(p.h)}</div>`:''}</td><td style="${td}">${_wlF2(g.ded)}${less.length?`<div style="font-size:10.5px;color:var(--muted)">${less.join('<br>')}</div>`:''}</td><td style="${td};font-weight:800">${_wlF2(g.net)}</td></tr>`
+      +(g.bad?`<tr><td colspan="4" style="${tdl};color:var(--red);font-size:11px">⚠ The ${fmtD(g.bad)} entry does not follow the one before it. Open that entry in its DPR, check it and tap UPDATE LABOUR.</td></tr>`:'')
+      +(_wlRegWall===g.key?`<tr><td colspan="4" style="${tdl};background:var(--bg3);font-size:11.5px;line-height:1.7">${g.rows.map(x=>fmtD(x.date)+' · '+_esc(_ssKGangName(x.e.gangId))+' · '+_wlF2(x.w._hp)+' → <b>'+_wlF2(x.w._hr)+' m</b>'+(x.w.ops.length?' · less '+x.w.ops.map(o=>_esc(o.n)).join(', '):'')+' · '+_wlF2(x.w._net)+' sqm'+(x.e.pendingApproval?' · <span style="color:var(--amber)">waiting for approval</span>':'')).join('<br>')}</td></tr>`:''); }).join('');
+  const u=_esc(b.unit||''), planBox=!isOwner()?'':(_wlPlanOpen===b.id
+    ?`<div style="padding:10px"><div style="font-size:12px;margin-bottom:6px">One wall per line: <b>wall no., length, height</b> in metres. Example: L12, 6.682, 3.40</div><textarea id="wl-plan" class="f-inp" rows="8" style="width:100%;box-sizing:border-box;font-size:13px">${_esc((b.wallPlan||[]).map(p=>p.w+', '+p.l+', '+p.h).join('\n'))}</textarea>
+       <div style="display:flex;gap:8px;margin-top:6px"><button onclick="_wlPlanSave('${b.id}')" style="flex:1;min-height:38px;background:var(--green);border:none;border-radius:8px;font-weight:700;color:#06210f;cursor:pointer">SAVE PLANNED SIZES</button><button onclick="_wlPlanOpen=null;renderProjectDetail()" style="min-height:38px;padding:0 14px;background:var(--bg3);border:1px solid var(--border);color:var(--muted);border-radius:8px;cursor:pointer">Cancel</button></div></div>`
+    :`<div style="padding:8px 10px"><button onclick="_wlPlanOpen='${b.id}';renderProjectDetail()" style="min-height:34px;padding:0 12px;background:var(--bg3);border:1px solid var(--amber);color:var(--amber);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">✎ Planned sizes (${(b.wallPlan||[]).length})</button></div>`);
+  return `<div id="wl-reg-${_esc(b.id)}" style="margin-top:10px;border:1px solid var(--blue);border-radius:8px;overflow:hidden">
+    <div style="padding:8px 10px;background:var(--bg3);font-size:12px;font-weight:700">🧱 Wall record — ${_esc(b.itemNo||'')}</div>
+    ${rec.length?`<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:var(--muted)"><th style="${tdl}">Wall</th><th style="${td}">Length × height m</th><th style="${td}">Less sqm</th><th style="${td}">Net sqm</th></tr></thead><tbody>${body}</tbody><tfoot><tr style="background:var(--bg3);font-weight:800"><td colspan="3" style="${tdl}">TOTAL</td><td style="${td}">${_wlF2(rec.reduce((s,g)=>s+g.net,0))}</td></tr></tfoot></table>`:'<div style="padding:12px;font-size:12px;color:var(--muted)">No walls recorded in the wall format yet.</div>'}
+    <div style="padding:7px 10px;font-size:11.5px;color:var(--muted)">In BOQ from walls: <b>${_lenFmt(wallQty,2)} ${u}</b>${Math.abs(rest)>0.005?` · other entries: ${_lenFmt(rest,2)} ${u}`:''}. Tap a wall for its day-wise heights.</div>${planBox}</div>`;
+}
+// planned sizes: same safe one-item save as the format button — read the server's copy, write only this item, read back
+async function _wlPlanSave(id){
+  const ta=document.getElementById('wl-plan'); if(!ta||!isOwner()) return; const out=[], seen={};
+  for(const ln of ta.value.split('\n')){ if(!ln.trim()) continue; const p=ln.split(/[,\t;]/).map(x=>x.trim()), l=_wlNum(p[1]), h=_wlNum(p[2]);
+    if(p.length!==3||!_wlC(p[0])||!(l>0)||!(h>0)){ alert('Please check this line:\n\n'+ln+'\n\nIt should look like: L12, 6.682, 3.40'); return; }
+    if(seen[_wlKey(p[0],'')]){ alert('Wall '+p[0]+' is in the list twice.'); return; } seen[_wlKey(p[0],'')]=1; out.push({w:p[0],l,h}); }
+  if(!_boqPre()||_fmtSaving) return; _boqSaving=true;
+  try{
+    const fresh=await _boqFresh(); const key=fresh&&Object.keys(fresh.raw).find(k=>fresh.raw[k]&&fresh.raw[k].id===id);
+    if(key===undefined||key===null||!fresh){ alert('Could not find this BOQ item on the server — not saved. Refresh and try again.'); return; }
+    if(!await _fbWrite('boqItems/'+key, Object.assign({}, fresh.raw[key], {wallPlan:out}))){ alert('Save failed — planned sizes not saved.'); return; }
+    const back=await fbGet('fuellog/boqItems/'+key), sig=a=>JSON.stringify((a||[]).map(p=>[p.w,Number(p.l),Number(p.h)]));
+    if(!back||back.id!==id||sig(back.wallPlan)!==sig(out)){ alert('Could not confirm the save — please refresh and check.'); return; }
+    _boqSetLocal(fresh.arr.map(x=>x.id===id?back:x)); _wlPlanOpen=null; flash('PLANNED SIZES SAVED',out.length+' walls'); renderProjectDetail();
+  } finally { _boqSaving=false; }   // on a failure the typed list stays on screen
+}
+// ═══════════ END WALL FORMAT ═══════════
 // Delete ONE work entry. Safe across phones: the record is kept in Firebase marked deleted:true
 // (one per-record write) and hidden everywhere, so an older phone can never bring it back.
 function delWorkEntryOne(id){
@@ -19958,7 +20514,7 @@ async function _usersShape(){            // 'old' | 'new' | 'mixed' | 'empty' | 
     return num===k.length?'old':(num===0?'new':'mixed');
   }catch(e){ return null; }
 }
-async function _usersPutWhole(body){      // only: old-shape saves, Convert, Restore
+async function _usersPutWhole(body){      // only: old-shape saves, Convert
   try{
     const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),15000);
     const r=await fetch(FB_URL+'/fuellog/users.json?'+await _usersAuth(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal});
@@ -19982,12 +20538,6 @@ async function _userSave(op, id, data){
     return await _fbMerge('users/'+id, data);
   }
   return await _fbWrite('users/'+id, data);
-}
-async function _usersRestore(val){        // Restore from a backup file (deliberate overwrite)
-  _usersLocal();
-  const sh=await _usersShape();
-  if(sh===null) return false;
-  return await _usersPutWhole(sh==='old'?val:_usersKeyed(val));
 }
 async function usersConvert(){
   if(!isOwner()){ alert('Owner only'); return; }
@@ -26223,6 +26773,7 @@ let _labGangId   = '';              // selected gang for the in-progress entry
 let _labRows     = [];              // [{label, count, rate}] — daily-wage worker rows
 let _labWageBoqId= '';              // V84.5: single BOQ/Misc item for the whole daily-wage block
 let _labWageRemark='';              // V84.5: optional remark for the daily-wage block
+let _labFormDpr='';                 // V102.79: the DPR the typed labour lines belong to
 let _labPieceRows= [];              // measured work lines [{boqItemId, unit, measurements[], rate, remark}]
 let _labAlloc    = [];              // LEGACY (pre-V84.5) — only read for old-entry backward compat; no longer in the form
 let _labEditId   = null;            // editing an existing dailyLabour entry
@@ -26365,6 +26916,7 @@ function renderGangLedger(){
         <div style="flex:1;background:var(--bg3);border-radius:8px;padding:7px"><div style="font-size:10px;color:var(--muted)">PAID</div><div style="font-family:var(--fh);font-size:14px;color:var(--green)">₹${paid.toLocaleString('en-IN')}</div></div>
         <div style="flex:1;background:var(--bg3);border-radius:8px;padding:7px"><div style="font-size:10px;color:var(--muted)">BALANCE</div><div style="font-family:var(--fh);font-size:14px;color:${bal>0?'var(--red)':'var(--muted)'}">₹${bal.toLocaleString('en-IN')}</div></div>
       </div>
+      ${_wlWarnHTML(eng.gangId,pid)}
       <details style="margin-top:6px"><summary style="font-size:11.5px;color:var(--amber);cursor:pointer;padding:4px 0">Rates (${rates.length})${isOwner()?' · tap to manage':''}</summary>
         <div style="padding:4px 0">${rateHtml}</div>
         ${isOwner()&&eng.mode!=='lumpsum'?`<button onclick="_glAddRatePrompt('${eng.id}','${pid}')" style="width:100%;margin-top:6px;background:var(--bg3);border:1px solid var(--amber);color:var(--amber);padding:7px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer">+ ADD / CHANGE RATE</button>`:''}
@@ -26787,6 +27339,7 @@ function _readLabInputs(){
       const bb=document.getElementById('lab-pc-b-'+i+'-'+j);  if(bb) m.b=bb.value;
       const d=document.getElementById('lab-pc-d-'+i+'-'+j);   if(d) m.d=d.value;
     });
+    _wlDprSync(r);   // V102.78
   });
 }
 
@@ -26829,6 +27382,7 @@ function _labPickItem(i,id){
     _labWageBoqId=id;
   } else if(_labPieceRows[i]){
     _labPieceRows[i].boqItemId=id;
+    if((_labPieceRows[i].walls||_wlHas(_labPieceRows[i].measurements)) && !_wallT((boqItems||[]).find(x=>x.id===id))){ _labPieceRows[i].measurements=[{desc:'',nos:'',l:'',b:'',d:''}]; delete _labPieceRows[i].walls; }   // V102.78
     // V99.71: item-first. The agreed rate now comes from THIS LINE's own gang, not a
     // form-wide gang, so two gangs can work the same BOQ item on the same day.
     _labLineRate(i);
@@ -26943,9 +27497,11 @@ function _toggleLabToday(){ _readLabInputs(); _labShowToday=!_labShowToday; _dpr
 // ---- the Step 2 renderer ----
 function renderDPRLabour(body){
   const dpr=_curDPR(); if(!dpr){ body.innerHTML=''; return; }
+  if(_labFormDpr!==dpr.id){ if(_labFormDpr) _labResetForm(); _labFormDpr=dpr.id; }   // V102.79: unsaved lines are not carried to another day or project
   const boq=_projBoq(dpr.projectId);
   if(!_labRows.length) _labRows=[{label:'',count:'',rate:''}];
   if(!_labAlloc.length) _labAlloc=[{boqItemId:'',percent:''}];
+  _labPieceRows.forEach(_wlDprSync);   // V102.78
 
   // today's labour entries for this DPR
   const today=(dailyLabour||[]).filter(e=>e.dprId===dpr.id).sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -27058,7 +27614,8 @@ function renderDPRLabour(body){
       // V99.75: an AGREED rate is contract data — lock unit + rate so a supervisor cannot
       // overwrite what the gang is actually owed. Owner may unlock a single line explicitly.
       const _lk=!!r._agreed && !r._ovr;
-      const measLines=meas.map((m,j)=>{
+      const _wOn=_wlDprOn(r), _wOld=!_wOn&&isAdmin()&&!!_labEditId&&_wallT((boqItems||[]).find(x=>x.id===r.boqItemId))>0&&_wlFactor(r.unit,1)!=null;   // V102.78
+      const measLines=_wOn?_wlFormHTML('d',i):meas.map((m,j)=>{
         const _ded=_measIsDed(m);
         return `<div id="lab-pc-mw-${i}-${j}" style="background:${_ded?'#231818':'var(--bg3)'};border:1px solid ${_ded?'var(--red)':'transparent'};border-radius:6px;padding:7px;margin-bottom:5px">
         ${_ded?`<div id="lab-pc-mtag-${i}-${j}" style="font-size:9px;color:var(--red);border:1px solid var(--red);border-radius:4px;padding:1px 5px;font-weight:700;letter-spacing:.3px;display:inline-block;margin-bottom:5px">DEDUCT</div>`:`<div id="lab-pc-mtag-${i}-${j}" style="display:none"></div>`}
@@ -27090,9 +27647,9 @@ function renderDPRLabour(body){
       </select>
       ${_labEditId?`<div style="font-size:10px;color:var(--muted);margin-bottom:6px">Editing an existing entry — gang is fixed. Delete and re-add to move a line to another gang.</div>`:''}
       ${r._agreed?`<div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px">✓ AGREED RATE · ${r._linked?'🔗 linked — feeds BOQ progress':'⛓️ unlinked — record BOQ progress separately'}</div>`:(r.boqItemId&&r.gangId&&r.gangId!=='__own'&&r.boqItemId!==MISC_BOQ?`<div style="font-size:10px;color:var(--amber);margin-bottom:5px">⚠ No agreed rate for this item on this gang — type the rate below. This line won't count in BOQ progress; the owner will see it in Site Watch.</div>`:'')}
-      <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:8px 0 4px">Measurement <span style="text-transform:none;letter-spacing:0">(nos × L × B × D — leave unused blank)</span></div>
+      <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:8px 0 4px">${_wOn?'Walls <span style="text-transform:none;letter-spacing:0">(all sizes in metres)</span>':'Measurement <span style="text-transform:none;letter-spacing:0">(nos × L × B × D — leave unused blank)</span>'}</div>
       ${measLines}
-      <button onclick="addMeasLine(${i})" style="background:none;border:1px dashed var(--border);color:var(--muted);font-size:11px;font-weight:600;height:30px;padding:0 12px;border-radius:6px;cursor:pointer;margin-bottom:8px">+ measurement line</button>
+      ${_wOn?'':`<button onclick="addMeasLine(${i})" style="background:none;border:1px dashed var(--border);color:var(--muted);font-size:11px;font-weight:600;height:30px;padding:0 12px;border-radius:6px;cursor:pointer;margin-bottom:8px">+ measurement line</button>`}${_wOld?` <button onclick="_wlConvert(${i})" style="background:none;border:1px solid var(--blue);color:var(--blue);font-size:11px;font-weight:700;height:30px;padding:0 12px;border-radius:6px;cursor:pointer;margin-bottom:8px">🧱 Change to wall format</button>`:''}
       ${_lk?`<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);margin:2px 2px 0"><span>🔒 Unit &amp; rate locked to the agreed engagement</span>${isOwner()?`<span onclick="_labUnlock(${i})" style="color:var(--amber);font-weight:700;cursor:pointer">override</span>`:''}</div>`:(r._ovr?`<div style="font-size:10px;color:var(--amber);font-weight:700;margin:2px 2px 0">⚠ OVERRIDDEN — differs from the agreed rate <span onclick="_labRelock(${i})" style="text-decoration:underline;cursor:pointer;margin-left:6px">restore</span></div>`:'')}
       <div style="display:flex;gap:6px;align-items:center;border-top:1px solid var(--border);padding-top:8px;margin-bottom:6px">
         <div style="flex:0 0 auto"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Qty</div>
@@ -27114,7 +27671,7 @@ function renderDPRLabour(body){
     </div>
   </div>`;
 
-  const saveBtn=`<button onclick="saveLabEntry()" style="width:100%;background:var(--green);border:none;color:#06210f;font-size:15px;font-weight:800;padding:13px;border-radius:9px;cursor:pointer;margin-bottom:8px">${_labEditId?'UPDATE LABOUR':'SAVE LABOUR ENTRY'}</button>`
+  const saveBtn=`<button onclick="saveLabEntry()" style="width:100%;background:var(--green);border:none;color:#06210f;font-size:15px;font-weight:800;padding:13px;border-radius:9px;cursor:pointer;margin-bottom:8px">${(_wlMsg&&_wlMsg.form===_labPieceRows)?'SAVE AGAIN':(_labEditId?'UPDATE LABOUR':'SAVE LABOUR ENTRY')}</button>`
     ;
   const cancelEdit=_labEditId?`<button onclick="_labResetForm();_dprStep=2;renderDPRStep()" style="width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--muted);font-size:13px;padding:9px;border-radius:8px;cursor:pointer;margin-bottom:8px">Cancel edit</button>`:'';
 
@@ -27157,12 +27714,13 @@ function editLabEntry(id){
   _labPieceRows=(e.pieceRows||[]).map(r=>{
     let meas;
     if(Array.isArray(r.measurements)&&r.measurements.length){
-      meas=r.measurements.map(m=>({desc:m.desc||'',nos:m.nos||'',l:m.l||'',b:m.b||'',d:m.d||''}));
+      meas=r.measurements.map(m=>({desc:m.desc||'',nos:m.nos||'',l:m.l||'',b:m.b||'',d:m.d||'',..._wlKeep(m)}));
     } else {
       // old entry stored a typed qty — seed one measurement line as nos so total matches
       meas=[{nos:(r.qty!=null&&r.qty!=='')?String(r.qty):'',l:'',b:'',d:''}];
     }
-    return {boqItemId:r.boqItemId||'',gangId:e.gangId||'',unit:r.unit||'',measurements:meas,rate:r.rate,remark:r.remark||'',
+    return {_std:!_wlHas(meas), _remWas:r.remark||'',   // V102.78
+            boqItemId:r.boqItemId||'',gangId:e.gangId||'',unit:r.unit||'',measurements:meas,rate:r.rate,remark:r.remark||'',
             _linked:(r.linked!=null)?!!r.linked:undefined, _conv:(r.convPerBoqUnit!=null)?Number(r.convPerBoqUnit):undefined,
             _pend:r.ratePending===true,
             _fill:(r.ratePending===false&&r.rateFilledTs)?{by:r.rateFilledBy||'',name:r.rateFilledByName||'',ts:r.rateFilledTs,rate:Number(r.rate)||0}:null,
@@ -27203,13 +27761,15 @@ function editLabEntry(id){
     _labWageBoqId=''; _labWageRemark='';
   }
   _labAlloc=[];
-  _labEditId=id; _labShowToday=false; _labNewGang=false;
+  _labFormDpr=_curDPRId; _labEditId=id; _labEditStamp=_wlStamp(e); _labShowToday=false; _labNewGang=false;
   _dprStep=2; renderDPRStep();
 }
 
 function saveLabEntry(){
   _readLabInputs();
   const dpr=_curDPR(); if(!dpr){ alert('No DPR open'); return; }
+
+  if(!_wlGo && _wlTouches()){ _wlSaveDpr(); return; }   // V102.79: a wall is saved only after reading the latest entries (it comes back here)
 
   // ---- daily-wage rows: these belong to the wage block's gang (_labGangId) ----
   const rows=_labRows
@@ -27222,14 +27782,14 @@ function saveLabEntry(){
   const lines=_labPieceRows
     .map(r=>{
       const measurements=(r.measurements||[])
-        .map(m=>({desc:String(m.desc||'').trim(),nos:String(m.nos||'').trim(),l:String(m.l||'').trim(),b:String(m.b||'').trim(),d:String(m.d||'').trim()}))
+        .map(m=>({desc:String(m.desc||'').trim(),nos:String(m.nos||'').trim(),l:String(m.l||'').trim(),b:String(m.b||'').trim(),d:String(m.d||'').trim(),..._wlKeep(m)}))
         .filter(m=>m.desc||m.nos||m.l||m.b||m.d);
       const qty=_pieceQty({measurements});
       return {gangId:String(r.gangId||''), boqItemId:String(r.boqItemId||''), unit:String(r.unit||'').trim(),
               measurements, qty, rate:Number(r.rate)||0, remark:String(r.remark||'').trim(),
               linked:!!r._linked, convPerBoqUnit:Number(r._conv)||0, _pend:r._pend===true, _fill:r._fill||null, _orig:(r._orig!=null?Number(r._orig):null)};
     })
-    .filter(r=>r.boqItemId && r.qty>0 && (r.rate>0 || r._pend))   // V102.45: a pending site line is kept, never dropped
+    .filter(r=>r.boqItemId && (r.qty>0 || _wlHas(r.measurements)) && (r.rate>0 || r._pend))   // V102.45: a pending site line is kept, never dropped
     .map(r=>{ const o={...r, amount:Math.round(r.qty*r.rate*100)/100}; const pend=o._pend; delete o._pend; const fill=o._fill; delete o._fill; const orig=o._orig; delete o._orig;
       if(pend && !(o.rate>0)) o.ratePending=true;
       else if(pend){ o.ratePending=false; o.rateFilledBy=(sess&&sess.userId)||''; o.rateFilledByName=(sess&&sess.name)||''; o.rateFilledTs=Date.now(); }
@@ -27246,7 +27806,7 @@ function saveLabEntry(){
   // Caught explicitly here because the filter above would otherwise drop it without a word.
   const dedBust=_labPieceRows.filter(r=>{
     const ms=(r.measurements||[]).filter(m=>m.desc||m.nos||m.l||m.b||m.d);
-    if(!ms.length || !String(r.boqItemId||'')) return false;
+    if(!ms.length || !String(r.boqItemId||'') || _wlHas(ms)) return false;   // V102.78: walls have their own check
     return _pieceQty({measurements:ms})<=0;
   }).length;
   if(dedBust){
@@ -27280,7 +27840,7 @@ function saveLabEntry(){
     wrote.push(rec);
     _labSync(wrote);
     _labResetForm();
-    flash('LABOUR UPDATED!','\u20b9'+total.toLocaleString('en-IN'));
+    if(!_wlGo) flash('LABOUR UPDATED!','\u20b9'+total.toLocaleString('en-IN'));
     _dprStep=2; renderDPRStep();
     return;
   }
@@ -27309,7 +27869,7 @@ function saveLabEntry(){
   const grand=wrote.reduce((s,r)=>s+r.totalAmount,0);
   const n=wrote.length;
   _labResetForm();
-  flash(n>1?('LOGGED \u2014 '+n+' gangs'):'LABOUR LOGGED!','\u20b9'+grand.toLocaleString('en-IN'));
+  if(!_wlGo) flash(n>1?('LOGGED \u2014 '+n+' gangs'):'LABOUR LOGGED!','\u20b9'+grand.toLocaleString('en-IN'));
   _dprStep=2; renderDPRStep();
 }
 
@@ -27317,8 +27877,11 @@ function saveLabEntry(){
 // _fbWrite return value actually CHECKED. A silent false is what hid the gangLedger
 // and paverLabour rule rejections for months.
 function _labSync(recs){
+  if(_wlGo){ _wlWrites=recs.slice(); return; }   // V102.79: _wlSaveDpr sends them and waits for the answer
   recs.forEach(rec=>{
+    _labUnsent.add(rec.id);   // V102.79
     _fbWrite('dailyLabour/'+rec.id, rec).then(ok=>{
+      if(ok) _labUnsent.delete(rec.id);
       if(!ok){
         const g=_gang(rec.gangId);
         flash('NOT SAVED TO SERVER', (g?g.name:'Entry')+' \u2014 stored on this device only, check connection');
@@ -27332,9 +27895,12 @@ function _labSync(recs){
 function delLabEntry(id){
   if(!isOwner()){ alert('Only Owner can delete a labour entry'); return; }
   const e=(dailyLabour||[]).find(x=>x.id===id); if(!e) return;
+  if(_wlEntHas(e) && !_wlGo){ _wlDelFresh(id); return; }   // V102.79
+  { const wb=_wlLost(e,{},'d'); if(wb){ alert(wb); return; } }   // V102.78
   const g=_gang(e.gangId);
   const label=`${g?_esc(g.name):'(gang)'} · ₹${(Number(e.totalAmount)||0).toLocaleString('en-IN')}`;
   showConfirm(`Delete this labour entry?\n\n${label}\n\nThis cannot be undone.`,function(){
+    if(_wlEntHas(e)){ _wlDelNow(id); return; }   // V102.79
     dailyLabour=_dedup(dailyLabour||[]);
     _recordDeletion('dailyLabour',id);
     dailyLabour=(dailyLabour||[]).filter(x=>x.id!==id);
@@ -27432,6 +27998,7 @@ function importBoqJson(){
         amount:(it.amount!=null?parseFloat(it.amount):qty*rate)||0,
         category:String(it.category||''),
         ts:Date.now(),
+        ...(prior&&prior.wallPlan?{wallPlan:prior.wallPlan}:{}),   // V102.78: keep planned wall sizes
         ...(prior&&prior.measFormat?{measFormat:prior.measFormat}:{})   // V102.60: keep the Road setting
       });
     });
@@ -28605,7 +29172,7 @@ const FB_KEY = 'AIzaSyB44pKu7YTc-Q_6GLC3mlaEBPJm3d3odPc';
 // V102.18 SECURITY STEP 4: the shared master account (and its password) was REMOVED from the app.
 // Each device signs in with its own account (see 'Set up this device'). Old master sign-in passes are wiped below.
 try{ localStorage.removeItem('fb_auth'); localStorage.removeItem('fb_refresh'); }catch(e){}
-const APP_VERSION = 'V102.77'; // bump this on every deploy
+const APP_VERSION = 'V102.80'; // bump this on every deploy
 
 // All keys we sync to Firebase
 const FB_KEYS = ['users','fleet','disbs','readings','purchases','pumps','pumpFills','sites','drivers','musters','checklistTemplates','checklistRecords','trips','customers','materials','staff','staffMusters','pumpPayments','projects','boqItems','workEntries','subcontractors','subContracts','dailyReports','gangs','dailyLabour','royalty','materialInward','materialOutward','vendors','vendorTxns','paverLabour','gangLedger','rmcProd','siteWatch','machineRates'];
@@ -28627,12 +29194,14 @@ let fbAuthUid = null;
 // Reads fuellog/appVersion (a single string, a few bytes, publicly readable).
 // If published version != APP_VERSION → clear all SW caches + hard reload.
 // Called at login and piggybacked on the 30s online-check timer.
+const _wlHold=()=>!!_pd||_wlBusy||_ssKBusy||!!document.getElementById('pd-box');   // V102.80: a wall entry is being sent, waits, or its message is open
 async function checkAppVersion(){
   try {
     const r = await fetch(`${FB_URL}/fuellog/appVersion.json`);
     if(!r.ok) return;
     const published = await r.json(); // e.g. "V88"
     if(published && published !== APP_VERSION){
+      if(_wlHold()) return;   // V102.80: a restart now would lose that entry; asked again in 30 seconds
       // LOOP GUARD (V91): reload at most ONCE per distinct published value.
       // A device that is BEHIND reloads once, comes up to date, matches, done.
       // A device that is AHEAD (owner who just deployed but hasn't published yet)
@@ -28649,6 +29218,7 @@ async function checkAppVersion(){
         const keys = await caches.keys();
         await Promise.all(keys.map(k => caches.delete(k)));
       }
+      if(_wlHold()){ try{ localStorage.removeItem('fl_update_tried'); }catch(e){} return; }   // V102.80
       location.reload(true);
     } else {
       // In sync — clear the guard so a genuine future update can reload again.
@@ -29022,7 +29592,7 @@ function _frCompare(full, quick){
 async function _frRunCheck(oldCopy, fullMs, bg){
   const acc={b:0};
   let full;
-  try{ full=await _frGetJson('fuellog','',fullMs||30000,acc); }
+  try{ full=(fullMs==='wait') ? await _dlFull(acc) : await _frGetJson('fuellog','',fullMs||30000,acc); }   // V102.78: 'wait' = first open, keep going while data arrives
   catch(e){ const r={status:'fail', at:Date.now(), msg:'Full download did not finish ('+(e&&e.message||e)+')'}; _frSaveState({check:r}); _frReport(); return {full:null, result:r}; }
   if(!full || typeof full!=='object'){ const r={status:'fail', at:Date.now(), msg:'Firebase returned no data'}; _frSaveState({check:r}); return {full:null, result:r}; }
   const fullKB=Math.round(acc.b/1024);
@@ -29094,7 +29664,7 @@ async function _frLoad(src){
     const st=_frState();
     if(!copy){
       // No phone copy yet: FULL download for the screens; the copy is built from it.
-      const {full}=await _frRunCheck(copy, 12000, true);
+      const {full}=await _frRunCheck(copy, src==='start'?'wait':12000, true);
       return full || null;               // null -> old path tries the full download itself
     }
     const needCheck = _frDay(st.lastFullAt)!==_frDay();
@@ -29102,7 +29672,7 @@ async function _frLoad(src){
     try{ q=await _frQuickAssemble(copy, 10000); }
     catch(qe){
       // V102.19: quick refresh failed. First open of the day -> try the full download + check as before.
-      if(needCheck){ const {full}=await _frRunCheck(copy, 12000, true); return full || null; }
+      if(needCheck){ const {full}=await _frRunCheck(copy, src==='start'?'wait':12000, true); return full || null; }
       throw qe;
     }
     // V102.19 MORNING FIX: open with the small quick download; the daily self-check runs in the background.
@@ -29417,7 +29987,97 @@ window.sv = function(k, v){
 };
 
 // ── Initial sync on login ──
+// ═══ V102.78 FIRST DOWNLOAD: WAIT WHILE DATA ARRIVES, SAY HONESTLY WHEN IT DID NOT ═══
+// Before: 8-12 s limit, then the app showed ONLINE with empty or old lists, and a later edit could send a
+// whole old list over newer data. Now: it waits while data keeps coming; if it fails, a message stays in
+// front, no list is filled, nobody can sign in, and the send queue is not touched. Reads only.
+window._dataReady=false;                       // true only after the server's data has filled the lists
+const DL_STALL_MS=25000, DL_IDLE_MS=60000, DL_SIZE_KEY='fl7_dl_bytes';
+const DL_OLD_MS=1800000;                       // very old browsers only: they cannot show pieces, so 30 minutes is the limit there
+let _dlRun=0, _dlBusy=false, _dlTried=false, _dlErr='', _dlBytes=0, _dlT0=0, _dlPing=0, _dlTick=null;
+function _dlMB(b){ return (Math.round((Number(b)||0)/104857.6)/10).toFixed(1)+' MB'; }
+function _dlTotal(){ try{ return Number(localStorage.getItem(DL_SIZE_KEY))||0; }catch(e){ return 0; } }
+// A usable answer holds users, and at least one of vehicles or projects.
+function _dlGood(d){
+  const has=v=>!!v && typeof v==='object' && Object.values(v).some(x=>x && typeof x==='object');
+  return !!d && typeof d==='object' && !Array.isArray(d) && has(d.users) && (has(d.fleet) || has(d.projects));
+}
+async function _dlFull(acc){
+  _dlTried=true; _dlErr=''; _dlBytes=0;
+  let why='', stall=null, cap=null;            // no overall time limit: a slow but steady network may take as long as it needs
+  const ctrl=new AbortController();
+  const stop=w=>{ why=why||w; try{ ctrl.abort(); }catch(e){} };
+  const alive=()=>{ _dlPing=Date.now(); clearTimeout(stall); stall=setTimeout(()=>stop('stalled'), DL_STALL_MS); };
+  try{
+    let token=null;
+    for(let i=0; i<4 && !token; i++){          // slow network: the sign-in pass itself may need another try
+      if(i) await new Promise(r=>setTimeout(r,1500));
+      _dlPing=Date.now(); token=await fbGetAuth();
+      if(!token && !_devName()) break;
+    }
+    if(!token) throw new Error('sign-in');
+    alive();
+    const r=await fetch(FB_URL+'/fuellog.json?auth='+token, {signal:ctrl.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    let txt='';
+    if(r.body && r.body.getReader && typeof TextDecoder!=='undefined'){
+      const rd=r.body.getReader(), td=new TextDecoder('utf-8'), parts=[];
+      for(;;){
+        const x=await rd.read(); if(x.done) break;
+        alive(); _dlBytes+=x.value.length; parts.push(td.decode(x.value,{stream:true})); _dlPaint();
+      }
+      parts.push(td.decode()); txt=parts.join('');
+    } else {
+      clearTimeout(stall); _dlPing=Date.now()+DL_OLD_MS; cap=setTimeout(()=>stop('too long'), DL_OLD_MS); txt=await r.text(); _dlPing=Date.now(); _dlBytes=txt.length;
+    }
+    const data=JSON.parse(txt);                 // a cut-off answer fails here
+    if(!_dlGood(data)) throw new Error('empty');
+    if(acc) acc.b+=txt.length;
+    try{ localStorage.setItem(DL_SIZE_KEY, String(_dlBytes)); }catch(e){}
+    return data;
+  } catch(e){
+    _dlErr=why || (e && e.message) || 'failed';
+    throw new Error(_dlErr);
+  } finally { clearTimeout(stall); clearTimeout(cap); }
+}
+function _dlPaint(){
+  const bar=document.getElementById('dl-bar'), mb=document.getElementById('dl-mb'), sec=document.getElementById('dl-sec'), slow=document.getElementById('dl-slow');
+  if(!bar) return;
+  const s=Math.round((Date.now()-_dlT0)/1000), tot=_dlTotal();
+  if(sec) sec.textContent=s+' सेकंद';
+  if(mb) mb.textContent=_dlBytes ? _dlMB(_dlBytes)+' आले' : '';
+  if(slow) slow.style.visibility=s>=8?'visible':'hidden';
+  if(tot && _dlBytes){ bar.style.animation='none'; bar.style.marginLeft='0'; bar.style.width=Math.min(97, Math.round(_dlBytes*100/tot))+'%'; }
+}
+// why: 'net' (slow / no internet), 'auth' (no sign-in pass), 'refused' (server said no), 'empty' (answer without users), 'open' (data came, screens could not be filled)
+function _dlFail(why, note){
+  const old=document.getElementById('fb-fail-overlay'); if(old) old.remove();
+  const T={
+    net:['इंटरनेट हळू किंवा बंद आहे. सर्व्हरवरची माहिती तशीच आहे.','Internet is slow or off. The data on the server is unchanged.'],
+    auth:['या फोनचे साइन-इन झाले नाही. नेटवर्क तपासून पुन्हा दाबा. तरीही नाही तर ऑफिसला कळवा.','This phone could not sign in. Check the network and try again. If it still fails, tell the office.'],
+    refused:['सर्व्हरने माहिती दिली नाही. ऑफिसला कळवा.','The server did not give the data. Tell the office.'],
+    empty:['सर्व्हरकडून पूर्ण माहिती आली नाही. मालकाला कळवा.','The server did not send complete data. Tell the owner.'],
+    open:['माहिती आली, पण ॲप उघडले नाही. मालकाला कळवा.','The data came but the app could not open. Tell the owner.']
+  }[why];
+  const tot=_dlTotal();
+  const got=_dlBytes ? (tot>_dlBytes ? _dlMB(tot)+' पैकी '+_dlMB(_dlBytes)+' आले' : _dlMB(_dlBytes)+' आले') : '';
+  const o=document.createElement('div'); o.id='fb-fail-overlay';
+  o.setAttribute('role','alertdialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Data did not load');
+  o.style.cssText="position:fixed;inset:0;background:var(--bg);color:var(--white);z-index:99999;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:24px;box-sizing:border-box;font-family:'Noto Sans','Noto Sans Devanagari',sans-serif";
+  o.innerHTML=`<div style="width:100%;max-width:360px;margin:auto;display:flex;flex-direction:column;gap:22px;text-align:center">
+    <div style="font-family:var(--fh);font-size:28px;color:var(--amber)">FUELLOG</div>
+    <svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" aria-hidden="true" style="margin:0 auto"><path d="M8 26c14-13 34-13 48 0"/><path d="M18 37c8-7 20-7 28 0"/><path d="M32 49h.1"/><path d="M10 8l44 48"/></svg>
+    <div><div style="font-size:26px;line-height:1.35;font-weight:700">माहिती आली नाही</div><div style="font-size:16px;color:var(--muted);margin-top:4px">Data did not load</div></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-align:left"><div style="font-size:17px;line-height:1.55;font-weight:600">${T[0]}</div><div style="font-size:14px;line-height:1.5;color:var(--muted);margin-top:6px">${T[1]}</div></div>
+    <button id="dl-again" onclick="_dlAgain()" style="width:100%;min-height:64px;border:0;border-radius:14px;background:var(--amber);color:#111;font-family:inherit;font-size:20px;font-weight:700;line-height:1.3;cursor:pointer">पुन्हा प्रयत्न करा<br><span style="font-size:14px;font-weight:600">TRY AGAIN</span></button>
+    <div style="font-size:14px;line-height:1.5;color:var(--muted)">${why==='net'?'चांगले नेटवर्क असेल तिथे जाऊन पुन्हा दाबा.<br>':''}${got}${note?(got?'<br>':'')+_esc(note):''}</div>
+  </div>`;
+  document.body.appendChild(o);
+  try{ document.getElementById('dl-again').focus(); }catch(e){}
+}
+function _dlAgain(){ if(_dlBusy) return; const o=document.getElementById('fb-fail-overlay'); fbInit(); if(o) o.remove(); try{ checkAppVersion(); }catch(e){} }   // two taps start one download
 async function fbInit(){
+  if(_dlBusy) return;   // V102.78
   // WhatsApp internal browser check
   if(window.location.href.includes('content://com.whatsapp')){
     const loginScr=document.getElementById('scr-login');
@@ -29442,27 +30102,41 @@ async function fbInit(){
     overlay = document.createElement('div');
     overlay.id = 'fb-loading-overlay';
     overlay.style.cssText = 'position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px';
+    overlay.style.fontFamily="'Noto Sans','Noto Sans Devanagari',sans-serif";
     overlay.innerHTML = `
-      <div style="font-size:48px">⛽</div>
-      <div style="font-family:var(--fh);font-size:24px;color:var(--amber)">FUELLOG</div>
-      <div style="font-size:13px;color:var(--muted);font-weight:600">Connecting to server...</div>
-      <div style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--amber);border-radius:50%;animation:spin 1s linear infinite"></div>
-      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+      <div style="width:100%;max-width:360px;padding:0 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;text-align:center;color:var(--white)">
+      <div style="font-family:var(--fh);font-size:28px;color:var(--amber)">FUELLOG</div>
+      <div><div style="font-size:25px;line-height:1.35;font-weight:700">माहिती येत आहे…</div><div style="font-size:16px;color:var(--muted);margin-top:4px">Data is downloading</div></div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:18px">
+        <div style="height:12px;border-radius:6px;background:var(--bg3);overflow:hidden"><div id="dl-bar" style="width:30%;height:12px;border-radius:6px;background:var(--amber);animation:dlmove 1.4s ease-in-out infinite alternate"></div></div>
+        <div style="display:flex;justify-content:space-between;gap:12px;margin-top:12px;min-height:22px;font-size:16px;font-weight:600"><span id="dl-mb"></span><span id="dl-sec" style="color:var(--muted)"></span></div>
+      </div>
+      <div id="dl-slow" style="visibility:hidden"><div style="font-size:17px;line-height:1.5;font-weight:600">इंटरनेट हळू आहे. ॲप बंद करू नका.</div><div style="font-size:14px;color:var(--muted);margin-top:4px">Internet is slow. Keep the app open.</div></div>
+      </div>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}@keyframes dlmove{from{margin-left:0}to{margin-left:70%}}</style>`;
     document.body.appendChild(overlay);
   }
 
-  // Hard safety net — if overlay still showing after 20s, remove unconditionally
-  // Protects against any unforeseen hang on iOS Safari or slow networks
-  setTimeout(()=>{
-    const ol=document.getElementById('fb-loading-overlay');
-    if(ol){ console.warn('[fbInit] 20s safety timeout — forcing overlay removal'); ol.remove(); }
-  }, 20000);
+  // V102.78: this cover stays until the data has loaded or the 'did not load' screen is shown (it used to be
+  // taken away after 20 s, which let people into an empty app). Safety net for a hang: 60 s with no activity at all.
+  const run=++_dlRun; let failWhy='', failNote='';
+  window._dataReady=false; _dlBusy=true; _dlTried=false; _dlErr=''; _dlBytes=0; _dlT0=_dlPing=Date.now();
+  clearInterval(_dlTick);
+  _dlTick=setInterval(()=>{
+    _dlPaint();
+    if(Date.now()-_dlPing > DL_IDLE_MS){
+      clearInterval(_dlTick); _dlRun++; _dlBusy=false;      // the stuck attempt is given up: whatever it brings later is ignored
+      const ol=document.getElementById('fb-loading-overlay'); if(ol) ol.remove();
+      fbSetStatus('offline'); _dlFail('net');
+    }
+  }, 1000);
 
   fbSetStatus('syncing');
 
   try {
   // Get Firebase auth token first (V102.18: this device's own account only)
   await fbAuth();
+  if(run!==_dlRun) return;   // V102.78
   // V102.18: a device that is not set up downloads NOTHING - it only shows the 'Set up this device' screen.
   if(!_devName()){
     fbSetStatus('offline');
@@ -29471,23 +30145,25 @@ async function fbInit(){
     return;   // finally{} below removes the loading overlay
   }
 
-  // Try Firebase with 8 second timeout
   let data = null;
   // V102.15 STAGE 3: Fast Refresh (only on a phone where the owner switched it on). null = not used,
-  // and the unchanged full download below runs exactly as before.
+  // and the full download below runs. V102.78: if Fast Refresh already tried the full download, it is not tried twice.
   try { data = await _frLoad('start'); } catch(e){ data = null; }
-  if(!data) try {
-    const token = await fbGetAuth();
-    const authParam = token ? 'auth='+token : 'auth='+FB_KEY;
-    const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(), 8000);
-    const r = await fetch(`${FB_URL}/fuellog.json?${authParam}`, {signal: controller.signal});
-    clearTimeout(timeout);
-    if(r.ok) data = await r.json();
-    if(data) _frAfterFull(data);   // V102.15: refresh the phone copy if Fast Refresh is on (does nothing when off)
+  if(run!==_dlRun) return;
+  if(data && !_dlGood(data)) data = null;
+  if(!data && !_dlTried) try {
+    data = await _dlFull(null);
+    if(run===_dlRun) _frAfterFull(data);   // V102.15: refresh the phone copy if Fast Refresh is on (does nothing when off)
   } catch(e){ data = null; }
+  if(run!==_dlRun) return;
 
-  // Firebase responded (even null = empty DB = still online)
+  // V102.78: no usable data -> say so and stop. No list is filled from this phone's old copy.
+  if(!data){
+    fbSetStatus('offline');
+    failWhy = /^HTTP /.test(_dlErr) ? 'refused' : (_dlErr==='empty' ? 'empty' : (_dlErr==='sign-in' && navigator.onLine!==false ? 'auth' : 'net'));
+    failNote = /^HTTP /.test(_dlErr) ? _dlErr : '';
+    return;   // finally{} below takes the cover away and shows the message
+  }
   fbOnline = true;
   fbSetStatus('online');
 
@@ -29522,7 +30198,7 @@ async function fbInit(){
 
       // If Firebase returns null/empty for this key, prefer localStorage
       if(val === null || val === undefined){
-        try{ val = JSON.parse(localStorage.getItem(localKey)||'[]'); }
+        try{ val = JSON.parse(localStorage.getItem(localKey)||'[]') || []; }   // V102.78: a saved 'null' is an empty list
         catch(e){ val = []; }
       } else if(!Array.isArray(val) && typeof val === 'object'){
         const _beforeOV = Object.keys(val).length;
@@ -29631,67 +30307,28 @@ async function fbInit(){
     console.log('Loaded from Firebase — disbs:',disbs.length,'fleet:',fleet.length,'users:',users.length,'staff:',staff.length);
     // Only seed default materials if Firebase confirms none exist
     if(materials.length===0) _seedMaterials();
-  } else {
-    // Firebase unavailable — load from localStorage so session restore works
-    FB_KEYS.forEach(k=>{
-      const localKey=SK[k]||('fl7_'+k);
-      try{
-        const val=JSON.parse(localStorage.getItem(localKey)||'[]');
-        if(k==='users') users=val;
-        else if(k==='fleet') fleet=val;
-        else if(k==='drivers') drivers=val;
-        else if(k==='disbs') disbs=val;
-        else if(k==='readings') readings=val;
-        else if(k==='purchases') purchases=val;
-        else if(k==='pumps') pumps=val;
-        else if(k==='pumpFills') pumpFills=val;
-        else if(k==='sites') sites=val;
-        else if(k==='musters') musters=val;
-        else if(k==='checklistTemplates') checklistTemplates=val;
-        else if(k==='checklistRecords') checklistRecords=val;
-      else if(k==='trips'){ trips=_dedupTrips((val||[]).map(_normalizeTrip)); _migrateTripsShape(); _normalizeCementUnits(); }
-      else if(k==='customers') customers=val;
-      else if(k==='materials') materials=_dedup(val);
-      else if(k==='staff') staff=val;
-      else if(k==='staffMusters') staffMusters=val;
-      else if(k==='pumpPayments') pumpPayments=val;
-        else if(k==='projects') projects=val;
-        else if(k==='boqItems') boqItems=val;
-        else if(k==='workEntries') workEntries=(val||[]).filter(w=>w&&!w.deleted);   // V102.21
-        else if(k==='subcontractors') subcontractors=val;
-        else if(k==='subContracts') subContracts=val;
-        else if(k==='dailyReports') dailyReports=val;
-        else if(k==='royalty') royalty=val;
-        else if(k==='materialInward') materialInward=val;
-        else if(k==='materialOutward') materialOutward=val;
-        else if(k==='paverLabour') paverLabour=val;
-        else if(k==='rmcProd') rmcProd=val;
-        else if(k==='siteWatch') siteWatch=val;
-        else if(k==='machineRates') machineRates=val;   // V102.42
-        else if(k==='gangLedger') gangLedger=val;
-        else if(k==='gangs') gangs=val;
-        else if(k==='dailyLabour') dailyLabour=val;
-        else if(k==='vendors') vendors=val;
-        else if(k==='vendorTxns') vendorTxns=val;
-      }catch(e){}
-    });
-    // Seed only if localStorage also had no materials
-    if(materials.length===0) _seedMaterials();
   }
 
+  window._dataReady = true;   // V102.78
   // Remove loading overlay
   overlay.remove();
 
   } catch(e){
     console.error('[fbInit] unexpected error:', e);
+    if(run===_dlRun && !window._dataReady){ fbSetStatus('offline'); failWhy='open'; failNote='Code: '+String((e&&e.message)||e).slice(0,120); }   // V102.78: half-filled lists must not be used
   } finally {
-    // ALWAYS remove the overlay — even if something above threw
-    const ol = document.getElementById('fb-loading-overlay');
-    if(ol) ol.remove();
+    if(run===_dlRun){   // V102.78: an attempt that was given up must not touch the screen of a newer one
+      clearInterval(_dlTick); _dlBusy=false;
+      // ALWAYS remove the overlay — even if something above threw
+      const ol = document.getElementById('fb-loading-overlay');
+      if(ol) ol.remove();
+      if(failWhy) _dlFail(failWhy, failNote);
+    }
   }
+  if(!window._dataReady) return;   // V102.78: no sign-in and no earlier session without the server's data
 
   // Restore session if user was previously logged in
-  // This runs AFTER data is loaded (Firebase or localStorage) so validity check works
+  // This runs only after the server's data is loaded
   const savedSess = restoreSession();
   if(savedSess){
     const stillValid = savedSess.role === 'driver'
@@ -29858,53 +30495,19 @@ function backupData(){
   }).catch(function(){flash('BACKUP FAILED','Check internet connection');});
 }
 
-function restoreBackup(){
-  showConfirm('This will OVERWRITE all current data with the backup file. Continue?',function(){
-    var inp=document.createElement('input');
-    inp.type='file';inp.accept='.json';
-    inp.onchange=function(e){
-      var file=e.target.files[0];if(!file)return;
-      var reader=new FileReader();
-      reader.onload=function(ev){
-        try{
-          var backup=JSON.parse(ev.target.result);
-          if(!backup.data){alert('Invalid backup file.');return;}
-          var data=backup.data;
-          flash('RESTORING...','Importing data from backup');
-          var keys=Object.keys(data);
-          keys.forEach(function(k){
-            var val=Array.isArray(data[k])?data[k]:(data[k]?Object.values(data[k]):[]);
-            if(k==='users'){ users=val; _usersRestore(val); return; }   // V102.39
-            sv(k,val);
-            if(k==='users')users=val;
-            else if(k==='fleet')fleet=val;
-            else if(k==='disbs')disbs=val;
-            else if(k==='readings')readings=val;
-            else if(k==='purchases')purchases=val;
-            else if(k==='pumps')pumps=val;
-            else if(k==='pumpFills')pumpFills=val;
-            else if(k==='sites')sites=val;
-            else if(k==='drivers')drivers=val;
-            else if(k==='musters')musters=val;
-            else if(k==='checklistTemplates')checklistTemplates=val;
-            else if(k==='checklistRecords')checklistRecords=val;
-            else if(k==='trips'){trips=_dedupTrips((val||[]).map(_normalizeTrip)); _migrateTripsShape(); _normalizeCementUnits();}
-            else if(k==='customers')customers=val;
-            else if(k==='materials')materials=_dedup(val);
-            else if(k==='pumpPayments')pumpPayments=val;
-            else if(k==='vendors')vendors=val;
-            else if(k==='vendorTxns')vendorTxns=val;
-          });
-          setTimeout(function(){
-            flash('RESTORE DONE!','Disbs:'+disbs.length+' Fleet:'+fleet.length+' Users:'+users.length);
-            if(document.getElementById('scr-home').classList.contains('show'))renderHome();
-          },500);
-        }catch(err){alert('Error reading file: '+err.message);}
-      };
-      reader.readAsText(file);
-    };
-    inp.click();
-  },'Restore','RESTORE');
+// V102.78: Restore is LOCKED for everyone until it is rebuilt and rehearsed. This only shows a message; it reads and writes nothing.
+function restoreLocked(){
+  const old=document.getElementById('restore-locked-ov'); if(old) old.remove();
+  const o=document.createElement('div'); o.id='restore-locked-ov';
+  o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Restore is locked');
+  o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;width:100%;max-width:360px;color:var(--white)">
+    <div style="font-size:20px;font-weight:700;margin-bottom:10px">Restore is locked</div>
+    <div style="font-size:16px;line-height:1.5;margin-bottom:10px">It can damage live data, so it is switched off for now. Your data has not been changed.</div>
+    <div style="font-size:16px;line-height:1.5;margin-bottom:16px">Keep taking backups. If data is ever lost, stop all entries and do not try to fix it from a phone.</div>
+    <button onclick="document.getElementById('restore-locked-ov').remove()" style="width:100%;min-height:48px;border:0;border-radius:10px;background:var(--amber);color:#111;font-size:16px;font-weight:700;cursor:pointer">OK</button>
+  </div>`;
+  document.body.appendChild(o);
 }
 
 function confirmLogout(){
@@ -30078,72 +30681,9 @@ setInterval(async()=>{
   }
 }, 60000);
 
-// ── Secret URL Owner PIN Reset ──
-// Usage: https://yourapp.url/?reset=SECRETKEY
-// Secret key is: chiddarwar2024reset
-(function checkSecretReset(){
-  const params = new URLSearchParams(window.location.search);
-  const key = params.get('reset');
-  if(!key) return;
-  if(key !== 'chiddarwar2024reset'){
-    alert('Invalid reset key.');
-    window.history.replaceState({}, '', window.location.pathname);
-    return;
-  }
-  // Valid key — show PIN reset screen
-  window.history.replaceState({}, '', window.location.pathname);
-  document.addEventListener('DOMContentLoaded', ()=>{}, false);
-  const resetUI = ()=>{
-    const scr = document.getElementById('scr-login');
-    if(!scr) return;
-    scr.innerHTML = `
-      <div class="login-hdr">
-        <div class="login-logo">⛽ FUELLOG</div>
-        <div class="login-co">Owner PIN Reset</div>
-      </div>
-      <div style="padding:20px 16px">
-        <div style="background:rgba(255,61,61,.08);border:1.5px solid var(--red);border-radius:12px;
-          padding:16px;margin-bottom:16px;font-size:12px;color:var(--muted);font-weight:600">
-          ⚠️ This will reset the Owner PIN. Only use if locked out.
-        </div>
-        <div class="f-field"><label class="f-lbl">Owner Name (must match exactly)</label>
-          <input class="f-inp" id="rst-name" placeholder="Your owner name" type="text"></div>
-        <div class="f-field"><label class="f-lbl">New PIN</label>
-          <input class="f-inp" id="rst-pin1" placeholder="New 4-digit PIN" type="password"
-            inputmode="numeric" maxlength="4"></div>
-        <div class="f-field"><label class="f-lbl">Confirm New PIN</label>
-          <input class="f-inp" id="rst-pin2" placeholder="Repeat PIN" type="password"
-            inputmode="numeric" maxlength="4"></div>
-        <button class="big-btn bb-amber bb-full" style="margin-top:8px;height:54px"
-          onclick="doOwnerReset()">🔑 RESET OWNER PIN</button>
-      </div>`;
-  };
-  // Run after DOM ready
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', resetUI);
-  else setTimeout(resetUI, 100);
-})();
-
-function doOwnerReset(){
-  const name = document.getElementById('rst-name')?.value.trim();
-  const pin1 = document.getElementById('rst-pin1')?.value.trim();
-  const pin2 = document.getElementById('rst-pin2')?.value.trim();
-  if(!name){alert('Enter owner name');return;}
-  if(pin1.length!==4||isNaN(Number(pin1))){alert('PIN must be 4 digits');return;}
-  if(pin1!==pin2){alert('PINs do not match');return;}
-  const owner = users.find(u=>u.role==='owner'&&u.name.toLowerCase()===name.toLowerCase());
-  if(!owner){alert('No owner found with that name. Check spelling.');return;}
-  const idx = users.findIndex(u=>u.id===owner.id);
-  const _before=users[idx];
-  users[idx]={...users[idx],pin:pin1};
-  // V102.39: only the owner's PIN is sent; a failed reset is said plainly and undone on this device
-  const _fail=()=>{ const j=users.findIndex(u=>u.id===owner.id); if(j!==-1) users[j]=_before; _usersLocal();
-    alert('⚠️ PIN NOT RESET\n\nThe server did not accept the new PIN (internet?). Your old PIN still works. Try again.'); };
-  _userSave('patch', owner.id, {pin:pin1}).then(ok=>{
-    if(!ok){ _fail(); return; }
-    alert('✅ PIN reset successful! You can now log in with your new PIN.');
-    location.reload();
-  }).catch(_fail);
-}
+// V102.78: the owner-PIN reset page is removed. An old reset link opens the normal sign-in; only the address is cleaned.
+// A forgotten owner PIN: the other owner sets a new one in Users > Edit.
+try{ if(/[?&]reset=/.test(window.location.search)) window.history.replaceState({}, '', window.location.pathname); }catch(e){}
 
 // fbInit() called from index.html
 
