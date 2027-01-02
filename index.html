@@ -1,3 +1,4 @@
+<!-- FuelLog PWA | Version: V102.83 | Date: 2027-01-02 | V102.83: LABOUR CONTRACTORS - contractor first, then all his projects; one balance per contractor and one payment for all his sites (no project asked); by-project view shows only what was earned there; an admin's back-dated contractor payment now comes to the owner's approval list and counts only after approval; deleting a contractor payment waits for the server. Old records are not changed. -->
 <!-- FuelLog PWA | Version: V102.82 | Date: 2026-12-30 | V102.82: 'Saved means saved' - trips, purchase bills, material out, opening stock, store edits and contractor / vendor / pump / paver gang payments are sent once, confirmed by the server, and checked and finished by themselves after a dropped network. -->
 <!-- FuelLog PWA | Version: V102.81 | Date: 2026-12-30 | V102.81: 'Check this number' - before a vendor bill line or a customer sale is saved, FuelLog asks once if the quantity or rate looks wrong against earlier entries (never blocks, saves nothing new); same warning on the owner's approval card; right wording on an old linked labour line; two rare 'deleted wall entry comes back' cases. | V102.80: four small wall fixes after checker 4 (notes marked V102.80): a failed change of wage item or remark is sent again; a deleted wall entry cannot come back from a waiting phone; no automatic restart while a wall entry waits; one line of help under 'Open FuelLog again'. V102.79 was never published. | V102.79: joins two separate builds made on V102.77, both first numbered V102.78, nothing new added. (1) SAFETY: owner-PIN reset page removed, Restore locked, first download waits and says honestly when data did not load. (2) WALL FORMAT (brickwork): BOQ item set to Wall 9" / Wall 4"; Work Done asks wall no., full length, height reached from the floor, RCC column and each door/window; saved as ordinary measurement lines inside dailyLabour, planned sizes on the BOQ item (wallPlan). Code notes marked V102.78 belong to one of these two. (3) WALL FIXES after checker 1 (notes marked V102.79): latest entries are read from the server before a wall is saved or deleted; old and new amounts shown when an old line is changed to walls; next entry to update is named after a correction; contractor account warns when wall heights do not follow; rates pending converts the agreed rate to the unit of the line; no wall money on the site supervisor copy of the DPR PDF. -->
 <!-- FuelLog PWA | Version: V102.77 | Date: 2026-12-22 | V102.77: Download for ERP — party sales in the Material issue file (owner switch per store, ERP party names, doubtful sales, check after upload) -->
@@ -160,6 +161,23 @@ body{font-family:var(--fb);color:var(--white);touch-action:manipulation}
 .act-arr{font-size:20px;color:var(--border2);flex-shrink:0}
 .act-lock{font-size:15px;flex-shrink:0;color:var(--muted2)}
 /* BOTTOM NAV */
+.gl-tab{min-height:44px;border:none;border-radius:9px;background:transparent;color:#c4c4cc;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}.gl-tab.on{background:var(--bg2);color:var(--white);font-weight:700}
+[data-theme="light"] .gl-tab{color:#4B5563}[data-theme="light"] .gl-tab.on{color:var(--white)}
+.gl3{--mt:#b4b4bc;--ln:#8FB4F5;--rd:#ff6b6b;--gn:#35d07f;--am:#ffb300;--sm:#1d2a40;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45;color:var(--white);padding-bottom:90px;font-variant-numeric:tabular-nums}
+[data-theme="light"] .gl3{--mt:#55575f;--ln:#1F4E9C;--rd:#B42318;--gn:#166534;--am:#8A4B00;--sm:#E8EFFB}
+.gl3 h2{margin:6px 0 0;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.gl3 .m{font-size:13px;color:var(--mt);font-weight:400}
+.gl3 .red{color:var(--rd)}.gl3 .grn{color:var(--gn)}.gl3 .amb{color:var(--am);font-size:13px;font-weight:600}.gl3 .ln{color:var(--ln);font-weight:600}
+.gl3 .tag{font-size:12px;font-weight:600;color:var(--mt);border:1px solid var(--border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.gl3 .c{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;font-size:14px;color:var(--white)}.gl3 button.c{cursor:pointer}.gl3 .c.off{background:var(--bg3)}
+.gl3 .c b{font-size:16px}.gl3 .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.gl3 .r>:last-child{white-space:nowrap}
+.gl3 .sum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--sm);border-radius:12px;padding:12px 16px}.gl3 .sum b{font-size:21px;white-space:nowrap}
+.gl3 .li{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:64px;padding:12px 16px;background:none;border:none;border-top:1px solid var(--border);font:inherit;color:inherit;text-align:left;cursor:pointer}.gl3 .li:first-child{border-top:none}
+.gl3 .nm,.gl3 .am{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.gl3 .am{align-items:flex-end;flex-shrink:0;white-space:nowrap}
+.gl3 .pl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}.gl3 .pl:first-child{border-top:none}
+.gl3 .pb{min-height:52px;border:none;border-radius:12px;background:#1F4E9C;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px}
+.gl3 .sb{min-height:46px;width:100%;border:1px solid var(--ln);border-radius:12px;background:transparent;color:var(--ln);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:6px 10px}
+.gl3 .del{min-height:36px;padding:0 0 0 12px;border:none;background:none;color:var(--rd);font:inherit;font-size:13px;cursor:pointer}.gl3 summary{min-height:36px;display:flex;align-items:center;color:var(--ln);font-weight:600;cursor:pointer}
+.gl-md{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--white);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0}.gl-md.on{background:#1F4E9C;border-color:#1F4E9C;color:#fff}
 .ss2{--bg:#FFFFFF;--bg2:#FFFFFF;--bg3:#EEF1F5;--white:#111827;--muted:#5B6472;--border:#D5DAE1;background:#F5F6F8;color:#111827;font-family:'Noto Sans','Noto Sans Devanagari',sans-serif;min-height:100%;font-variant-numeric:tabular-nums}
 .ss2:empty{min-height:0}   /* V102.43a: site supervisor screens, light corporate look in every theme */
 .ss2 button,.ss2 input{font-family:inherit}
@@ -1474,11 +1492,14 @@ input[type=file]{display:none}
 <!-- ═══ PAVER PLANT — daily block production/stock ═══ -->
 <div class="screen" id="scr-gang-ledger">
   <div class="topbar">
-    <button class="tb-back" onclick="show('scr-home');bnavTab('more')">‹</button>
+    <button class="tb-back" onclick="_glBack()" aria-label="Back">‹</button>
     <div><div class="tb-title">👷 LABOUR CONTRACTORS</div><div class="tb-sub" id="gl-sub"></div></div>
   </div>
-  <div style="padding:8px 12px 4px;flex-shrink:0">
-    <select class="f-inp" id="gl-proj" onchange="_glSetProj(this.value)" style="background:var(--bg3);color:var(--white)"></select>
+  <div id="gl-top" style="padding:10px 12px 4px;flex-shrink:0">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg4);margin-bottom:8px">
+      <button type="button" class="gl-tab" id="gl-tab-con" onclick="_glSetTab('con')">By contractor</button><button type="button" class="gl-tab" id="gl-tab-proj" onclick="_glSetTab('proj')">By project</button></div>
+    <div id="gl-q-wrap"><input class="f-inp" id="gl-q" type="search" placeholder="Search name or phone" aria-label="Search contractor" autocomplete="off" oninput="_glQ=this.value;renderGangLedger()"></div>
+    <select class="f-inp" id="gl-proj" aria-label="Project" onchange="_glSetProj(this.value)" style="background:var(--bg3);color:var(--white)"></select>
   </div>
   <div id="gl-body" style="overflow-y:auto;flex:1;padding:6px 12px 12px"></div>
 </div>
@@ -2677,7 +2698,8 @@ const BD_COLLS={
   musters:{label:'Fleet muster',icon:'📋',arr:()=>musters},
   materialInward:{label:'Store GRN (in)',icon:'📥',arr:()=>materialInward},
   materialOutward:{label:'Store issue (out)',icon:'📤',arr:()=>materialOutward},
-  dailyReports:{label:'DPR',icon:'📝',arr:()=>dailyReports}
+  dailyReports:{label:'DPR',icon:'📝',arr:()=>dailyReports},
+  gangLedger:{label:'Contractor payment',icon:'💵',arr:()=>gangLedger}   // V102.83: was stamped but never listed, so nobody could approve it
 };
 // V99.58: a pending backdated entry must NOT move any number until the owner approves it.
 // _appr(arr) strips pendingApproval records; applied at every aggregation chokepoint so
@@ -2723,6 +2745,7 @@ function _bdDesc(coll, r){
     if(coll==='musters')   return (r.vehicleName||'Vehicle')+' · '+(r.status||'');
     if(coll==='materialInward'||coll==='materialOutward')
       return (typeof _storeDispName==='function'?_storeDispName(r):(r.materialName||'Material'))+' · '+(r.qty||0)+' '+(r.unit||'');
+    if(coll==='gangLedger') return _glName(r.gangId)+' · '+_glRs(r.amount)+(r.payMode?(' · '+_glMode(r.payMode)):'');   // V102.83
     if(coll==='dailyReports') return 'DPR · '+(r.siteName||r.projectName||'');
   }catch(e){}
   return r.id||'';
@@ -2735,9 +2758,10 @@ async function bdApprove(coll,id){
   if(idx<0){alert('Entry not found');return;}
   const r=arr[idx];
   if(!r.pendingApproval){alert('This entry is not pending approval');return;}
-  if(!confirm('APPROVE BACKDATED ENTRY\n\n'+cfg.label+'\nDate: '+fmtD(r.date)+'\n'+_bdDesc(coll,r)+'\n\nEntered by: '+(r.loggedByName||r.markedByName||r.enteredByName||'?')+'\n\nOnce approved this counts toward all balances and reports.')) return;
-  arr[idx]={...r, pendingApproval:false, approvedBy:sess.userId, approvedByName:sess.name, approvedAt:Date.now()};
-  await _fbWrite(coll+'/'+id, arr[idx]);
+  if(!confirm('APPROVE BACKDATED ENTRY\n\n'+cfg.label+'\nDate: '+fmtD(r.date)+'\n'+_bdDesc(coll,r)+'\n\nEntered by: '+(r.loggedByName||r.markedByName||r.enteredByName||r.byName||'?')+'\n\nOnce approved this counts toward all balances and reports.')) return;
+  const okd={...r, pendingApproval:false, approvedBy:sess.userId, approvedByName:sess.name, approvedAt:Date.now()};
+  if(coll==='gangLedger'){ if(_svBusy()) return; if(await _svSend({rows:[['Approve payment',_glRs(r.amount)],['To',_glName(r.gangId)]], act:1, steps:[[_svEdit(coll,okd,r)]]})!=='ok'){ if(typeof renderAuditLog==='function') renderAuditLog(); return; } }   // V102.83: counts only when the server has it
+  else { arr[idx]=okd; await _fbWrite(coll+'/'+id, arr[idx]); }
   flash('✅ APPROVED', cfg.label+' approved');
   if(typeof renderAuditLog==='function') renderAuditLog();
   renderHomePendingPill();
@@ -2750,10 +2774,12 @@ async function bdReject(coll,id){
   if(idx<0){alert('Entry not found');return;}
   const r=arr[idx];
   if(!r.pendingApproval){alert('This entry is not pending approval');return;}
-  if(!confirm('REJECT & DELETE\n\n'+cfg.label+'\nDate: '+fmtD(r.date)+'\n'+_bdDesc(coll,r)+'\nEntered by: '+(r.loggedByName||'?')+'\n\nThis permanently removes the entry. Continue?')) return;
+  if(!confirm('REJECT & DELETE\n\n'+cfg.label+'\nDate: '+fmtD(r.date)+'\n'+_bdDesc(coll,r)+'\nEntered by: '+(r.loggedByName||r.byName||'?')+'\n\nThis permanently removes the entry. Continue?')) return;
+  if(coll==='gangLedger'){ if(_svBusy()) return; if(await _svSend({rows:[['Reject payment',_glRs(r.amount)],['To',_glName(r.gangId)]], act:1, steps:[[_svDelIf(coll,r)]]})!=='ok'){ if(typeof renderAuditLog==='function') renderAuditLog(); return; } }   // V102.83
+  else {
   arr.splice(idx,1);
   _recordDeletion(coll,id);   // tombstone — prevents merge-resurrection (V99.51 lesson)
-  await _fbDelete(coll,id);
+  await _fbDelete(coll,id); }
   flash('❌ REJECTED','Entry rejected and removed');
   if(typeof renderAuditLog==='function') renderAuditLog();
   renderHomePendingPill();
@@ -6474,7 +6500,7 @@ function renderMoreTab(el){
       <div class="act-ico">👁</div><div class="act-txt"><div class="act-title">SITE WATCH</div><div class="act-desc">Money spent at a site with no BOQ progress to show for it</div></div><div class="act-arr">›</div>
     </div>`:''}
     ${_canProj()?`<div class="act" onclick="openGangLedger()">
-      <div class="act-ico">👷</div><div class="act-txt"><div class="act-title">LABOUR CONTRACTORS</div><div class="act-desc">Work done vs payments · rates · site-wise balance</div></div><div class="act-arr">›</div>
+      <div class="act-ico">👷</div><div class="act-txt"><div class="act-title">LABOUR CONTRACTORS</div><div class="act-desc">Each contractor's balance · all his sites · rates · payments</div></div><div class="act-arr">›</div>
     </div>`:''}`:''}
     ${isOwner()||isAdmin()||isManager()?`
     <div class="sec-lbl">Tracking & Review</div>
@@ -7720,6 +7746,7 @@ const _SV_L={trips:[()=>trips,a=>{trips=a;}], royalty:[()=>royalty,a=>{royalty=a
   vendorTxns:[()=>vendorTxns,a=>{vendorTxns=a;}], gangLedger:[()=>gangLedger,a=>{gangLedger=a;}], pumpPayments:[()=>pumpPayments,a=>{pumpPayments=a;}], paverLabour:[()=>paverLabour,a=>{paverLabour=a;}]};
 // jobs. over: rebuilt from its parent on every save, so it is simply written again. base: an edit, sent only if the server still has what was opened here.
 const _svNew=(coll,rec)=>({coll,id:rec.id,rec}), _svOver=(coll,rec)=>({coll,id:rec.id,rec,over:true}), _svDel=(coll,id)=>({coll,id,del:true});
+const _svDelIf=(coll,was)=>({coll,id:was.id,del:true,base:_svKey(coll,was)});   // V102.83: deleted only if the server still has it exactly as this phone shows it
 const _svEdit=(coll,rec,was)=>({coll,id:rec.id,rec,base:typeof was==='string'?was:_svKey(coll,was)});
 // the same record whichever side it comes from: the server drops empty values and adds its own clock
 function _svClean(x){ if(Array.isArray(x)){ const a=x.map(_svClean).filter(v=>v!==undefined); return a.length?a:undefined; }
@@ -7742,7 +7769,7 @@ async function _svOwn(j){ for(let i=0;i<80&&(window._fbOut||new Map()).get(j.col
 async function _svLook(j){   // 'send' | 'done' | 'gone' | 'changed' | 'refused' | 'wait'
   if(j.base!==undefined) await _svOwn(j);
   const v=await _pdLim(_ssGet(j.coll+'/'+j.id),15000); if(v===undefined) return 'wait';
-  if(j.del){ if(v) return 'send'; await _pdLim(_fbLogDeletion(j.coll,j.id),9000); return 'done'; }
+  if(j.del){ if(v) return j.base!==undefined&&_svKey(j.coll,v)!==j.base?'changed':'send'; await _pdLim(_fbLogDeletion(j.coll,j.id),9000); return 'done'; }
   if(v){ const k=_svKey(j.coll,v); if(k===_svKey(j.coll,j.rec)) return 'done';
     if(j.base!==undefined) return k===j.base?'send':'changed';
     if(j.over){   // its entry is known to be as we saved it: same goods and money = the line on the server stays (approved, issued since); else it is the older line
@@ -7783,7 +7810,7 @@ async function _svSend(o){   // o = {rows:[[label,text]], steps:[[job]]}; a step
     if(done.length===all.length){ if(!sess) _svOut(); return 'ok'; }
     const r=done.length?'part':(['changed','gone'].find(s=>all.some(j=>j.st===s))||'no');
     if(r==='gone'){ all.filter(j=>j.st==='gone').forEach(j=>{ const L=_SV_L[j.coll]; L[1]((L[0]()||[]).filter(x=>x&&x.id!==j.id)); }); }
-    await new Promise(ok=>{ S.go=ok; _svPaint(r,{a:done.length,b:all.length}); });
+    await new Promise(ok=>{ S.go=ok; _svPaint(r==='no'&&o.act?'noact':r,{a:done.length,b:all.length}); });
     if(!sess) _svOut(); return r;
   } finally { _sv=null; const b=document.getElementById('sv-box'); if(b) b.remove(); } }
 const _svOut=()=>location.reload();   // signed out while the box was open: back to the sign-in screen
@@ -7793,12 +7820,14 @@ window.addEventListener('online',()=>{ if(_sv&&_sv.at&&!_sv.busy&&_sv.go) _sv.at
 const _SV_T={ save:['जतन होत आहे…','Saving…','पुन्हा दाबू नका. ॲप बंद करू नका.','Do not tap again. Keep the app open.'],
   check:['नोंद तपासत आहे','Checking your entry','जतन करताना नेटवर्क गेले. ही नोंद पुन्हा करू नका.','The network dropped while saving. Do not enter it again.'],
   no:['ही नोंद जतन झाली नाही','This entry was not saved','सर्व्हरने ही नोंद घेतली नाही. मालकांना कळवा.','The server did not accept it. Tell the owner.'],
+  noact:['हा बदल झाला नाही','This change was not made','सर्व्हरने तो स्वीकारला नाही. नोंद आधी होती तशीच आहे.','The server did not accept it. The entry is as it was before.'],
   part:['नोंद अर्धवट जतन झाली','Only a part was saved','{b} पैकी {a} भाग जतन झाले. ही नोंद पुन्हा करू नका. मालकांना कळवा.','{a} of {b} parts were saved. Do not enter it again. Tell the owner.'],
   changed:['ही नोंद दुसऱ्या फोनवर बदलली आहे','This entry was changed on another phone','तुमचा बदल जतन झाला नाही. ⟳ Refresh दाबा आणि नोंद पुन्हा उघडा.','Your change was not saved. Tap ⟳ Refresh and open the entry again.'],
   gone:['ही नोंद दुसऱ्या फोनवर काढली आहे','This entry was deleted on another phone','ती पुन्हा जतन केली नाही.','It was not saved again.'],
   late:['जतन झाले, पण दुसऱ्या फोनवर बदलले','Saved, then changed on another phone','दुसऱ्या फोनवरचा बदल ठेवला आहे. FuelLog पुन्हा उघडा आणि नोंद तपासा.','The other phone\'s change is kept. Open FuelLog again and check the entry.'],
   gone2:['ही नोंद दुसऱ्या फोनवर काढली आहे','This entry was deleted on another phone','ती पुन्हा जतन केली नाही. FuelLog पुन्हा उघडा.','It was not saved again. Open FuelLog again.'],
-  twin:['ही नोंद आधीच जतन झाली आहे','This entry is already saved','हे दुसरे, वेगळे सामान आहे का?','Is this a second, separate load?'] };
+  twin:['ही नोंद आधीच जतन झाली आहे','This entry is already saved','हे दुसरे, वेगळे सामान आहे का?','Is this a second, separate load?'],
+  twinp:['हे पेमेंट आधीच नोंदले आहे','This payment is already recorded','हे दुसरे, वेगळे पेमेंट आहे का?','Is this a second, separate payment?'] };
 const _svBtn=(id,t,main)=>`<button type="button" id="${id}" style="width:100%;min-height:${main?54:48}px;border-radius:12px;border:${main?'none':'1px solid #8d8f99'};background:${main?'#17324d':'#ffffff'};color:${main?'#ffffff':'#17181c'};font-family:inherit;font-size:${main?17:15}px;font-weight:700;padding:8px 10px;cursor:pointer">${t}</button>`;
 function _svBox(k,rows,extra,btns,a){ const old=document.getElementById('sv-box'); if(old) old.remove();
   const T=_SV_T[k].map(t=>a?t.replace('{a}',a.a).replace('{b}',a.b):t), o=document.createElement('div'); o.id='sv-box'; o.setAttribute('role','alertdialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label',T[1]);
@@ -7820,10 +7849,10 @@ function _svPaint(k,a){ const S=_sv;
 const _svRecent=(l,f)=>{ const now=Date.now(); return (l||[]).filter(r=>r&&!r.deleted&&Number(r.ts)>now-900000&&Number(r.ts)<=now+60000&&f(r)); };
 const _svGroups=(l,k)=>{ const g={}; l.forEach(r=>{ const i=r[k]; if(i) (g[i]=g[i]||[]).push(r); }); return Object.values(g); };
 const _svWho=r=>({ts:Number(r.ts),by:r.loggedByName||r.enteredByName||''});
-async function _svTwin(find,rows){
+async function _svTwin(find,rows,k){   // V102.83: k='twinp' asks about a payment, of any age
   let t=null; try{ t=find(); }catch(e){ console.warn('[same entry]',e); } if(!t) return true;   // a fault here must never stop a save
   _svQ=true; try{ return await new Promise(ok=>{
-    _svBox('twin',[['Saved at',new Date(t.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+(t.by?', '+t.by:'')]].concat(rows),'',_svBtn('sv-n','नाही, पुन्हा जतन करू नका · No, do not save again',1)+_svBtn('sv-y','हो, दुसरी नोंद जतन करा · Yes, save a second entry'));
+    _svBox(k||'twin',[['Saved at',(k?new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', ':'')+new Date(t.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+(t.by?', '+t.by:'')]].concat(rows),'',_svBtn('sv-n','नाही, पुन्हा जतन करू नका · No, do not save again',1)+_svBtn('sv-y','हो, दुसरी नोंद जतन करा · Yes, save a second entry'));
     const end=v=>{ const b=document.getElementById('sv-box'); if(b) b.remove(); ok(v); }, t0=_svNow(), late=()=>_svNow()-t0>=600;   // the tap that opened it does not answer it
     document.getElementById('sv-n').onclick=()=>{ if(late()) end(false); }; document.getElementById('sv-y').onclick=()=>{ if(late()) end(true); }; }); } finally { _svQ=false; } }
 function _svTwinOut(recs){ const s=l=>{ const r=l[0]; return JSON.stringify([r.date,r.projectId,r.outReason,r.toSiteId||'',r.machineId||'',r.customerId||'',r.boqItemId||'',l.map(x=>x.materialId+'|'+(Number(x.qty)||0)).sort()]); }, me=s(recs);
@@ -9837,6 +9866,7 @@ function _bdPendingPanelHTML(){
       if(kind==='mat'){ const m=(materials||[]).find(x=>x.id===id); return m?m.name:null; }
       if(kind==='cust'){ const c=(customers||[]).find(x=>x.id===id); return c?c.name:null; }
       if(kind==='drv'){ const d=(drivers||[]).find(x=>x.id===id); return d?d.name:null; }
+      if(kind==='gang') return _glName(id);   // V102.83
       if(kind==='user'){ const u=(users||[]).find(x=>x.id===id); return u?u.name:null; }
     }catch(e){} return null; };
     // map each id-field to (readable label, resolver). If resolved, we show the NAME and skip the raw id row.
@@ -9845,9 +9875,9 @@ function _bdPendingPanelHTML(){
       driverId:['Driver','drv'], fromSiteId:['From','site'], toSiteId:['To','site'],
       siteId:['Site','site'], projectId:['Location','site'], loggedBy:['Entered by','user'],
       enteredBy:['Entered by','user'], markedBy:['Marked by','user'], approvedBy:['Approved by','user'],
-      editedBy:['Edited by','user']
+      editedBy:['Edited by','user'], gangId:['Contractor','gang'], by:['Entered by','user']
     };
-    const hideAlways=new Set(['id','ts','pendingApproval','approvalReason','approvedAt','autoTrip','tripId','_payments','loggedByName','markedByName','enteredByName','editedByName','driverName','vehicleName','materialName','customerName']);
+    const hideAlways=new Set([...(coll==='gangLedger'?['type','allSites','byName','_srvAt']:[]),'id','ts','pendingApproval','approvalReason','approvedAt','autoTrip','tripId','_payments','loggedByName','markedByName','enteredByName','editedByName','driverName','vehicleName','materialName','customerName']);
     const moneyKeys=new Set(['amount','rate','subtotal','cost','gstAmount','amountPaid','driverIncentive','incentive','advance']);
     const rowsHtml=[];
     const seen=new Set();
@@ -9877,7 +9907,7 @@ function _bdPendingPanelHTML(){
         <span style=\"font-size:19px;flex-shrink:0\">${cfg.icon}</span>
         <div style=\"flex:1;min-width:0\">
           <div style=\"font-family:var(--fh);font-size:12.5px;color:var(--white)\">${_esc(cfg.label)} · ${_esc(_bdDesc(coll,rec))}</div>
-          <div style=\"font-size:11px;color:var(--muted);margin-top:2px\">${fmtD(rec.date)} · by ${_esc(rec.loggedByName||rec.markedByName||rec.enteredByName||'?')} · <span style=\"color:var(--amber)\">tap for full detail</span></div>${_ckCard(coll,rec)}
+          <div style=\"font-size:11px;color:var(--muted);margin-top:2px\">${fmtD(rec.date)} · by ${_esc(rec.loggedByName||rec.markedByName||rec.enteredByName||rec.byName||'?')} · <span style=\"color:var(--amber)\">tap for full detail</span></div>${_ckCard(coll,rec)}
         </div>
       </div>
       <div id=\"bd-d-${rid}\" style=\"display:none;margin:8px 0 2px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px\">${detail||'<span style=\"color:var(--muted);font-size:11px\">No further detail.</span>'}</div>
@@ -25915,8 +25945,8 @@ async function _swUndismiss(id){
 // ── + Add rate (opens the Labour Contractors rate form, pre-filled) ──
 function _swAddRate(gangId,pid,itemId,unit,rate,eff){
   const engId=_glEngId(gangId,pid);
-  if(!_glAll().some(r=>r&&r.type==='eng'&&r.id===engId)){ alert('This contractor is not engaged on this site yet. Open Labour Contractors, engage him on this site, then add the rate.'); _glProj=pid; openGangLedger(); return; }
-  _glProj=pid; openGangLedger(); _glAddRatePrompt(engId,pid);
+  if(!_glAll().some(r=>r&&r.type==='eng'&&r.id===engId)){ alert('This contractor is not engaged on this site yet. Open Labour Contractors, engage him on this site, then add the rate.'); openGangLedger(pid); return; }
+  openGangLedger(pid); _glAddRatePrompt(engId,pid);
   setTimeout(()=>{ const s=document.getElementById('gl-rt-item'); if(!s) return; s.value=itemId; _glRateItemChanged();
     const u=document.getElementById('gl-rt-unit'); if(u&&unit){ let o=[...u.options].find(x=>x.value.toLowerCase()===String(unit).toLowerCase()); if(!o){ o=document.createElement('option'); o.value=unit; o.textContent=unit; u.appendChild(o); } u.value=o.value; if(typeof _glRateUnitChanged==='function') _glRateUnitChanged(); }
     const r=document.getElementById('gl-rt-rate'); if(r&&rate) r.value=rate; const e=document.getElementById('gl-rt-eff'); if(e&&eff) e.value=eff; }, 60);
@@ -27003,38 +27033,67 @@ function _glPayments(gangId,projectId){
     .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
 }
 function _glPaidTotal(gangId,projectId){
-  return Math.round(_glPayments(gangId,projectId).reduce((a,r)=>a+(Number(r.amount)||0),0)*100)/100;
+  return Math.round(_glPayments(gangId,projectId).filter(r=>!r.pendingApproval).reduce((a,r)=>a+(Number(r.amount)||0),0)*100)/100;
 }
 // EARNED — derived, never stored.
 //  lumpsum → the agreed contract amount.
 //  rate    → sum of daily labour entries for this gang+project. Each entry's piece rows carry
 //            their own amount (rate stamped at entry, Stage 2); we fall back to the rate that
 //            was effective on the entry's date for rows saved before rate schedules existed.
-function _glEarned(gangId,projectId){
-  const eng=_glEng(gangId,projectId);
-  if(eng && eng.mode==='lumpsum') return Math.round((Number(eng.contractAmount)||0)*100)/100;
+const _glQty=r=>Number(r.totalQty)||Number(r.qty)||0;
+const _glRate=(r,engId,date)=>{ let rate=Number(r.rate)||0; if(!rate){ const rr=_gangRateOn(engId, r.boqItemId, date); rate=rr?(Number(rr.rate)||0):0; } return rate; };
+// V102.83: the same sum as before, also split into measured work and daily wages
+function _glSplit(gangId,projectId){
+  const eng=_glEng(gangId,projectId), o={meas:0,wage:0,days:0,pend:0,lump:!!(eng&&eng.mode==='lumpsum'),earned:0};
   const engId=eng?eng.id:_glEngId(gangId,projectId);
   let total=0;
   (dailyLabour||[]).filter(e=>e&&e.gangId===gangId&&e.projectId===projectId&&!e.pendingApproval).forEach(e=>{
-    (e.rows||[]).forEach(r=>{ total += (Number(r.count)||0)*(Number(r.rate)||0); });
+    (e.rows||[]).forEach(r=>{ if(!r) return; const n=Number(r.count)||0, a=n*(Number(r.rate)||0); total+=a; o.wage+=a; o.days+=n; });
     (e.pieceRows||[]).forEach(r=>{
-      if(r && r.ratePending===true) return;   // V102.45: rate not given yet — ₹0 until the office fills it
-      const qty=Number(r.totalQty)||Number(r.qty)||0;
-      let rate=Number(r.rate)||0;
-      if(!rate){ const rr=_gangRateOn(engId, r.boqItemId, e.date); rate=rr?(Number(rr.rate)||0):0; }
-      total += qty*rate;
+      if(!r) return;
+      if(r.ratePending===true){ o.pend++; return; }   // V102.45: rate not given yet — ₹0 until the office fills it
+      const a=_glQty(r)*_glRate(r,engId,e.date); total+=a; o.meas+=a;
     });
   });
-  return Math.round(total*100)/100;
+  o.earned=o.lump?Math.round((Number(eng.contractAmount)||0)*100)/100:Math.round(total*100)/100;
+  return o;
 }
-function _glBalance(gangId,projectId){
-  return Math.round((_glEarned(gangId,projectId)-_glPaidTotal(gangId,projectId))*100)/100;
-}
+function _glEarned(gangId,projectId){ return _glSplit(gangId,projectId).earned; }
+function _glBalance(gangId){ return _glCon(gangId).bal; }   // V102.83: one balance, all his sites
 // ── SCREEN: Labour Contractors ──
-let _glProj='';
-function openGangLedger(){
+// V102.83: contractor first. A contractor works on several sites and is paid one whole sum, so there is one
+// balance per contractor: earned on all his sites less every payment made to him. New payments carry no
+// project (allSites:true); older ones keep theirs and count just the same. A site shows only what he earned there.
+let _glProj='', _glTab='con', _glGang='', _glSite='', _glQ='', _glMore=false, _glListTop=0;
+const _glRs=n=>{ const v=Math.round((Number(n)||0)*100)/100, a=Math.abs(v); return (v<0?'−':'')+'₹'+a.toLocaleString('en-IN',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2}); };
+const _glJs=s=>_esc(JSON.stringify(String(s==null?'':s)));   // an id inside an onclick
+const _glName=id=>{ const g=_gang(id); return g?String(g.name||'(no name)'):'(contractor removed)'; };
+const _glPName=pid=>_isPlantLoc(pid)||(projects||[]).some(p=>p&&p.id===pid)?_storeProjName(pid):'(project removed)';
+// every site he is assigned to, and every site where approved work is entered in his name without an assignment
+function _glSites(gangId){
+  const ids=new Set(_glAll().filter(r=>r&&r.type==='eng'&&r.gangId===gangId&&r.projectId).map(r=>r.projectId));
+  (dailyLabour||[]).forEach(e=>{ if(e&&e.gangId===gangId&&e.projectId&&!e.pendingApproval) ids.add(e.projectId); });
+  const rank=s=>!s.eng?1:s.eng.status==='closed'?2:0;
+  return [...ids].map(pid=>({pid,eng:_glEng(gangId,pid),s:_glSplit(gangId,pid)})).sort((a,b)=>rank(a)-rank(b)||b.s.earned-a.s.earned||_glPName(a.pid).localeCompare(_glPName(b.pid)));
+}
+function _glCon(gangId){
+  const sites=_glSites(gangId), g=_gang(gangId), r2=n=>Math.round(n*100)/100;
+  const earned=r2(sites.reduce((a,x)=>a+x.s.earned,0)), paid=_glPaidTotal(gangId);
+  return {id:gangId,name:_glName(gangId),phone:(g&&g.phone)||'',removed:!g,sites,earned,paid,bal:r2(earned-paid),
+    wait:r2(_glPayments(gangId).filter(r=>r.pendingApproval).reduce((a,r)=>a+(Number(r.amount)||0),0)),pend:sites.reduce((a,x)=>a+x.s.pend,0)};
+}
+function _glConIds(){
+  const ids=new Set((gangs||[]).filter(Boolean).map(g=>g.id));
+  _glAll().forEach(r=>{ if(r&&(r.type==='eng'||r.type==='pay')) ids.add(r.gangId); });
+  (dailyLabour||[]).forEach(e=>{ if(e&&!e.pendingApproval) ids.add(e.gangId); });
+  ids.delete('__own'); ids.delete(''); ids.delete(undefined); ids.delete(null);
+  return [...ids];
+}
+function openGangLedger(pid){   // with a project (Site Watch): straight to that project; without: the list of contractors
   if(!_canProj()){ alert(_NOT_ALLOWED_PROJ); return; }   // V102.40
   if(!(isOwner()||isAdmin()||isManager())){ alert('Owner / Admin / Manager only'); return; }
+  _glTab=pid?'proj':'con'; if(pid) _glProj=pid; _glGang=''; _glSite=''; _glQ=''; _glListTop=0;
+  const q=document.getElementById('gl-q'); if(q) q.value='';
   const ps=(projects||[]).filter(p=>p&&p.name);
   if(!_glProj && ps.length) _glProj=ps[0].id;
   const sel=document.getElementById('gl-proj');
@@ -27044,76 +27103,115 @@ function openGangLedger(){
     sel.value=_glProj||'';
   }
   show('scr-gang-ledger');
-  renderGangLedger();
+  _glTo();
 }
-function _glSetProj(v){ _glProj=v; renderGangLedger(); }
+function _glTo(top){ _glMore=false; renderGangLedger(); const b=document.getElementById('gl-body'); if(b) b.scrollTop=top||0; }
+function _glSetProj(v){ _glProj=v; _glTo(); }
+function _glSetTab(t){ _glTab=t; _glListTop=0; _glTo(); }
+function _glOpen(id){ const b=document.getElementById('gl-body'); _glListTop=b?b.scrollTop:0; _glGang=id; _glSite=''; _glTo(); }
+function _glOpenSite(pid){ _glSite=pid; _glTo(); }
+function _glBack(){
+  if(_glGang && _glSite){ _glSite=''; _glTo(); return; }
+  if(_glGang){ _glGang=''; _glTo(_glListTop); return; }
+  show('scr-home'); bnavTab('more');
+}
 function renderGangLedger(){
   const body=document.getElementById('gl-body'); if(!body) return;
-  const pid=_glProj;
+  const view=_glGang?(_glSite?'site':'one'):_glTab, on=(id,v)=>{ const e=document.getElementById(id); if(e) e.style.display=v?'':'none'; };
+  on('gl-top',!_glGang); on('gl-q-wrap',view==='con'); on('gl-proj',view==='proj');
+  ['con','proj'].forEach(t=>{ const b=document.getElementById('gl-tab-'+t); if(b){ b.setAttribute('aria-pressed',String(_glTab===t)); b.className='gl-tab'+(_glTab===t?' on':''); } });
   const sub=document.getElementById('gl-sub');
-  if(sub) sub.textContent=pid?_storeProjName(pid):'';
-  if(!pid){ body.innerHTML='<div style="padding:30px;text-align:center;color:var(--muted);font-size:13px">No project selected.</div>'; return; }
-
-  const engs=_glEngagements(pid);
-  const cards=engs.map(eng=>{
-    const g=_gang(eng.gangId); const nm=g?g.name:'(contractor removed)';
-    const earned=_glEarned(eng.gangId,pid), paid=_glPaidTotal(eng.gangId,pid), bal=earned-paid;
-    const rates=_glRates(eng.id);
-    const pays=_glPayments(eng.gangId,pid);
-    const closed=(eng.status==='closed');
-    // rate rows grouped by BOQ item, newest effective date last
-    const rateHtml=rates.length?rates.map(r=>{
-      const it=(boqItems||[]).find(x=>x.id===r.boqItemId);
-      const lu=r.labourUnit||(it?it.unit:'');
-      const isLinked=(r.linked!==false);
-      const sameU=it&&String(lu).toLowerCase()===String(it.unit||'').toLowerCase();
-      const badge=sameU?'' : (isLinked
-        ? `<span style="color:var(--green);font-size:10px">🔗 1 ${_esc(it?it.unit:'')} = ${r.convPerBoqUnit} ${_esc(lu)}</span>`
-        : `<span style="color:var(--amber);font-size:10px">⛓️ unlinked · BOQ progress separate</span>`);
-      return `<div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11.5px">
-        <div style="display:flex;justify-content:space-between;gap:8px">
-          <span style="color:var(--muted)">${it?('Item '+_esc(it.itemNo||'')+' · '+_esc((it.description||'').slice(0,26))):'(item)'}</span>
-          <span style="color:var(--white);white-space:nowrap">₹${Number(r.rate).toLocaleString('en-IN')}/${_esc(lu)} <span style="color:var(--muted)">from ${fmtD(r.effectiveFrom)}</span>${isOwner()?` <span onclick="glDelRate('${r.id}')" style="color:var(--red);cursor:pointer">✕</span>`:''}</span>
-        </div>${badge?('<div style="padding-top:2px">'+badge+'</div>'):''}
-      </div>`;}).join(''):'<div style="font-size:11px;color:var(--muted);padding:4px 0">No rates set yet.</div>';
-    const payHtml=pays.length?pays.slice(0,6).map(pmt=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11.5px">
-        <span style="color:var(--muted)">${fmtD(pmt.date)} · ${_esc(pmt.payMode||'')}${pmt.pendingApproval?' <span style="color:var(--amber)">⏳</span>':''}${pmt.note?(' · '+_esc(pmt.note)):''}</span>
-        <span style="color:var(--green);white-space:nowrap">₹${Number(pmt.amount).toLocaleString('en-IN')}${isOwner()?` <span onclick="glDelPayment('${pmt.id}')" style="color:var(--red);cursor:pointer">✕</span>`:''}</span>
-      </div>`).join(''):'<div style="font-size:11px;color:var(--muted);padding:4px 0">No payments yet.</div>';
-    return `<div style="background:var(--bg2);border:1px solid ${closed?'var(--border)':'var(--amber)'};border-radius:11px;padding:12px;margin-bottom:10px;${closed?'opacity:.7':''}">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-        <div><div style="font-family:var(--fh);font-size:14px;color:var(--white)">${_esc(nm)}${closed?' <span style="font-size:10px;color:var(--muted)">· CLOSED</span>':''}</div>
-        <div style="font-size:11px;color:var(--muted)">${eng.mode==='lumpsum'?('Lump sum · ₹'+(Number(eng.contractAmount)||0).toLocaleString('en-IN')):'Rate based'}${g&&g.phone?(' · '+_esc(g.phone)):''}</div></div>
-        ${isOwner()?`<span onclick="glCloseEngagement('${eng.gangId}','${pid}',${closed?'false':'true'})" style="font-size:10.5px;color:var(--muted);border:1px solid var(--border);padding:3px 8px;border-radius:6px;cursor:pointer;white-space:nowrap">${closed?'Reopen':'Close'}</span>`:''}
-      </div>
-      <div style="display:flex;gap:8px;margin:10px 0 4px;text-align:center">
-        <div style="flex:1;background:var(--bg3);border-radius:8px;padding:7px"><div style="font-size:10px;color:var(--muted)">EARNED</div><div style="font-family:var(--fh);font-size:14px;color:var(--white)">₹${earned.toLocaleString('en-IN')}</div></div>
-        <div style="flex:1;background:var(--bg3);border-radius:8px;padding:7px"><div style="font-size:10px;color:var(--muted)">PAID</div><div style="font-family:var(--fh);font-size:14px;color:var(--green)">₹${paid.toLocaleString('en-IN')}</div></div>
-        <div style="flex:1;background:var(--bg3);border-radius:8px;padding:7px"><div style="font-size:10px;color:var(--muted)">BALANCE</div><div style="font-family:var(--fh);font-size:14px;color:${bal>0?'var(--red)':'var(--muted)'}">₹${bal.toLocaleString('en-IN')}</div></div>
-      </div>
-      ${_wlWarnHTML(eng.gangId,pid)}
-      <details style="margin-top:6px"><summary style="font-size:11.5px;color:var(--amber);cursor:pointer;padding:4px 0">Rates (${rates.length})${isOwner()?' · tap to manage':''}</summary>
-        <div style="padding:4px 0">${rateHtml}</div>
-        ${isOwner()&&eng.mode!=='lumpsum'?`<button onclick="_glAddRatePrompt('${eng.id}','${pid}')" style="width:100%;margin-top:6px;background:var(--bg3);border:1px solid var(--amber);color:var(--amber);padding:7px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer">+ ADD / CHANGE RATE</button>`:''}
-      </details>
-      <details style="margin-top:4px"><summary style="font-size:11.5px;color:var(--green);cursor:pointer;padding:4px 0">Payments (${pays.length})</summary>
-        <div style="padding:4px 0">${payHtml}</div>
-      </details>
-      ${(isOwner()||isAdmin())&&!closed?`<button onclick="_glPayPrompt('${eng.gangId}','${pid}')" style="width:100%;margin-top:8px;background:linear-gradient(135deg,rgba(0,200,83,.2),rgba(0,200,83,.05));border:1.5px solid var(--green);color:var(--green);padding:9px;border-radius:8px;font-family:var(--fh);font-size:12px;font-weight:700;cursor:pointer">💵 RECORD PAYMENT</button>`:''}
-    </div>`;
-  }).join('');
-
-  const totEarn=engs.reduce((a,e)=>a+_glEarned(e.gangId,pid),0);
-  const totPaid=engs.reduce((a,e)=>a+_glPaidTotal(e.gangId,pid),0);
-  const summary=engs.length?`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;font-size:12px">
-      <span style="color:var(--muted)">${engs.length} contractor${engs.length===1?'':'s'} on this site</span>
-      <span style="color:var(--white)">Earned ₹${Math.round(totEarn).toLocaleString('en-IN')} · Paid ₹${Math.round(totPaid).toLocaleString('en-IN')} · <b style="color:${totEarn-totPaid>0?'var(--red)':'var(--muted)'}">Due ₹${Math.round(totEarn-totPaid).toLocaleString('en-IN')}</b></span>
-    </div>`:'';
-
-  body.innerHTML=summary+(cards||'<div style="padding:26px 16px;text-align:center;color:var(--muted);font-size:13px">No contractors engaged on this site yet.</div>')
-    + (isOwner()?`<button onclick="_glEngagePrompt('${pid}')" style="width:100%;margin-top:4px;background:var(--bg2);border:1.5px dashed var(--amber);color:var(--amber);padding:11px;border-radius:10px;font-family:var(--fh);font-size:12.5px;font-weight:700;cursor:pointer">+ ENGAGE A CONTRACTOR ON THIS SITE</button>
-       <button onclick="_glNewGang().then(g=>{if(g)renderGangLedger();})" style="width:100%;margin-top:6px;background:transparent;border:1px solid var(--border);color:var(--muted);padding:9px;border-radius:10px;font-size:11.5px;font-weight:700;cursor:pointer">👤 ADD A NEW CONTRACTOR TO THE MASTER LIST</button>`:'')
-    + `<button onclick="_glReconPrompt('${pid}')" style="width:100%;margin-top:8px;background:var(--bg2);border:1px solid var(--blue);color:var(--blue);padding:10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer">📊 BOQ LABOUR RECONCILIATION</button>`;
+  if(sub) sub.textContent=view==='con'?'Balance of each contractor, all sites':view==='proj'?(_glProj?_glPName(_glProj):''):_glName(_glGang);
+  body.innerHTML='<div class="gl3">'+(view==='con'?_glListHTML():view==='proj'?_glProjHTML(_glProj):view==='one'?_glOneHTML(_glGang):_glSiteHTML(_glGang,_glSite))+'</div>';
+}
+const _glBalHTML=c=>c.bal>0?`<b class="red">${_glRs(c.bal)}</b><span class="m">due</span>`:c.bal<0?`<b class="ln">${_glRs(-c.bal)}</b><span class="m">advance paid</span>`:(c.earned||c.paid)?'<b class="grn">Settled</b>':'<span class="m">nothing yet</span>';
+// ---- 1. every contractor ----
+function _glListHTML(){
+  const all=_glConIds().map(_glCon), q=_glQ.toLowerCase().trim(), qd=q.replace(/^\+\s*91/,'').replace(/\D/g,'').slice(-10);
+  const due=all.reduce((a,c)=>a+(c.bal>0?c.bal:0),0);
+  const list=all.filter(c=>!q||c.name.toLowerCase().includes(q)||(qd&&String(c.phone).includes(qd)))
+    .sort((a,b)=>(Math.max(b.bal,0)-Math.max(a.bal,0))||(a.bal-b.bal)||((b.earned+b.paid>0)-(a.earned+a.paid>0))||a.name.localeCompare(b.name));
+  const rows=list.map(c=>{ const run=c.sites.filter(x=>!x.eng||x.eng.status!=='closed').length, n=c.sites.length;
+    const t=[!n?'not assigned to any project':n+' project'+(n===1?'':'s')+(run===n?'':run?', '+run+' running':', closed')];
+    if(c.pend) t.push(c.pend+' rate'+(c.pend===1?'':'s')+' pending'); if(c.wait) t.push(_glRs(c.wait)+' waiting for approval');
+    return `<button type="button" class="li" onclick="_glOpen(${_glJs(c.id)})"><span class="nm"><b>${_esc(c.name)}</b><span class="m">${_esc(t.join(' · '))}</span></span><span class="am">${_glBalHTML(c)}</span></button>`; }).join('');
+  return `<div class="sum"><span>Total due to contractors</span><b>${_glRs(due)}</b></div>
+    ${rows?`<div class="c" style="padding:0;gap:0;overflow:hidden">${rows}</div>`:`<div class="m" style="text-align:center;padding:24px 8px">${q?'No contractor matches this search.':'No contractors yet.'}</div>`}
+    ${isOwner()?`<button type="button" class="sb" onclick="_glNewGang()">+ New contractor</button>`:''}`;
+}
+const _glSplitTxt=x=>{ const s=x.s, t=[]; if(s.lump) t.push('Agreed lump sum'); else { if(s.meas) t.push('Measured work '+_glRs(s.meas)); if(s.wage) t.push('Daily wages '+_glRs(s.wage)); }
+  if(!t.length) t.push('No work entered yet'); return t.join(' · '); };
+const _glTag=x=>!x.eng?' <span class="tag">not assigned here</span>':x.eng.status==='closed'?' <span class="tag">closed</span>':'';
+const _glDays=s=>s.days?`<span>Attendance: ${(Math.round(s.days*100)/100).toLocaleString('en-IN')} worker-day${s.days===1?'':'s'}</span>`:'';
+const _glPendTxt=s=>s.pend?`<span class="amb">${s.pend} rate${s.pend===1?'':'s'} pending, not counted yet</span>`:'';
+// ---- 2. one contractor, all his sites ----
+function _glOneHTML(id){
+  const c=_glCon(id), can=(isOwner()||isAdmin())&&!c.removed, pays=_glPayments(id);
+  const sites=c.sites.map(x=>`<button type="button" class="c${x.eng&&x.eng.status==='closed'?' off':''}" onclick="_glOpenSite(${_glJs(x.pid)})">
+      <span class="r"><span style="min-width:0"><b>${_esc(_glPName(x.pid))}</b>${_glTag(x)}</span><b>${_glRs(x.s.earned)}</b></span>
+      <span>${_esc(_glSplitTxt(x))}</span>${_glDays(x.s)}${_glPendTxt(x.s)}<span class="ln">Work, attendance and rates ›</span></button>`).join('');
+  const warn=c.sites.map(x=>_wlWarnHTML(id,x.pid)).join('');
+  const shown=_glMore?pays:pays.slice(0,20);
+  const payRows=shown.map(p=>`<div class="pl"><span style="min-width:0;overflow-wrap:anywhere">${fmtD(p.date)}${p.pendingApproval?' <span class="amb">waiting for approval, not counted</span>':''}<br><span class="m">${_esc([_glMode(p.payMode),p.projectId?'entered for '+_glPName(p.projectId):'',p.note||'',p.byName?'by '+p.byName:''].filter(Boolean).join(' · '))}</span></span>
+      <span class="am"><b>${_glRs(p.amount)}</b>${isOwner()?`<button type="button" class="del" aria-label="Delete payment of ${_glRs(p.amount)}" onclick="glDelPayment(${_glJs(p.id)})">Delete</button>`:''}</span></div>`).join('');
+  return `<div><h2 style="font-size:22px">${_esc(c.name)}</h2><div class="m">All sites together${c.phone?' · '+_esc(c.phone):''}</div></div>
+    <div class="c"><span class="r"><span>Earned, all sites</span><b>${_glRs(c.earned)}</b></span><span class="r"><span>Paid</span><b>${_glRs(c.paid)}</b></span>
+      <span class="r" style="border-top:1px solid var(--border);padding-top:8px"><b>${c.bal<0?'Advance paid':'Balance due'}</b><b class="${c.bal>0?'red':c.bal<0?'ln':'grn'}" style="font-size:23px">${_glRs(Math.abs(c.bal))}</b></span>
+      ${c.pend?`<span class="amb">${c.pend} rate${c.pend===1?'':'s'} pending, not counted yet</span>`:''}${c.wait?`<span class="amb">${_glRs(c.wait)} paid is waiting for the owner's approval, not counted yet</span>`:''}
+      ${can?`<button type="button" class="pb" onclick="_glPayPrompt(${_glJs(id)})">Record payment</button>`:''}</div>
+    ${warn}
+    <h2>His projects</h2>${sites||'<div class="m">Not assigned to any project yet.</div>'}
+    ${isOwner()&&!c.removed?`<button type="button" class="sb" onclick="_glEngagePrompt('',${_glJs(id)})">+ Assign to ${c.sites.length?'another':'a'} project</button>`:''}
+    <h2>Payments</h2>${payRows?`<div class="c" style="padding:2px 16px;gap:0">${payRows}</div>`:'<div class="m">No payments yet.</div>'}
+    ${shown.length<pays.length?`<button type="button" class="sb" onclick="_glMore=true;renderGangLedger()">Show all ${pays.length} payments</button>`:''}`;
+}
+const _glMode=m=>({cash:'Cash',bank:'Bank transfer',upi:'UPI',cheque:'Cheque'}[m]||m||'');
+// his agreed rates on one site, as on the old project card
+function _glRatesHTML(eng,pid){
+  const rates=_glRates(eng.id);
+  const html=rates.length?rates.map(r=>{
+    const it=(boqItems||[]).find(x=>x.id===r.boqItemId), lu=r.labourUnit||(it?it.unit:'')||'';
+    const sameU=it&&String(lu).toLowerCase()===String(it.unit||'').toLowerCase();
+    const badge=sameU?'':(r.linked!==false?`<span class="grn">🔗 1 ${_esc(it?it.unit:'')} = ${_esc(r.convPerBoqUnit)} ${_esc(lu)}</span>`:`<span class="amb">⛓️ unlinked · BOQ progress separate</span>`);
+    return `<div class="pl"><span style="min-width:0;overflow-wrap:anywhere">${it?('Item '+_esc(it.itemNo||'')+' · '+_esc((it.description||'').slice(0,60))):'(item removed)'}<br><span class="m">from ${fmtD(r.effectiveFrom)}</span> ${badge}</span>
+      <span class="am"><b>${_glRs(r.rate)}/${_esc(lu)}</b>${isOwner()?`<button type="button" class="del" aria-label="Delete this rate" onclick="glDelRate(${_glJs(r.id)})">Delete</button>`:''}</span></div>`; }).join(''):'<div class="m" style="padding:10px 0">No rates set yet.</div>';
+  return html+(isOwner()&&eng.mode!=='lumpsum'?`<button type="button" class="sb" style="margin:6px 0 10px" onclick="_glAddRatePrompt(${_glJs(eng.id)},${_glJs(pid)})">+ Add / change rate</button>`:'');
+}
+const _glCloseBtn=(eng,pid)=>isOwner()?`<button type="button" class="sb" onclick="glCloseEngagement(${_glJs(eng.gangId)},${_glJs(pid)},${eng.status==='closed'?'false':'true'})">${eng.status==='closed'?'Reopen this site for him':'Close this site for him'}</button>`:'';
+// ---- one contractor on one site ----
+function _glSiteHTML(id,pid){
+  const eng=_glEng(id,pid), x={pid,eng,s:_glSplit(id,pid)}, engId=eng?eng.id:_glEngId(id,pid);
+  const es=(dailyLabour||[]).filter(e=>e&&e.gangId===id&&e.projectId===pid&&!e.pendingApproval).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||((b.ts||0)-(a.ts||0)));
+  const shown=_glMore?es:es.slice(0,30), q3=n=>(Math.round((Number(n)||0)*1000)/1000).toLocaleString('en-IN',{maximumFractionDigits:3});
+  const work=shown.map(e=>{ const l=[];
+    (e.pieceRows||[]).forEach(r=>{ if(!r) return; const qty=_glQty(r), rate=_glRate(r,engId,e.date);
+      l.push(`<div class="r"><span style="min-width:0;overflow-wrap:anywhere">${_esc(_labItemLabel(r.boqItemId))}<br><span class="m">${q3(qty)} ${_esc(r.unit||'')}${r.ratePending===true?'':' × '+_glRs(rate)}${r.remark?' · '+_esc(r.remark):''}</span></span>${r.ratePending===true?'<span class="amb">rate pending</span>':`<b>${_glRs(qty*rate)}</b>`}</div>`); });
+    (e.rows||[]).forEach(r=>{ if(!r||!(Number(r.count)||0)) return; l.push(`<div class="r"><span style="min-width:0;overflow-wrap:anywhere">${_esc(r.label||'Workers')}<br><span class="m">${q3(r.count)} worker${Number(r.count)===1?'':'s'} × ${_glRs(r.rate)}${e.wageRemark?' · '+_esc(e.wageRemark):''}</span></span><b>${_glRs((Number(r.count)||0)*(Number(r.rate)||0))}</b></div>`); });
+    return `<div class="pl" style="flex-direction:column;align-items:stretch;gap:6px"><b style="font-size:13px">${fmtD(e.date)}</b>${l.join('')||'<span class="m">No lines</span>'}</div>`; }).join('');
+  return `<div><h2 style="font-size:20px">${_esc(_glPName(pid))}</h2><div class="m">${_esc(_glName(id))}${eng&&eng.note?' · '+_esc(eng.note):''}</div></div>
+    <div class="c"><span class="r"><span>Earned on this site${_glTag(x)}</span><b style="font-size:20px">${_glRs(x.s.earned)}</b></span><span>${_esc(_glSplitTxt(x))}</span>${_glDays(x.s)}${_glPendTxt(x.s)}
+      <span class="m">He is paid one sum for all sites. Payments are on his page.</span></div>
+    ${_wlWarnHTML(id,pid)}
+    ${eng?`<h2>Rates</h2><div class="c" style="padding:2px 16px;gap:0">${_glRatesHTML(eng,pid)}</div>`
+      :`<div class="c"><span>Work is entered in his name here, but he is not assigned to this site. The work is counted in his total.</span>${isOwner()&&_gang(id)&&(projects||[]).some(p=>p&&p.name&&p.id===pid)?`<button type="button" class="sb" onclick="_glEngagePrompt(${_glJs(pid)},${_glJs(id)})">Assign him to this site</button>`:''}</div>`}
+    <h2>Work and attendance</h2>${work?`<div class="c" style="padding:2px 16px;gap:0">${work}</div>`:'<div class="m">No work entered yet.</div>'}
+    ${shown.length<es.length?`<button type="button" class="sb" onclick="_glMore=true;renderGangLedger()">Show all ${es.length} days</button>`:''}
+    ${eng?_glCloseBtn(eng,pid):''}`;
+}
+// ---- by project: what each contractor earned here; no paid or due, a payment belongs to no single site ----
+function _glProjHTML(pid){
+  if(!pid) return '<div class="m" style="text-align:center;padding:30px 8px">No project selected.</div>';
+  const list=_glConIds().map(id=>({id,x:_glSites(id).find(s=>s.pid===pid)})).filter(o=>o.x).sort((a,b)=>b.x.s.earned-a.x.s.earned||_glName(a.id).localeCompare(_glName(b.id)));
+  const cards=list.map(({id,x})=>`<div class="c${x.eng&&x.eng.status==='closed'?' off':''}">
+      <span class="r"><span style="min-width:0"><b>${_esc(_glName(id))}</b>${_glTag(x)}</span><b>${_glRs(x.s.earned)}</b></span>
+      <span>${_esc(_glSplitTxt(x))}</span>${_glDays(x.s)}${_glPendTxt(x.s)}${_wlWarnHTML(id,pid)}
+      ${x.eng?`<details><summary>Rates (${_glRates(x.eng.id).length})${isOwner()?' · tap to manage':''}</summary>${_glRatesHTML(x.eng,pid)}</details>`:''}
+      <button type="button" class="sb" onclick="_glOpen(${_glJs(id)})">His balance and payments ›</button></div>`).join('');
+  const tot=list.reduce((a,o)=>a+o.x.s.earned,0);
+  return `${list.length?`<div class="sum"><span>${list.length} contractor${list.length===1?'':'s'}, earned here</span><b>${_glRs(tot)}</b></div>`:''}
+    ${cards||'<div class="m" style="text-align:center;padding:24px 8px">No contractors engaged on this site yet.</div>'}
+    ${isOwner()?`<button type="button" class="sb" onclick="_glEngagePrompt(${_glJs(pid)})">+ Engage a contractor on this site</button>`:''}
+    <button type="button" class="sb" onclick="_glReconPrompt(${_glJs(pid)})">BOQ labour reconciliation</button>`;
 }
 // ── MODAL FORMS (V99.68 — replaced the V99.66 prompt() dialogs) ──
 // Labour units offered when a contractor is paid in a unit other than the BOQ unit.
@@ -27150,21 +27248,25 @@ function _glNewGangForm(then){
       _glModalClose(); if(then) then(g); else renderGangLedger();
     });
 }
-async function _glNewGang(){ if(!isOwner()){ alert('Only the Owner can add a contractor.'); return null; } _glNewGangForm(null); return null; }
+async function _glNewGang(){ if(!isOwner()){ alert('Only the Owner can add a contractor.'); return null; } _glNewGangForm(g=>_glOpen(g.id)); return null; }
 
 // ---- Engage a contractor on this project ----
-function _glEngagePrompt(pid){
+function _glEngagePrompt(pid,gid){   // V102.83: gid = from the contractor's page: he is fixed, pick the project (pid = already picked)
   if(!isOwner()){ alert('Only the Owner can engage a contractor.'); return; }
-  const free=(gangs||[]).filter(g=>!_glEng(g.id,pid));
-  if(!free.length){
+  const pfree=gid?(projects||[]).filter(p=>p&&p.name&&(!pid||p.id===pid)&&!_glEng(gid,p.id)):[];
+  if(gid && !pfree.length){ alert('He is already assigned to every project in the list.'); return; }
+  const free=gid?[]:(gangs||[]).filter(g=>!_glEng(g.id,pid));
+  if(!gid && !free.length){
     if((gangs||[]).length) { alert('Every contractor in the list is already engaged on this site.\n\nAdd a new contractor first.'); _glNewGangForm(()=>_glEngagePrompt(pid)); return; }
     _glNewGangForm(()=>_glEngagePrompt(pid)); return;
   }
-  _glModalOpen('ENGAGE CONTRACTOR — '+_storeProjName(pid),
-    `<div class="f-field"><label class="f-lbl">Contractor *</label>
+  _glModalOpen(gid?'ASSIGN '+_glName(gid).toUpperCase():'ENGAGE CONTRACTOR — '+_storeProjName(pid),
+    (gid?`<div class="f-field"><label class="f-lbl">Project *</label>
+       <select class="f-inp" id="gl-eng-proj" style="background:var(--bg3);color:var(--white)">${pid?'':'<option value="">— pick the project —</option>'}${pfree.map(p=>`<option value="${_esc(p.id)}">${_esc(p.name)}</option>`).join('')}</select></div>`
+    :`<div class="f-field"><label class="f-lbl">Contractor *</label>
        <select class="f-inp" id="gl-eng-gang" style="background:var(--bg3);color:var(--white)">
          ${free.map(g=>`<option value="${g.id}">${_esc(g.name)}${g.phone?(' · '+_esc(g.phone)):''}</option>`).join('')}
-       </select></div>
+       </select></div>`)+`
      <div class="f-field"><label class="f-lbl">How is this contractor paid? *</label>
        <select class="f-inp" id="gl-eng-mode" onchange="document.getElementById('gl-eng-amt-wrap').style.display=(this.value==='lumpsum'?'':'none')" style="background:var(--bg3);color:var(--white)">
          <option value="rate">Rate based — paid per BOQ item rate</option>
@@ -27176,11 +27278,12 @@ function _glEngagePrompt(pid){
        <input class="f-inp" id="gl-eng-note" placeholder="scope / terms"></div>
      <div style="font-size:11px;color:var(--muted);padding:2px 2px 6px">Rate-based: add a rate per BOQ item after engaging. Lump sum: earned = the agreed total.</div>`,
     '✓ ENGAGE', async ()=>{
-      const gangId=_glV('gl-eng-gang'); const mode=_glV('gl-eng-mode');
+      const gangId=gid||_glV('gl-eng-gang'), toPid=gid?_glV('gl-eng-proj'):pid; const mode=_glV('gl-eng-mode');
       const amt=Number(_glV('gl-eng-amt'))||0;
       if(!gangId){ alert('Pick a contractor.'); return; }
+      if(!toPid){ alert('Pick the project.'); return; }
       if(mode==='lumpsum' && !(amt>0)){ alert('Enter the agreed lump sum amount.'); return; }
-      await glSaveEngagement(gangId,pid,mode,amt,_glV('gl-eng-note'));
+      await glSaveEngagement(gangId,toPid,mode,amt,_glV('gl-eng-note'));
       _glModalClose(); renderGangLedger();
     });
 }
@@ -27272,30 +27375,35 @@ function _glRateLinkChanged(){
 }
 
 // ---- Record a payment ----
-function _glPayPrompt(gangId,pid){
+function _glPayPrompt(gangId){   // V102.83: one sum for all his sites
   if(!(isOwner()||isAdmin())){ alert('Only Owner or Admin can record a payment.'); return; }
-  const bal=_glBalance(gangId,pid);
+  const c=_glCon(gangId);
   _glModalOpen('RECORD PAYMENT',
-    `<div style="background:var(--bg3);border-radius:9px;padding:10px 12px;margin-bottom:12px;font-size:12px">
-       <div style="color:var(--muted)">${_esc((_gang(gangId)||{}).name||'')} · ${_esc(_storeProjName(pid))}</div>
-       <div style="margin-top:4px">Outstanding balance: <b style="color:${bal>0?'var(--red)':'var(--muted)'}">₹${bal.toLocaleString('en-IN')}</b></div>
+    `<div style="background:var(--bg3);border-radius:9px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.5">
+       <b>${_esc(c.name)}</b><div style="color:var(--muted);font-size:13px">One amount for all his sites</div>
+       <div>${c.bal<0?'Advance paid now':'Balance due now'}: <b>${_glRs(Math.abs(c.bal))}</b></div>
      </div>
-     <div class="f-field"><label class="f-lbl">Amount paid (₹) *</label>
-       <input class="f-inp" id="gl-py-amt" type="number" inputmode="decimal" placeholder="0"></div>
-     <div class="f-field"><label class="f-lbl">Date *</label>
-       <input class="f-inp" id="gl-py-date" type="date" value="${today()}"></div>
-     <div class="f-field"><label class="f-lbl">Mode</label>
-       <select class="f-inp" id="gl-py-mode" style="background:var(--bg3);color:var(--white)">
-         <option value="cash">Cash</option><option value="bank">Bank transfer</option>
-         <option value="upi">UPI</option><option value="cheque">Cheque</option>
-       </select></div>
-     <div class="f-field"><label class="f-lbl">Note (optional)</label>
-       <input class="f-inp" id="gl-py-note" placeholder="e.g. against Aug running bill"></div>`,
-    '✓ RECORD PAYMENT', async ()=>{
-      const amt=Number(_glV('gl-py-amt')); if(!(amt>0)){ alert('Enter a valid amount.'); return; }
-      if(await glRecordPayment(gangId,pid,amt,_glV('gl-py-date'),_glV('gl-py-mode'),_glV('gl-py-note'))) _glModalClose();
+     <div class="f-field"><label class="f-lbl" for="gl-py-amt">Amount paid (₹) *</label>
+       <input class="f-inp" id="gl-py-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 25,000" oninput="_glPayAfter(${c.bal})"></div>
+     <div class="f-field"><label class="f-lbl" for="gl-py-date">Date *</label>
+       <input class="f-inp" id="gl-py-date" type="date" value="${today()}" max="${today()}" onchange="_glPayAfter(${c.bal})"></div>
+     <div class="f-field"><label class="f-lbl">Paid by *</label><input type="hidden" id="gl-py-mode" value="">
+       <div style="display:flex;gap:6px">${[['cash','Cash'],['bank','Bank'],['upi','UPI'],['cheque','Cheque']].map(m=>`<button type="button" class="gl-md" data-glm="${m[0]}" aria-pressed="false" onclick="_glPayMode('${m[0]}')">${m[1]}</button>`).join('')}</div></div>
+     <div class="f-field"><label class="f-lbl" for="gl-py-note">Note (optional)</label>
+       <input class="f-inp" id="gl-py-note" maxlength="200" placeholder="e.g. advance, December work"></div>
+     <div id="gl-py-after" role="status" style="font-size:14px;line-height:1.5;padding:0 2px 8px"></div>`,
+    '✓ SAVE PAYMENT', async ()=>{
+      const amt=_glMoney(_glV('gl-py-amt')); if(!(amt>0)){ alert('Check the amount. Type it like 25000 or 25,000, more than 0.'); return; }
+      if(!_glV('gl-py-date')){ alert('Pick the payment date.'); return; }
+      if(!_glV('gl-py-mode')){ alert('Pick how it was paid: Cash, Bank, UPI or Cheque.'); return; }
+      if(await glRecordPayment(gangId,amt,_glV('gl-py-date'),_glV('gl-py-mode'),_glV('gl-py-note'))) _glModalClose();
     });
 }
+// "1,00,000" -> 100000. A comma in the wrong place ("1,5"), more than 2 decimals or any other text -> NaN
+const _glMoney=t=>{ const v=String(t==null?'':t).replace(/[₹\s]/g,''); return /^(\d+|\d{1,3}(,\d{2,3})*,\d{3})(\.\d{1,2})?$/.test(v)?Number(v.replace(/,/g,'')):NaN; };
+function _glPayMode(m){ const h=document.getElementById('gl-py-mode'); if(h) h.value=m; document.querySelectorAll('#gl-modal [data-glm]').forEach(b=>{ const on=b.getAttribute('data-glm')===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); }); }
+function _glPayAfter(bal){ const e=document.getElementById('gl-py-after'); if(!e) return; const a=_glMoney(_glV('gl-py-amt')), d=_glV('gl-py-date'), n=Math.round((bal-a)*100)/100;
+  e.innerHTML=(a>0?`${n<0?'Advance':'Balance'} after this: <b>${_glRs(Math.abs(n))}</b>`:'')+(d&&isBackdate(d)&&!isOwner()?`<div style="color:var(--muted)">Past date: it counts only after the owner approves it.</div>`:''); }
 
 // ---- BOQ labour reconciliation (linked rates only) ----
 function _glReconPrompt(pid){
@@ -27359,8 +27467,8 @@ async function glSaveEngagement(gangId, projectId, mode, contractAmount, note){
 async function glCloseEngagement(gangId, projectId, close){
   if(!isOwner()){ alert('Only the Owner can close an engagement.'); return; }
   const eng=_glEng(gangId,projectId); if(!eng){ alert('No engagement found.'); return; }
-  const bal=_glBalance(gangId,projectId);
-  if(close && Math.abs(bal)>0.5 && !confirm('This contractor still has an outstanding balance of ₹'+bal.toLocaleString('en-IN')+' on this project.\n\nClosing stops NEW work being costed to them but the balance remains payable and visible.\n\nClose anyway?')) return;
+  const bal=_glBalance(gangId);
+  if(close && !confirm('Close '+_glPName(projectId)+' for '+_glName(gangId)+'?\n\n'+(bal>0.5?'The balance due to him on all his sites together is '+_glRs(bal)+'. It stays payable and visible.\n\n':bal<-0.5?'He has an advance of '+_glRs(-bal)+' on all his sites together. It stays visible.\n\n':'')+'The site supervisor can no longer pick him for this site. What he earned here stays in his total.')) return;
   const rec={...eng, status:close?'closed':'active', editedAt:Date.now()};
   const i=gangLedger.findIndex(x=>x&&x.id===eng.id); if(i>=0) gangLedger[i]=rec;
   await _fbWrite('gangLedger/'+eng.id, rec);
@@ -27401,27 +27509,30 @@ async function glDelRate(id){
   await _fbDelete('gangLedger', id);
   if(typeof renderGangLedger==='function') renderGangLedger();
 }
-async function glRecordPayment(gangId, projectId, amount, date, payMode, note){
+async function glRecordPayment(gangId, amount, date, payMode, note){   // V102.83: no project; one sum for all his sites
   if(_svBusy()) return false;   // V102.82: true only when the server has it
   if(!(isOwner()||isAdmin())){ alert('Only Owner or Admin can record a contractor payment.'); return false; }
   const amt=Number(amount); if(!(amt>0)){ alert('Enter a valid amount.'); return false; }
+  if(!gangId){ alert('Pick a contractor.'); return false; }
+  if(isFutureDate(date)){ alert('Date cannot be in the future.'); return false; }
   const id='gpay-'+uid();
-  const rec={ id, type:'pay', gangId, projectId, date:date||today(),
+  const rec={ id, type:'pay', gangId, allSites:true, date:date||today(),
     amount:Math.round(amt*100)/100, payMode:payMode||'cash', note:note||'',
     by:sess.userId, byName:sess.name, ts:Date.now() };
   _bdStamp(rec); // backdated payment by a non-owner → owner approval (V99.57)
-  if(await _svSend({rows:[['Payment','₹'+rec.amount.toLocaleString('en-IN')],['To',(_gang(gangId)||{}).name||'']], steps:[[_svNew('gangLedger',rec)]]})!=='ok') return false;
-  flash('PAYMENT RECORDED','₹'+rec.amount.toLocaleString('en-IN'));
+  const _rows=[['Payment',_glRs(rec.amount)],['To',_glName(gangId)],['Date',fmtD(rec.date)]];
+  if(!await _svTwin(()=>{ const r=_glPayments(gangId).find(x=>x.date===rec.date&&Number(x.amount)===rec.amount); return r?{ts:Number(r.ts)||Date.now(),by:r.byName||''}:null; },_rows,'twinp')) return false;
+  if(await _svSend({rows:_rows, steps:[[_svNew('gangLedger',rec)]]})!=='ok') return false;
+  flash(rec.pendingApproval?'WAITING FOR OWNER':'PAYMENT RECORDED',_glRs(rec.amount));
   if(typeof renderGangLedger==='function') renderGangLedger();
   return true;
 }
 async function glDelPayment(id){
   if(!isOwner()){ alert('Only the Owner can delete a payment.'); return; }
   const r=_glAll().find(x=>x&&x.id===id); if(!r) return;
+  if(_svBusy()) return;
   if(!confirm('Delete this payment of ₹'+(Number(r.amount)||0).toLocaleString('en-IN')+' dated '+fmtD(r.date)+'?')) return;
-  gangLedger=(gangLedger||[]).filter(x=>x&&x.id!==id);
-  _recordDeletion('gangLedger', id);
-  await _fbDelete('gangLedger', id);
+  if(await _svSend({rows:[['Delete payment',_glRs(r.amount)],['To',_glName(r.gangId)],['Date',fmtD(r.date)]], act:1, steps:[[_svDelIf('gangLedger',r)]]})==='ok') flash('PAYMENT DELETED','');   // V102.83: it leaves the list only when the server has removed it
   if(typeof renderGangLedger==='function') renderGangLedger();
 }
 
@@ -29346,7 +29457,7 @@ const FB_KEY = 'AIzaSyB44pKu7YTc-Q_6GLC3mlaEBPJm3d3odPc';
 // V102.18 SECURITY STEP 4: the shared master account (and its password) was REMOVED from the app.
 // Each device signs in with its own account (see 'Set up this device'). Old master sign-in passes are wiped below.
 try{ localStorage.removeItem('fb_auth'); localStorage.removeItem('fb_refresh'); }catch(e){}
-const APP_VERSION = 'V102.82'; // bump this on every deploy
+const APP_VERSION = 'V102.83'; // bump this on every deploy
 
 // All keys we sync to Firebase
 const FB_KEYS = ['users','fleet','disbs','readings','purchases','pumps','pumpFills','sites','drivers','musters','checklistTemplates','checklistRecords','trips','customers','materials','staff','staffMusters','pumpPayments','projects','boqItems','workEntries','subcontractors','subContracts','dailyReports','gangs','dailyLabour','royalty','materialInward','materialOutward','vendors','vendorTxns','paverLabour','gangLedger','rmcProd','siteWatch','machineRates'];
